@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drones / UAVs & 3D Scanners — Plot 120+ Survey 9:16 Reel</title>
+  <title>Drones / UAVs & 3D Scanners — Flat Plot 120+ Survey 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -261,7 +261,7 @@
       }
     }
 
-    /* পরিচ্ছন্ন কলআউট বক্স: কোনো অতিরিক্ত লেখা বা সাব-টেক্সট নেই */
+    /* পরিচ্ছন্ন কলআউট বক্স: ভেতরে গ্রে কালার, কোনো অতিরিক্ত লেখা বা সাব-টেক্সট নেই */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -319,8 +319,8 @@
       position: relative;
       margin-left: 56px;
       margin-top: -70px;
-      background: rgba(9, 14, 23, 0.92);
-      border: 1px solid rgba(226, 232, 240, 0.45);
+      background: rgba(55, 65, 81, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.5);
       padding: 7px 14px;
       backdrop-filter: blur(8px);
       white-space: nowrap;
@@ -598,7 +598,7 @@
       return camUnit;
     }
 
-    // স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান (Propeller Hub + 2 Sleek Blades + Tip Ring)
+    // স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
     function createSmoothDroneFan(radius = 0.2) {
       const fanGroup = new THREE.Group();
 
@@ -642,34 +642,33 @@
       return fanGroup;
     }
 
-    // প্লট নম্বর লেবেল স্প্রাইট (120, 121, 122...)
-    function createPlotNumberSprite(plotNum) {
+    // কার্ড ছাড়া, হালকা কালারে প্লটের সাথে মিশে শুয়ে থাকা প্লট নম্বর (XZ সমতলে)
+    function createFlatPlotNumberMesh(plotNum, w, d) {
       const canvas = document.createElement('canvas');
       canvas.width = 160;
-      canvas.height = 84;
+      canvas.height = 160;
       const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = 'rgba(6, 10, 18, 0.82)';
-      ctx.beginPath();
-      ctx.roundRect(12, 12, 136, 60, 12);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.75)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffd24c';
-      ctx.font = '700 34px "Hind Siliguri", sans-serif';
+      ctx.clearRect(0, 0, 160, 160);
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.42)';
+      ctx.font = '700 44px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(plotNum), 80, 43);
+      ctx.fillText(String(plotNum), 80, 82);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.needsUpdate = true;
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-      const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(0.68, 0.36, 1);
-      return sprite;
+
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(w * 0.72, d * 0.72),
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false
+        })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      return plane;
     }
 
     const siteGroup = new THREE.Group();
@@ -687,76 +686,98 @@
       opacity: 0.34
     });
 
-    // মাঠের মূল বেস
+    // মাঠের মূল সমতল বেস
     const baseSite = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.22, 6.4),
+      new THREE.BoxGeometry(7.2, 0.2, 6.4),
       new THREE.MeshStandardMaterial({ color: 0x0c1929, roughness: 0.72, metalness: 0.2 })
     );
-    baseSite.position.y = -0.11;
+    baseSite.position.y = -0.1;
     siteGroup.add(baseSite);
 
     const borderGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(7.26, 0.022, 6.46),
+      new THREE.BoxGeometry(7.26, 0.02, 6.46),
       nanoHaloMat
     );
-    borderGlow.position.y = 0.008;
+    borderGlow.position.y = 0.006;
     siteGroup.add(borderGlow);
 
     const nanoPulses = [];
     [-2.1, 0, 2.1].forEach((zPos, idx) => {
       const pulse = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.018, 0.04),
+        new THREE.BoxGeometry(0.28, 0.016, 0.04),
         nanoCoreMat
       );
-      pulse.position.set(-3.0, 0.025, zPos);
+      pulse.position.set(-3.0, 0.015, zPos);
       siteGroup.add(pulse);
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
     });
 
-    // নিচে মাঠে অনেক ছোট ছোট জমিন ও প্লট নম্বর (120 থেকে 143 পর্যন্ত ২৪টি প্লট)
+    // সব প্লট সমতলে থাকবে (উপর-নিচ হবে না), মাঝে হালকা লাইন ও শুয়ে থাকা হালকা নম্বর (120+)
     const anchors = {};
     const cols = 6;
     const rows = 4;
-    const cellW = 1.06;
-    const cellD = 1.32;
-    const startX = -((cols - 1) * cellW) / 2;
-    const startZ = -((rows - 1) * cellD) / 2;
+    const totalW = 6.6;
+    const totalD = 5.6;
+    const cellW = totalW / cols;
+    const cellD = totalD / rows;
+    const startX = -totalW / 2 + cellW / 2;
+    const startZ = -totalD / 2 + cellD / 2;
+    const flatHeight = 0.04;
     let plotCounter = 120;
 
-    const plotPalette = [0x112a46, 0x133558, 0x0f3b4c, 0x17446e, 0x12314a];
+    const plotPalette = [0x0f253d, 0x112b46, 0x0e2938, 0x13304d];
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const px = startX + c * cellW;
         const pz = startZ + r * cellD;
-        const h = 0.1 + ((r * 3 + c * 2) % 4) * 0.045;
         const color = plotPalette[(r + c) % plotPalette.length];
 
+        // সমতল প্লট সারফেস
         const plotMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(cellW - 0.1, h, cellD - 0.12),
-          new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.32 })
+          new THREE.BoxGeometry(cellW, flatHeight, cellD),
+          new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.22 })
         );
-        plotMesh.position.set(px, h / 2, pz);
+        plotMesh.position.set(px, flatHeight / 2, pz);
         siteGroup.add(plotMesh);
 
-        const edges = new THREE.EdgesGeometry(plotMesh.geometry);
-        const wire = new THREE.LineSegments(
-          edges,
-          new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.72 })
-        );
-        wire.position.copy(plotMesh.position);
-        siteGroup.add(wire);
-
-        const labelSprite = createPlotNumberSprite(plotCounter);
-        labelSprite.position.set(px, h + 0.18, pz);
-        siteGroup.add(labelSprite);
+        // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা হালকা প্লট নম্বর
+        const numPlane = createFlatPlotNumberMesh(plotCounter, cellW, cellD);
+        numPlane.position.set(px, flatHeight + 0.004, pz);
+        siteGroup.add(numPlane);
 
         plotCounter += 1;
       }
     }
 
+    // প্লটগুলোর মাঝখানে ও চারপাশে হালকা বিভাজন লাইন (হাল লাইন)
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.32
+    });
+    const linePoints = [];
+    const lineY = flatHeight + 0.006;
+
+    for (let c = 0; c <= cols; c++) {
+      const lx = -totalW / 2 + c * cellW;
+      linePoints.push(new THREE.Vector3(lx, lineY, -totalD / 2));
+      linePoints.push(new THREE.Vector3(lx, lineY, totalD / 2));
+    }
+    for (let r = 0; r <= rows; r++) {
+      const lz = -totalD / 2 + r * cellD;
+      linePoints.push(new THREE.Vector3(-totalW / 2, lineY, lz));
+      linePoints.push(new THREE.Vector3(totalW / 2, lineY, lz));
+    }
+
+    const halLines = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(linePoints),
+      lineMat
+    );
+    siteGroup.add(halLines);
+
     const orthoAnchor = new THREE.Object3D();
-    orthoAnchor.position.set(0.5, 0.35, 0.4);
+    orthoAnchor.position.set(0.5, 0.25, 0.4);
     siteGroup.add(orthoAnchor);
     anchors.ortho = orthoAnchor;
 
@@ -871,7 +892,7 @@
 
     siteGroup.add(scannerGroup);
 
-    // পরিচ্ছন্ন কলআউট বক্সসমূহ
+    // পরিচ্ছন্ন কলআউট বক্সসমূহ (ভেতরে গ্রে কালার)
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
