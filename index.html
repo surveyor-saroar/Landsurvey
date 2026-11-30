@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drones / UAVs & 3D Scanners — Ultra Modern 3D 9:16 Reel</title>
+  <title>Drones / UAVs & 3D Scanners — Plot 120+ Survey 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -374,8 +374,8 @@
       {
         id: 'aerial_imagery',
         partKey: 'uav',
-        camPos: [8.8, 7.2, 8.8],
-        target: [0, 0.45, 0],
+        camPos: [9.4, 7.6, 9.4],
+        target: [0, 0.4, 0],
         calloutLabel: 'UAV ক্যামেরা',
         headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
         voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
@@ -383,17 +383,17 @@
       {
         id: 'orthomosaics',
         partKey: 'ortho',
-        camPos: [5.4, 6.2, 5.4],
-        target: [0.3, 0.25, 0.2],
-        calloutLabel: 'অর্থোমোজাইক ম্যাপ',
+        camPos: [6.4, 7.2, 6.4],
+        target: [0, 0.15, 0],
+        calloutLabel: 'প্লট 120+ ম্যাপ',
         headline: 'নিখুঁত ডিজিটাল ম্যাপে অর্থোমোজাইক গ্রিড',
         voiceover: 'একাধিক ছবি যুক্ত করে স্কেল-সঠিক ডিজিটাল ম্যাপ তৈরি'
       },
       {
         id: 'scanner_3d',
         partKey: 'scanner',
-        camPos: [-3.2, 3.2, 3.6],
-        target: [-1.35, 0.7, -1.0],
+        camPos: [-3.4, 3.3, 3.8],
+        target: [-1.45, 0.65, -1.1],
         calloutLabel: '3D লেজার স্ক্যানার',
         headline: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
         voiceover: 'স্থলভাগ ও কাঠামোর নিখুঁত 3D ডেটা ক্যাপচার'
@@ -401,8 +401,8 @@
       {
         id: 'site_data_3d',
         partKey: 'pointcloud',
-        camPos: [8.4, 7.8, 8.4],
-        target: [0, 0.35, 0],
+        camPos: [9.0, 8.2, 9.0],
+        target: [0, 0.3, 0],
         calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
@@ -598,6 +598,80 @@
       return camUnit;
     }
 
+    // স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান (Propeller Hub + 2 Sleek Blades + Tip Ring)
+    function createSmoothDroneFan(radius = 0.19) {
+      const fanGroup = new THREE.Group();
+
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.032, 0.03, 16),
+        new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.25, metalness: 0.6 })
+      );
+      fanGroup.add(hub);
+
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        roughness: 0.3,
+        metalness: 0.55
+      });
+
+      const blade1 = new THREE.Mesh(
+        new THREE.BoxGeometry(radius * 1.95, 0.008, 0.032),
+        bladeMat
+      );
+      fanGroup.add(blade1);
+
+      const blade2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.032, 0.008, radius * 1.95),
+        bladeMat
+      );
+      fanGroup.add(blade2);
+
+      const guardRing = new THREE.Mesh(
+        new THREE.RingGeometry(radius * 0.92, radius, 28),
+        new THREE.MeshBasicMaterial({
+          color: 0x00f0ff,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.38
+        })
+      );
+      guardRing.rotation.x = Math.PI / 2;
+      guardRing.position.y = -0.005;
+      fanGroup.add(guardRing);
+
+      return fanGroup;
+    }
+
+    // প্লট নম্বর লেবেল স্প্রাইট (120, 121, 122...)
+    function createPlotNumberSprite(plotNum) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 160;
+      canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = 'rgba(6, 10, 18, 0.82)';
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 136, 60, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd24c';
+      ctx.font = '700 34px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(plotNum), 80, 43);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(0.68, 0.36, 1);
+      return sprite;
+    }
+
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
@@ -613,62 +687,73 @@
       opacity: 0.34
     });
 
-    // আলট্রা মর্ডান সাইট বেস ও অর্থোমোজাইক গ্রিড
+    // মাঠের মূল বেস
     const baseSite = new THREE.Mesh(
-      new THREE.BoxGeometry(6.4, 0.24, 6.4),
-      new THREE.MeshStandardMaterial({ color: 0x0c1929, roughness: 0.65, metalness: 0.25 })
+      new THREE.BoxGeometry(7.2, 0.22, 6.4),
+      new THREE.MeshStandardMaterial({ color: 0x0c1929, roughness: 0.72, metalness: 0.2 })
     );
-    baseSite.position.y = -0.12;
+    baseSite.position.y = -0.11;
     siteGroup.add(baseSite);
 
-    const orthoGrid = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e495e);
-    orthoGrid.position.y = 0.015;
-    orthoGrid.material.opacity = 0.38;
-    orthoGrid.material.transparent = true;
-    siteGroup.add(orthoGrid);
-
     const borderGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(6.46, 0.025, 6.46),
+      new THREE.BoxGeometry(7.26, 0.022, 6.46),
       nanoHaloMat
     );
-    borderGlow.position.y = 0.01;
+    borderGlow.position.y = 0.008;
     siteGroup.add(borderGlow);
 
     const nanoPulses = [];
-    [-1.6, 0, 1.6].forEach((zPos, idx) => {
+    [-2.1, 0, 2.1].forEach((zPos, idx) => {
       const pulse = new THREE.Mesh(
         new THREE.BoxGeometry(0.28, 0.018, 0.04),
         nanoCoreMat
       );
-      pulse.position.set(-2.6, 0.025, zPos);
+      pulse.position.set(-3.0, 0.025, zPos);
       siteGroup.add(pulse);
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
     });
 
+    // নিচে মাঠে অনেক ছোট ছোট জমিন ও প্লট নম্বর (120 থেকে 143 পর্যন্ত ২৪টি প্লট)
     const anchors = {};
-    const plotConfigs = [
-      { x: -1.3, z: -0.9, w: 2.1, d: 1.8, h: 0.16, color: 0x112a46 },
-      { x: 1.15, z: -0.95, w: 2.2, d: 1.7, h: 0.26, color: 0x133558 },
-      { x: -1.25, z: 1.2, w: 2.2, d: 1.9, h: 0.2, color: 0x0f3b4c },
-      { x: 1.2, z: 1.15, w: 2.1, d: 1.95, h: 0.34, color: 0x17446e }
-    ];
+    const cols = 6;
+    const rows = 4;
+    const cellW = 1.06;
+    const cellD = 1.32;
+    const startX = -((cols - 1) * cellW) / 2;
+    const startZ = -((rows - 1) * cellD) / 2;
+    let plotCounter = 120;
 
-    plotConfigs.forEach((p) => {
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(p.w, p.h, p.d),
-        new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.45, metalness: 0.35 })
-      );
-      block.position.set(p.x, p.h / 2, p.z);
-      siteGroup.add(block);
+    const plotPalette = [0x112a46, 0x133558, 0x0f3b4c, 0x17446e, 0x12314a];
 
-      const edges = new THREE.EdgesGeometry(block.geometry);
-      const wire = new THREE.LineSegments(
-        edges,
-        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.78 })
-      );
-      wire.position.copy(block.position);
-      siteGroup.add(wire);
-    });
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = startX + c * cellW;
+        const pz = startZ + r * cellD;
+        const h = 0.1 + ((r * 3 + c * 2) % 4) * 0.045;
+        const color = plotPalette[(r + c) % plotPalette.length];
+
+        const plotMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(cellW - 0.1, h, cellD - 0.12),
+          new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.32 })
+        );
+        plotMesh.position.set(px, h / 2, pz);
+        siteGroup.add(plotMesh);
+
+        const edges = new THREE.EdgesGeometry(plotMesh.geometry);
+        const wire = new THREE.LineSegments(
+          edges,
+          new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.72 })
+        );
+        wire.position.copy(plotMesh.position);
+        siteGroup.add(wire);
+
+        const labelSprite = createPlotNumberSprite(plotCounter);
+        labelSprite.position.set(px, h + 0.18, pz);
+        siteGroup.add(labelSprite);
+
+        plotCounter += 1;
+      }
+    }
 
     const orthoAnchor = new THREE.Object3D();
     orthoAnchor.position.set(0.5, 0.35, 0.4);
@@ -679,7 +764,7 @@
     const ptCount = 260;
     const ptPositions = new Float32Array(ptCount * 3);
     for (let i = 0; i < ptCount; i++) {
-      ptPositions[i * 3] = (Math.random() - 0.5) * 5.6;
+      ptPositions[i * 3] = (Math.random() - 0.5) * 6.4;
       ptPositions[i * 3 + 1] = 0.25 + Math.random() * 0.95;
       ptPositions[i * 3 + 2] = (Math.random() - 0.5) * 5.6;
     }
@@ -696,9 +781,9 @@
     siteGroup.add(cloudAnchor);
     anchors.pointcloud = cloudAnchor;
 
-    // আলট্রা মর্ডান Drone / UAV + SVG 3D Camera
+    // আলট্রা মর্ডান Drone / UAV + স্মুথ ঘূর্ণায়মান ফ্যান + SVG 3D Camera
     const droneGroup = new THREE.Group();
-    droneGroup.position.set(0.8, 2.35, 0.6);
+    droneGroup.position.set(0.8, 2.45, 0.6);
 
     const droneBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.54, 0.13, 0.34),
@@ -719,30 +804,27 @@
     droneGroup.add(uavSvgCamera);
 
     const armMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 });
-    const rotors = [];
+    const droneFans = [];
     [
-      [-0.46, 0.04, -0.36],
-      [0.46, 0.04, -0.36],
-      [-0.46, 0.04, 0.36],
-      [0.46, 0.04, 0.36]
-    ].forEach(([ax, ay, az]) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.036, 0.045), armMat);
+      [-0.48, 0.04, -0.38],
+      [0.48, 0.04, -0.38],
+      [-0.48, 0.04, 0.38],
+      [0.48, 0.04, 0.38]
+    ].forEach(([ax, ay, az], idx) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.036, 0.045), armMat);
       arm.position.set(ax * 0.5, ay, az * 0.5);
       arm.rotation.y = Math.atan2(az, ax);
       droneGroup.add(arm);
 
-      const rotor = new THREE.Mesh(
-        new THREE.RingGeometry(0.06, 0.19, 24),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
-      );
-      rotor.rotation.x = Math.PI / 2;
-      rotor.position.set(ax, ay + 0.04, az);
-      droneGroup.add(rotor);
-      rotors.push(rotor);
+      const fan = createSmoothDroneFan(0.2);
+      fan.position.set(ax, ay + 0.045, az);
+      fan.rotation.y = idx * 0.7;
+      droneGroup.add(fan);
+      droneFans.push({ mesh: fan, dir: idx % 2 === 0 ? 1 : -1 });
     });
 
     const scanCone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.45, 2.2, 28, 1, true),
+      new THREE.ConeGeometry(1.5, 2.25, 28, 1, true),
       new THREE.MeshBasicMaterial({
         color: 0x00f0ff,
         transparent: true,
@@ -751,7 +833,7 @@
         depthWrite: false
       })
     );
-    scanCone.position.y = -1.25;
+    scanCone.position.y = -1.28;
     droneGroup.add(scanCone);
 
     const uavAnchor = new THREE.Object3D();
@@ -763,7 +845,7 @@
 
     // আলট্রা মর্ডান 3D Scanner স্ট্যান্ড + SVG 3D Camera
     const scannerGroup = new THREE.Group();
-    scannerGroup.position.set(-1.35, 0, -1.0);
+    scannerGroup.position.set(-1.45, 0, -1.1);
 
     const tripodMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.3, metalness: 0.6 });
     [
@@ -844,69 +926,3 @@
         const x = (tempVec.x * 0.5 + 0.5) * width;
         const y = (-(tempVec.y * 0.5) + 0.5) * height;
         el.style.left = `${Math.min(Math.max(x, 20), width - 210)}px`;
-        el.style.top = `${Math.min(Math.max(y, 185), height - 135)}px`;
-      });
-    }
-
-    function handleResize() {
-      const { width, height } = getStageSize();
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    }
-
-    window.addEventListener('resize', handleResize);
-    if (window.ResizeObserver) {
-      new ResizeObserver(handleResize).observe(stage);
-    }
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      const t = clock.getElapsedTime();
-
-      sceneTimer += delta;
-      chunkTimer += delta;
-
-      if (chunkTimer >= CHUNK_DURATION) {
-        chunkTimer = 0;
-        currentChunkIdx += 1;
-        if (currentChunkIdx < voChunks.length) {
-          showVoiceoverChunk(voChunks[currentChunkIdx]);
-        }
-      }
-
-      if (sceneTimer >= SCENE_DURATION) {
-        setScene((currentSceneIdx + 1) % SCENES.length);
-      }
-
-      nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
-      nanoPulses.forEach((p) => {
-        p.mesh.position.x = ((t * p.speed + p.offset) % 5.6) - 2.8;
-      });
-
-      droneGroup.position.x = Math.cos(t * 0.85) * 1.35;
-      droneGroup.position.z = Math.sin(t * 0.85) * 1.15;
-      droneGroup.position.y = 2.35 + Math.sin(t * 2.4) * 0.1;
-      droneGroup.rotation.y = -Math.atan2(-Math.sin(t * 0.85), Math.cos(t * 0.85));
-
-      rotors.forEach((r) => {
-        r.rotation.z += delta * 36;
-      });
-
-      scannerSvgCamera.rotation.y += delta * 1.8;
-      pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
-
-      camera.position.lerp(desiredCamPos, 0.05);
-      controls.target.lerp(desiredTarget, 0.06);
-      controls.update();
-      updateCallouts();
-      renderer.render(scene, camera);
-    }
-
-    setScene(0);
-    animate();
-  </script>
-</body>
-</html>
