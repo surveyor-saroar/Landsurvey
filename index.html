@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>মৌজা কাদুটি — Drones / UAVs & 3D Scanners 9:16 Reel</title>
+  <title>মৌজা কাদুটি — Full Screen Plot Grid 120+ 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -529,15 +529,6 @@
     pointLight.position.set(0, 2.2, 0.8);
     scene.add(pointLight);
 
-    // নিচে সায়ান/নীল আভার বড় ৩ডি গ্রিড ফ্লোর
-    const floorGroup = new THREE.Group();
-    floorGroup.position.y = -1.15;
-    const largeGrid = new THREE.GridHelper(36, 36, 0x00f0ff, 0x38bdf8);
-    largeGrid.material.opacity = 0.22;
-    largeGrid.material.transparent = true;
-    floorGroup.add(largeGrid);
-    scene.add(floorGroup);
-
     // আলট্রা মর্ডান SVG ক্যামেরা লেন্স ও সেন্সর টেক্সচার
     function createUltraModernCameraTexture(accentHex = '#00f0ff') {
       const svgString = `
@@ -646,30 +637,50 @@
       return fanGroup;
     }
 
-    // কার্ড ছাড়া, হালকা কালারে প্লটের সাথে মিশে শুয়ে থাকা প্লট নম্বর (XZ সমতলে)
-    function createFlatPlotNumberMesh(plotNum, w, d) {
+    // পুরো স্ক্রিনজুড়ে প্লট ও সিরিয়াল নম্বর (120 থেকে ধারাবাহিকভাবে) হাই-রেজোলিউশন টেক্সচারে তৈরি
+    function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
       const canvas = document.createElement('canvas');
-      canvas.width = 160;
-      canvas.height = 160;
+      canvas.width = 2048;
+      canvas.height = 2048;
       const ctx = canvas.getContext('2d');
 
-      ctx.clearRect(0, 0, 160, 160);
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.36)';
-      ctx.font = '700 42px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(plotNum), 80, 82);
+      const cw = canvas.width / cols;
+      const ch = canvas.height / rows;
+      const palette = ['#0d1e33', '#10253e', '#0c2231', '#122a45'];
+
+      let num = startPlotNum;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * cw;
+          const y = r * ch;
+
+          // সমতল প্লট শেড
+          ctx.fillStyle = palette[(r + c) % palette.length];
+          ctx.fillRect(x, y, cw, ch);
+
+          // মাঝখানে ও চারপাশে হালকা বিভাজন লাইন (হাল লাইন)
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cw, ch);
+
+          // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা হালকা প্লট সিরিয়াল নম্বর
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.36)';
+          ctx.font = '700 30px "Hind Siliguri", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(num), x + cw / 2, y + ch / 2 + 2);
+
+          num += 1;
+        }
+      }
 
       const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
       tex.needsUpdate = true;
 
       const plane = new THREE.Mesh(
-        new THREE.PlaneGeometry(w * 0.72, d * 0.72),
-        new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
-          depthWrite: false
-        })
+        new THREE.PlaneGeometry(totalW, totalD),
+        new THREE.MeshBasicMaterial({ map: tex })
       );
       plane.rotation.x = -Math.PI / 2;
       return plane;
@@ -686,7 +697,6 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // হালকা গ্রে কালিতে বড় ও বোল্ড "মৌজা : কাদুটি"
       ctx.fillStyle = 'rgba(203, 213, 225, 0.25)';
       ctx.font = '700 132px "Hind Siliguri", sans-serif';
       ctx.fillText('মৌজা : কাদুটি', 512, 430);
@@ -701,7 +711,7 @@
         opacity: 0.95
       });
 
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, d * 0.92), mat);
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
       plane.rotation.x = -Math.PI / 2;
       return { mesh: plane, material: mat };
     }
@@ -721,25 +731,27 @@
       opacity: 0.34
     });
 
-    // মাঠের মূল সমতল বেস
-    const baseSite = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.2, 6.4),
-      new THREE.MeshStandardMaterial({ color: 0x0c1929, roughness: 0.72, metalness: 0.2 })
-    );
-    baseSite.position.y = -0.1;
-    siteGroup.add(baseSite);
+    // পুরো স্ক্রিনজুড়ে সমতল প্লট গ্রিড (২৬x২৬ = ৬৭৬টি প্লট, সিরিয়াল নম্বর 120 থেকে শুরু)
+    const fullSpanW = 28.6;
+    const fullSpanD = 28.6;
+    const gridCols = 26;
+    const gridRows = 26;
+    const fullPlotField = createFullScreenPlotGridMesh(fullSpanW, fullSpanD, gridCols, gridRows, 120);
+    fullPlotField.position.y = 0;
+    siteGroup.add(fullPlotField);
 
-    const borderGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(7.26, 0.02, 6.46),
-      nanoHaloMat
+    // মূল সার্ভে জোনের চারপাশে পরিমিত Nano Glow সীমানা ও চলমান ডেটা পালস
+    const zoneFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
+      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
     );
-    borderGlow.position.y = 0.006;
-    siteGroup.add(borderGlow);
+    zoneFrame.position.y = 0.012;
+    siteGroup.add(zoneFrame);
 
     const nanoPulses = [];
-    [-2.1, 0, 2.1].forEach((zPos, idx) => {
+    [-2.2, 0, 2.2].forEach((zPos, idx) => {
       const pulse = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.016, 0.04),
+        new THREE.BoxGeometry(0.28, 0.012, 0.04),
         nanoCoreMat
       );
       pulse.position.set(-3.0, 0.015, zPos);
@@ -747,71 +759,11 @@
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
     });
 
-    // সব প্লট সমতলে থাকবে, মাঝে হালকা লাইন ও শুয়ে থাকা হালকা নম্বর (120+)
     const anchors = {};
-    const cols = 6;
-    const rows = 4;
-    const totalW = 6.6;
-    const totalD = 5.6;
-    const cellW = totalW / cols;
-    const cellD = totalD / rows;
-    const startX = -totalW / 2 + cellW / 2;
-    const startZ = -totalD / 2 + cellD / 2;
-    const flatHeight = 0.04;
-    let plotCounter = 120;
-
-    const plotPalette = [0x0f253d, 0x112b46, 0x0e2938, 0x13304d];
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const px = startX + c * cellW;
-        const pz = startZ + r * cellD;
-        const color = plotPalette[(r + c) % plotPalette.length];
-
-        const plotMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(cellW, flatHeight, cellD),
-          new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.22 })
-        );
-        plotMesh.position.set(px, flatHeight / 2, pz);
-        siteGroup.add(plotMesh);
-
-        const numPlane = createFlatPlotNumberMesh(plotCounter, cellW, cellD);
-        numPlane.position.set(px, flatHeight + 0.004, pz);
-        siteGroup.add(numPlane);
-
-        plotCounter += 1;
-      }
-    }
-
-    // প্লটগুলোর মাঝখানে ও চারপাশে হালকা বিভাজন লাইন (হাল লাইন)
-    const lineMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.32
-    });
-    const linePoints = [];
-    const lineY = flatHeight + 0.006;
-
-    for (let c = 0; c <= cols; c++) {
-      const lx = -totalW / 2 + c * cellW;
-      linePoints.push(new THREE.Vector3(lx, lineY, -totalD / 2));
-      linePoints.push(new THREE.Vector3(lx, lineY, totalD / 2));
-    }
-    for (let r = 0; r <= rows; r++) {
-      const lz = -totalD / 2 + r * cellD;
-      linePoints.push(new THREE.Vector3(-totalW / 2, lineY, lz));
-      linePoints.push(new THREE.Vector3(totalW / 2, lineY, lz));
-    }
-
-    const halLines = new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints(linePoints),
-      lineMat
-    );
-    siteGroup.add(halLines);
 
     // মৌজা কাদুটি — বড় করে বোল্ড করে XZ ভিউতে শুয়িয়ে দেওয়া হালকা গ্রে লেখা
-    const mouzaOverlay = createMouzaKadutiOverlay(totalW, totalD);
-    mouzaOverlay.mesh.position.set(0, flatHeight + 0.009, 0);
+    const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
+    mouzaOverlay.mesh.position.set(0, 0.018, 0);
     siteGroup.add(mouzaOverlay.mesh);
 
     const mouzaAnchor = new THREE.Object3D();
@@ -1024,7 +976,6 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      // কাদুটি মৌজা জুম সিনে ওয়াটারমার্ক লেখাটি আরও স্পষ্ট করে তোলা
       const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
       const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
