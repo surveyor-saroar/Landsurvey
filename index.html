@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Land Survey — 3D Isometric Reel</title>
+  <title>Digital Land Survey — 3D Isometric 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #060b14;
+      --bg-dark: #060a12;
+      --bg-radial-center: #0c182b;
       --survey-cyan: #00f0ff;
-      --survey-green: #22c55e;
       --highlight-yellow: #ffd24c;
       --highlight-text: #090d16;
     }
@@ -26,18 +26,19 @@
     html, body {
       width: 100vw;
       height: 100vh;
-      background: var(--bg-dark);
+      background-color: var(--bg-dark);
       font-family: 'Hind Siliguri', sans-serif;
       overflow: hidden;
       position: relative;
     }
 
+    /* গাঢ় নেভি-ব্ল্যাক রেডিয়াল গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড (#0c182b থেকে #060a12) */
     #full-bg {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      background: radial-gradient(circle at 50% 42%, #0d1d33 0%, var(--bg-dark) 78%);
+      background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 75%);
       z-index: 0;
       pointer-events: none;
     }
@@ -47,9 +48,10 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
+      aspect-ratio: 9 / 16;
       height: 100vh;
-      width: calc(100vh * 9 / 16);
       max-width: 100vw;
+      max-height: 100vh;
       background: transparent;
       overflow: hidden;
       z-index: 1;
@@ -58,8 +60,7 @@
     @media (max-aspect-ratio: 9/16) {
       #reel-stage {
         width: 100vw;
-        height: calc(100vw * 16 / 9);
-        max-height: 100vh;
+        height: auto;
       }
     }
 
@@ -214,8 +215,8 @@
       {
         id: 'iso_overview',
         partKey: null,
-        camPos: [8.5, 7.2, 8.5],
-        target: [0, 0.2, 0],
+        camPos: [8.8, 7.2, 8.8],
+        target: [0, 0.1, 0],
         headline: 'ডিজিটাল ল্যান্ড সার্ভে',
         highlight: '3D আইসোমেট্রিক',
         voiceover: 'নিখুঁত সীমানা ও ভূমি জরিপের ডিজিটাল সমাধান'
@@ -241,8 +242,8 @@
       {
         id: 'elevation_grid',
         partKey: 'grid',
-        camPos: [7.8, 8.2, 7.8],
-        target: [0, 0, 0],
+        camPos: [8.2, 8.2, 8.2],
+        target: [0, -0.3, 0],
         headline: 'জিও-রেফারেন্সড',
         highlight: 'কনট্যুর ও গ্রিড',
         voiceover: 'উচ্চতা ও কোঅর্ডিনেট অনুযায়ী ডিজিটাল নকশা'
@@ -265,8 +266,7 @@
     const initSize = getStageSize();
     const scene = new THREE.Scene();
 
-    // আইসোমেট্রিক লুক দেওয়ার জন্য ন্যারো FOV ও কৌণিক ক্যামেরা
-    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 120);
+    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 140);
     camera.position.set(...SCENES[0].camPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -282,14 +282,24 @@
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
     dirLight.position.set(6, 11, 7);
     scene.add(dirLight);
-    const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.65);
     rimLight.position.set(-6, 5, -6);
     scene.add(rimLight);
+
+    // নিচে সায়ান/নীল আভার বড় ৩ডি গ্রিড ফ্লোর
+    const floorGroup = new THREE.Group();
+    floorGroup.position.y = -1.15;
+
+    const largeGrid = new THREE.GridHelper(36, 36, 0x00f0ff, 0x38bdf8);
+    largeGrid.material.opacity = 0.22;
+    largeGrid.material.transparent = true;
+    floorGroup.add(largeGrid);
+
+    scene.add(floorGroup);
 
     const surveyGroup = new THREE.Group();
     scene.add(surveyGroup);
 
-    // বেস গ্রাউন্ড ও গ্রিড
     const baseLand = new THREE.Mesh(
       new THREE.BoxGeometry(6.4, 0.24, 6.4),
       new THREE.MeshStandardMaterial({ color: 0x0f241c, roughness: 0.85, metalness: 0.05 })
@@ -297,13 +307,12 @@
     baseLand.position.y = -0.12;
     surveyGroup.add(baseLand);
 
-    const gridHelper = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e495e);
-    gridHelper.position.y = 0.01;
-    gridHelper.material.opacity = 0.35;
-    gridHelper.material.transparent = true;
-    surveyGroup.add(gridHelper);
+    const plotGrid = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e495e);
+    plotGrid.position.y = 0.01;
+    plotGrid.material.opacity = 0.35;
+    plotGrid.material.transparent = true;
+    surveyGroup.add(plotGrid);
 
-    // বিভিন্ন প্লট ব্লক (দাগ / খণ্ড)
     const plotConfigs = [
       { x: -1.3, z: -0.9, w: 2.1, d: 1.8, h: 0.14, color: 0x14532d },
       { x: 1.15, z: -0.95, w: 2.2, d: 1.7, h: 0.22, color: 0x166534 },
@@ -344,7 +353,6 @@
     surveyGroup.add(gridAnchor);
     anchors.grid = gridAnchor;
 
-    // সার্ভে টোটাল স্টেশন ও ট্রাইপড
     const stationGroup = new THREE.Group();
     stationGroup.position.set(-1.4, 0, -1.1);
 
@@ -368,7 +376,6 @@
     sensorHead.position.y = 0.8;
     stationGroup.add(sensorHead);
 
-    // লেজার / রিডিং বিম
     const beamMat = new THREE.MeshBasicMaterial({
       color: 0xffd24c,
       transparent: true,
@@ -396,7 +403,6 @@
 
     surveyGroup.add(stationGroup);
 
-    // কলআউট লেবেলসমূহ
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
@@ -451,6 +457,18 @@
       });
     }
 
+    function handleResize() {
+      const { width, height } = getStageSize();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(handleResize).observe(stage);
+    }
+
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
@@ -474,13 +492,6 @@
       updateCallouts();
       renderer.render(scene, camera);
     }
-
-    window.addEventListener('resize', () => {
-      const { width, height } = getStageSize();
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    });
 
     setScene(0);
     animate();
