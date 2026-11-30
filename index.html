@@ -11,7 +11,7 @@
     :root {
       --bg-dark: #060a12;
       --bg-radial-center: #0c182b;
-      --survey-cyan: #00f0ff;
+      --nano-cyan: #00f0ff;
       --highlight-yellow: #ffd24c;
       --highlight-text: #090d16;
     }
@@ -154,6 +154,7 @@
       text-align: center;
     }
 
+    /* পরিচ্ছন্ন কলআউট বক্স: কোনো অতিরিক্ত লেখা বা সাব-টেক্সট নেই */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -179,22 +180,73 @@
       top: -6px;
       width: 12px;
       height: 12px;
-      border: 2px solid var(--survey-cyan);
+      border: 2px solid var(--nano-cyan);
       background: rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 12px var(--survey-cyan);
+      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.55);
+    }
+
+    .leader-svg {
+      position: absolute;
+      left: 0;
+      top: -52px;
+      width: 68px;
+      height: 52px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .leader-line {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 1.6;
+      stroke-dasharray: 130;
+      stroke-dashoffset: 130;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .callout-item.visible .leader-line {
+      stroke-dashoffset: 0;
     }
 
     .callout-box {
-      margin-left: 14px;
-      margin-top: -18px;
+      position: relative;
+      margin-left: 56px;
+      margin-top: -70px;
       background: rgba(9, 14, 23, 0.92);
-      border: 1px solid rgba(226, 232, 240, 0.4);
-      padding: 6px 12px;
-      border-radius: 4px;
+      border: 1px solid rgba(226, 232, 240, 0.45);
+      padding: 7px 14px;
+      backdrop-filter: blur(8px);
       white-space: nowrap;
-      color: #f8fafc;
-      font-size: 14px;
+    }
+
+    .callout-box::before,
+    .callout-box::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: var(--nano-cyan);
+      border-style: solid;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+    }
+
+    .callout-box::before {
+      top: -4px;
+      right: -4px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .callout-box::after {
+      bottom: -4px;
+      left: -4px;
+      border-width: 0 0 2px 2px;
+    }
+
+    .callout-title {
+      font-size: 14.5px;
       font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
     }
   </style>
 </head>
@@ -217,6 +269,7 @@
         partKey: 'uav',
         camPos: [8.8, 7.2, 8.8],
         target: [0, 0.45, 0],
+        calloutLabel: 'UAV ক্যামেরা',
         headline: 'ড্রোন ও UAV থেকে',
         highlight: 'Aerial Imagery',
         voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
@@ -226,6 +279,7 @@
         partKey: 'ortho',
         camPos: [5.4, 6.2, 5.4],
         target: [0.3, 0.25, 0.2],
+        calloutLabel: 'অর্থোমোজাইক ম্যাপ',
         headline: 'নিখুঁত ম্যাপ তৈরিতে',
         highlight: 'Orthomosaics',
         voiceover: 'একাধিক ছবি যুক্ত করে স্কেল-সঠিক ডিজিটাল ম্যাপ তৈরি'
@@ -235,6 +289,7 @@
         partKey: 'scanner',
         camPos: [-3.2, 3.2, 3.6],
         target: [-1.35, 0.7, -1.0],
+        calloutLabel: '3D লেজার স্ক্যানার',
         headline: 'লেজার স্ক্যানিংয়ে',
         highlight: '3D Scanners',
         voiceover: 'স্থলভাগ ও কাঠামোর নিখুঁত 3D ডেটা ক্যাপচার'
@@ -244,6 +299,7 @@
         partKey: 'pointcloud',
         camPos: [8.4, 7.8, 8.4],
         target: [0, 0.35, 0],
+        calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে',
         highlight: '3D Site Data',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
@@ -278,13 +334,21 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
 
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.75));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    dirLight.position.set(6, 11, 7);
-    scene.add(dirLight);
-    const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.65);
+    // ৪টি লাইট সেটআপ: অ্যাম্বিয়েন্ট লাইট, ডিরেকশনাল লাইট, রিম লাইট, পয়েন্ট লাইট
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    directionalLight.position.set(6, 11, 7);
+    scene.add(directionalLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
     rimLight.position.set(-6, 5, -6);
     scene.add(rimLight);
+
+    const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 12);
+    pointLight.position.set(0, 2.2, 0.8);
+    scene.add(pointLight);
 
     // নিচে সায়ান/নীল আভার বড় ৩ডি গ্রিড ফ্লোর
     const floorGroup = new THREE.Group();
@@ -295,8 +359,76 @@
     floorGroup.add(largeGrid);
     scene.add(floorGroup);
 
+    // SVG ক্যামেরা লেন্স ও বডি টেক্সচার জেনারেটর (৩ডি আইটেমের জন্য)
+    function createSvgCameraTexture(accentHex = '#00f0ff') {
+      const svgString = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+          <rect x="8" y="8" width="240" height="240" rx="34" fill="#0f172a" stroke="${accentHex}" stroke-width="8"/>
+          <circle cx="128" cy="128" r="82" fill="#060a12" stroke="#38bdf8" stroke-width="6"/>
+          <circle cx="128" cy="128" r="58" fill="#0c182b" stroke="${accentHex}" stroke-width="5"/>
+          <circle cx="128" cy="128" r="30" fill="#00f0ff" fill-opacity="0.28" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="114" cy="112" r="10" fill="#ffffff" fill-opacity="0.85"/>
+          <circle cx="204" cy="52" r="10" fill="#ff3b30"/>
+          <rect x="44" y="42" width="46" height="16" rx="6" fill="${accentHex}" fill-opacity="0.75"/>
+        </svg>
+      `;
+      const tex = new THREE.Texture();
+      const img = new Image();
+      img.onload = () => {
+        tex.image = img;
+        tex.needsUpdate = true;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+      return tex;
+    }
+
+    const svgCameraTexture = createSvgCameraTexture('#00f0ff');
+
+    function createSvg3DCameraUnit(scale = 1) {
+      const camUnit = new THREE.Group();
+
+      // মূল ক্যামেরা বডি (SVG ফেসপ্লেটসহ)
+      const bodyGeo = new THREE.BoxGeometry(0.38 * scale, 0.32 * scale, 0.32 * scale);
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.35 });
+      const frontMat = new THREE.MeshBasicMaterial({ map: svgCameraTexture });
+      const bodyMesh = new THREE.Mesh(bodyGeo, [
+        sideMat, sideMat, sideMat, sideMat, frontMat, sideMat
+      ]);
+      camUnit.add(bodyMesh);
+
+      // ৩ডি লেন্স ব্যারেল ও ন্যানো রিং
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11 * scale, 0.13 * scale, 0.14 * scale, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.5 })
+      );
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.z = 0.2 * scale;
+      camUnit.add(barrel);
+
+      const lensRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.11 * scale, 0.014 * scale, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+      );
+      lensRing.position.z = 0.27 * scale;
+      camUnit.add(lensRing);
+
+      return camUnit;
+    }
+
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
+
+    // পরিমাণমতো Nano Glows ম্যাটেরিয়াল
+    const nanoCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.92
+    });
+    const nanoHaloMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.35
+    });
 
     // সাইট বেস ও অর্থোমোজাইক গ্রিড
     const baseSite = new THREE.Mesh(
@@ -308,9 +440,28 @@
 
     const orthoGrid = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e495e);
     orthoGrid.position.y = 0.015;
-    orthoGrid.material.opacity = 0.42;
+    orthoGrid.material.opacity = 0.38;
     orthoGrid.material.transparent = true;
     siteGroup.add(orthoGrid);
+
+    // সাইটের চারপাশে পরিমিত Nano Glow বর্ডার ও চলমান ডেটা পালস
+    const borderGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(6.46, 0.025, 6.46),
+      nanoHaloMat
+    );
+    borderGlow.position.y = 0.01;
+    siteGroup.add(borderGlow);
+
+    const nanoPulses = [];
+    [-1.6, 0, 1.6].forEach((zPos, idx) => {
+      const pulse = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.018, 0.04),
+        nanoCoreMat
+      );
+      pulse.position.set(-2.6, 0.025, zPos);
+      siteGroup.add(pulse);
+      nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
+    });
 
     const anchors = {};
     const plotConfigs = [
@@ -323,7 +474,7 @@
     plotConfigs.forEach((p) => {
       const block = new THREE.Mesh(
         new THREE.BoxGeometry(p.w, p.h, p.d),
-        new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.7, metalness: 0.1 })
+        new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.72, metalness: 0.08 })
       );
       block.position.set(p.x, p.h / 2, p.z);
       siteGroup.add(block);
@@ -331,7 +482,7 @@
       const edges = new THREE.EdgesGeometry(block.geometry);
       const wire = new THREE.LineSegments(
         edges,
-        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.78 })
+        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.72 })
       );
       wire.position.copy(block.position);
       siteGroup.add(wire);
@@ -342,22 +493,19 @@
     siteGroup.add(orthoAnchor);
     anchors.ortho = orthoAnchor;
 
-    // 3D Site Point Cloud (3D সাইট ডেটা কণা)
-    const ptCount = 260;
+    // 3D Site Point Cloud
+    const ptCount = 240;
     const ptPositions = new Float32Array(ptCount * 3);
     for (let i = 0; i < ptCount; i++) {
-      const px = (Math.random() - 0.5) * 5.6;
-      const pz = (Math.random() - 0.5) * 5.6;
-      const py = 0.25 + Math.random() * 0.95;
-      ptPositions[i * 3] = px;
-      ptPositions[i * 3 + 1] = py;
-      ptPositions[i * 3 + 2] = pz;
+      ptPositions[i * 3] = (Math.random() - 0.5) * 5.6;
+      ptPositions[i * 3 + 1] = 0.25 + Math.random() * 0.95;
+      ptPositions[i * 3 + 2] = (Math.random() - 0.5) * 5.6;
     }
     const ptGeo = new THREE.BufferGeometry();
     ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPositions, 3));
     const pointCloud = new THREE.Points(
       ptGeo,
-      new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.085, transparent: true, opacity: 0.85 })
+      new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.08, transparent: true, opacity: 0.82 })
     );
     siteGroup.add(pointCloud);
 
@@ -366,7 +514,7 @@
     siteGroup.add(cloudAnchor);
     anchors.pointcloud = cloudAnchor;
 
-    // Drone / UAV মডেল ও এরিয়াল স্ক্যান বিম
+    // Drone / UAV + নিচে SVG 3D Camera Gimbal
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0.8, 2.35, 0.6);
 
@@ -375,6 +523,12 @@
       new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.3 })
     );
     droneGroup.add(droneBody);
+
+    // ড্রোনের নিচে SVG ক্যামেরা ইউনিট সংযুক্ত
+    const uavSvgCamera = createSvg3DCameraUnit(0.75);
+    uavSvgCamera.rotation.x = Math.PI / 2;
+    uavSvgCamera.position.set(0, -0.18, 0);
+    droneGroup.add(uavSvgCamera);
 
     const armMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
     const rotors = [];
@@ -391,7 +545,7 @@
 
       const rotor = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.18, 0.015, 16),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.48 })
       );
       rotor.position.set(ax, ay + 0.04, az);
       droneGroup.add(rotor);
@@ -399,16 +553,16 @@
     });
 
     const scanCone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.45, 2.25, 24, 1, true),
+      new THREE.ConeGeometry(1.4, 2.15, 24, 1, true),
       new THREE.MeshBasicMaterial({
         color: 0x00f0ff,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.13,
         side: THREE.DoubleSide,
         depthWrite: false
       })
     );
-    scanCone.position.y = -1.15;
+    scanCone.position.y = -1.25;
     droneGroup.add(scanCone);
 
     const uavAnchor = new THREE.Object3D();
@@ -418,7 +572,7 @@
 
     siteGroup.add(droneGroup);
 
-    // 3D Scanner স্ট্যান্ড ও লেজার রে
+    // 3D Scanner স্ট্যান্ড + উপরে SVG 3D Camera হেড
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.35, 0, -1.0);
 
@@ -435,27 +589,32 @@
       scannerGroup.add(leg);
     });
 
-    const scannerDrum = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.26, 20),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.45 })
-    );
-    scannerDrum.position.y = 0.84;
-    scannerGroup.add(scannerDrum);
+    const scannerSvgCamera = createSvg3DCameraUnit(0.95);
+    scannerSvgCamera.position.y = 0.88;
+    scannerGroup.add(scannerSvgCamera);
 
     const scannerAnchor = new THREE.Object3D();
-    scannerAnchor.position.set(0, 1.02, 0);
+    scannerAnchor.position.set(0, 1.08, 0);
     scannerGroup.add(scannerAnchor);
     anchors.scanner = scannerAnchor;
 
     siteGroup.add(scannerGroup);
 
-    // কলআউট লেবেলসমূহ
+    // পরিচ্ছন্ন কলআউট বক্সসমূহ (কোনো অতিরিক্ত লেখা বা সাব-টেক্সট নেই)
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
       const el = document.createElement('div');
       el.className = 'callout-item';
-      el.innerHTML = `<div class="anchor-square"></div><div class="callout-box">${sc.highlight}</div>`;
+      el.innerHTML = `
+        <div class="anchor-square"></div>
+        <svg class="leader-svg" viewBox="0 0 68 52">
+          <polyline class="leader-line" points="0,52 38,10 60,10" />
+        </svg>
+        <div class="callout-box">
+          <div class="callout-title">${sc.calloutLabel}</div>
+        </div>
+      `;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         setScene(idx);
@@ -499,8 +658,8 @@
         tempVec.project(camera);
         const x = (tempVec.x * 0.5 + 0.5) * width;
         const y = (-(tempVec.y * 0.5) + 0.5) * height;
-        el.style.left = `${Math.min(Math.max(x, 20), width - 165)}px`;
-        el.style.top = `${Math.min(Math.max(y, 170), height - 130)}px`;
+        el.style.left = `${Math.min(Math.max(x, 20), width - 210)}px`;
+        el.style.top = `${Math.min(Math.max(y, 175), height - 135)}px`;
       });
     }
 
@@ -527,6 +686,12 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
+      // পরিমাণমতো Nano Glow পালস অ্যানিমেশন
+      nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
+      nanoPulses.forEach((p) => {
+        p.mesh.position.x = ((t * p.speed + p.offset) % 5.6) - 2.8;
+      });
+
       droneGroup.position.x = Math.cos(t * 0.85) * 1.35;
       droneGroup.position.z = Math.sin(t * 0.85) * 1.15;
       droneGroup.position.y = 2.35 + Math.sin(t * 2.4) * 0.1;
@@ -536,7 +701,7 @@
         r.rotation.y += delta * 36;
       });
 
-      scannerDrum.rotation.y += delta * 2.4;
+      scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
       camera.position.lerp(desiredCamPos, 0.05);
