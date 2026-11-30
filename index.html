@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Land Survey — 3D Isometric Reel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060b14;
+      --survey-cyan: #00f0ff;
+      --survey-green: #22c55e;
+      --highlight-yellow: #ffd24c;
+      --highlight-text: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-dark);
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #full-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 42%, #0d1d33 0%, var(--bg-dark) 78%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #reel-stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 100vh;
+      width: calc(100vh * 9 / 16);
+      max-width: 100vw;
+      background: transparent;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    @media (max-aspect-ratio: 9/16) {
+      #reel-stage {
+        width: 100vw;
+        height: calc(100vw * 16 / 9);
+        max-height: 100vh;
+      }
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    #scene-title-wrap {
+      position: absolute;
+      top: 0.9in;
+      left: 0;
+      right: 0;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 18px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-headline {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: headlineEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes headlineEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hl-words {
+      position: relative;
+      display: inline-block;
+      padding: 1px 10px 2px;
+      margin-left: 4px;
+      z-index: 1;
+      color: var(--highlight-text);
+    }
+
+    .hl-words::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: hlBarSweep 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }
+
+    @keyframes hlBarSweep {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    #voiceover-caption-wrap {
+      position: absolute;
+      bottom: 54px;
+      left: 16px;
+      right: 16px;
+      z-index: 9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .vo-pill {
+      display: inline-block;
+      background: rgba(9, 14, 23, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    #callout-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .callout-item {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .callout-item.visible {
+      opacity: 1;
+    }
+
+    .anchor-square {
+      position: absolute;
+      left: -6px;
+      top: -6px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--survey-cyan);
+      background: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 12px var(--survey-cyan);
+    }
+
+    .callout-box {
+      margin-left: 14px;
+      margin-top: -18px;
+      background: rgba(9, 14, 23, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.4);
+      padding: 6px 12px;
+      border-radius: 4px;
+      white-space: nowrap;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="full-bg"></div>
+  <div id="reel-stage">
+    <div id="scene-title-wrap"></div>
+    <div id="canvas-container"></div>
+    <div id="callout-layer"></div>
+    <div id="voiceover-caption-wrap"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    const SCENES = [
+      {
+        id: 'iso_overview',
+        partKey: null,
+        camPos: [8.5, 7.2, 8.5],
+        target: [0, 0.2, 0],
+        headline: 'ডিজিটাল ল্যান্ড সার্ভে',
+        highlight: '3D আইসোমেট্রিক',
+        voiceover: 'নিখুঁত সীমানা ও ভূমি জরিপের ডিজিটাল সমাধান'
+      },
+      {
+        id: 'total_station',
+        partKey: 'station',
+        camPos: [-2.4, 2.8, 3.2],
+        target: [-1.4, 0.65, -1.1],
+        headline: 'অপটিক্যাল ও লেজার',
+        highlight: 'টোটাল স্টেশন',
+        voiceover: 'কোণ ও দূরত্বের নিখুঁত পরিমাপ সংগ্রহ'
+      },
+      {
+        id: 'plot_boundary',
+        partKey: 'plots',
+        camPos: [4.6, 5.2, 4.8],
+        target: [0.3, 0.15, 0.2],
+        headline: 'দাগ ও মৌজা',
+        highlight: 'প্লট বাউন্ডারি',
+        voiceover: 'ম্যাপ ও মাঠ জরিপের সমন্বিত প্লট বিভাজন'
+      },
+      {
+        id: 'elevation_grid',
+        partKey: 'grid',
+        camPos: [7.8, 8.2, 7.8],
+        target: [0, 0, 0],
+        headline: 'জিও-রেফারেন্সড',
+        highlight: 'কনট্যুর ও গ্রিড',
+        voiceover: 'উচ্চতা ও কোঅর্ডিনেট অনুযায়ী ডিজিটাল নকশা'
+      }
+    ];
+
+    const sceneTitleWrap = document.getElementById('scene-title-wrap');
+    const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
+    const calloutLayer = document.getElementById('callout-layer');
+    const stage = document.getElementById('reel-stage');
+    const container = document.getElementById('canvas-container');
+
+    function getStageSize() {
+      return {
+        width: stage.clientWidth || 360,
+        height: stage.clientHeight || 640
+      };
+    }
+
+    const initSize = getStageSize();
+    const scene = new THREE.Scene();
+
+    // আইসোমেট্রিক লুক দেওয়ার জন্য ন্যারো FOV ও কৌণিক ক্যামেরা
+    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 120);
+    camera.position.set(...SCENES[0].camPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(initSize.width, initSize.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.75));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(6, 11, 7);
+    scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.55);
+    rimLight.position.set(-6, 5, -6);
+    scene.add(rimLight);
+
+    const surveyGroup = new THREE.Group();
+    scene.add(surveyGroup);
+
+    // বেস গ্রাউন্ড ও গ্রিড
+    const baseLand = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.24, 6.4),
+      new THREE.MeshStandardMaterial({ color: 0x0f241c, roughness: 0.85, metalness: 0.05 })
+    );
+    baseLand.position.y = -0.12;
+    surveyGroup.add(baseLand);
+
+    const gridHelper = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e495e);
+    gridHelper.position.y = 0.01;
+    gridHelper.material.opacity = 0.35;
+    gridHelper.material.transparent = true;
+    surveyGroup.add(gridHelper);
+
+    // বিভিন্ন প্লট ব্লক (দাগ / খণ্ড)
+    const plotConfigs = [
+      { x: -1.3, z: -0.9, w: 2.1, d: 1.8, h: 0.14, color: 0x14532d },
+      { x: 1.15, z: -0.95, w: 2.2, d: 1.7, h: 0.22, color: 0x166534 },
+      { x: -1.25, z: 1.2, w: 2.2, d: 1.9, h: 0.18, color: 0x15803d },
+      { x: 1.2, z: 1.15, w: 2.1, d: 1.95, h: 0.28, color: 0x1e3a5f }
+    ];
+
+    const anchors = {};
+    const plotMeshes = [];
+
+    plotConfigs.forEach((p, idx) => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: p.color,
+        roughness: 0.7,
+        metalness: 0.1
+      });
+      const block = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), mat);
+      block.position.set(p.x, p.h / 2, p.z);
+      surveyGroup.add(block);
+      plotMeshes.push({ mesh: block, baseY: p.h / 2, phase: idx * 1.3 });
+
+      const edges = new THREE.EdgesGeometry(block.geometry);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.75 })
+      );
+      line.position.copy(block.position);
+      surveyGroup.add(line);
+    });
+
+    const plotAnchor = new THREE.Object3D();
+    plotAnchor.position.set(0.2, 0.45, 0.2);
+    surveyGroup.add(plotAnchor);
+    anchors.plots = plotAnchor;
+
+    const gridAnchor = new THREE.Object3D();
+    gridAnchor.position.set(2.2, 0.3, -2.0);
+    surveyGroup.add(gridAnchor);
+    anchors.grid = gridAnchor;
+
+    // সার্ভে টোটাল স্টেশন ও ট্রাইপড
+    const stationGroup = new THREE.Group();
+    stationGroup.position.set(-1.4, 0, -1.1);
+
+    const legMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+    [
+      [0.24, 0.35, 0.14],
+      [-0.24, 0.35, 0.14],
+      [0, 0.35, -0.26]
+    ].forEach(([lx, ly, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.72, 8), legMat);
+      leg.position.set(lx, ly, lz);
+      leg.rotation.z = -lx * 0.65;
+      leg.rotation.x = lz * 0.65;
+      stationGroup.add(leg);
+    });
+
+    const sensorHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.24, 0.24),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.4 })
+    );
+    sensorHead.position.y = 0.8;
+    stationGroup.add(sensorHead);
+
+    // লেজার / রিডিং বিম
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xffd24c,
+      transparent: true,
+      opacity: 0.75
+    });
+    const beamGeo = new THREE.CylinderGeometry(0.015, 0.015, 2.2, 8);
+    beamGeo.rotateZ(Math.PI / 2);
+    const beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.set(1.05, 0.8, 0.55);
+    beam.rotation.y = -0.45;
+    stationGroup.add(beam);
+
+    const targetMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.12, 0.22, 24),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide })
+    );
+    targetMarker.rotation.x = -Math.PI / 2;
+    targetMarker.position.set(2.0, 0.31, 1.0);
+    stationGroup.add(targetMarker);
+
+    const stationAnchor = new THREE.Object3D();
+    stationAnchor.position.set(0, 0.95, 0);
+    stationGroup.add(stationAnchor);
+    anchors.station = stationAnchor;
+
+    surveyGroup.add(stationGroup);
+
+    // কলআউট লেবেলসমূহ
+    const calloutEls = {};
+    SCENES.forEach((sc, idx) => {
+      if (!sc.partKey) return;
+      const el = document.createElement('div');
+      el.className = 'callout-item';
+      el.innerHTML = `<div class="anchor-square"></div><div class="callout-box">${sc.highlight}</div>`;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setScene(idx);
+      });
+      calloutLayer.appendChild(el);
+      calloutEls[sc.partKey] = el;
+    });
+
+    let currentSceneIdx = 0;
+    let sceneTimer = 0;
+    const SCENE_DURATION = 3.4;
+    const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
+    const desiredTarget = new THREE.Vector3(...SCENES[0].target);
+
+    function setScene(idx) {
+      currentSceneIdx = idx;
+      sceneTimer = 0;
+      const sc = SCENES[idx];
+      desiredCamPos.set(...sc.camPos);
+      desiredTarget.set(...sc.target);
+
+      sceneTitleWrap.innerHTML = `
+        <div class="scene-headline">
+          ${sc.headline} <span class="hl-words">${sc.highlight}</span>
+        </div>
+      `;
+      voCaptionWrap.innerHTML = `<div class="vo-pill">${sc.voiceover}</div>`;
+
+      Object.keys(calloutEls).forEach((key) => {
+        calloutEls[key].classList.toggle('visible', key === sc.partKey);
+      });
+    }
+
+    const tempVec = new THREE.Vector3();
+    function updateCallouts() {
+      const { width, height } = getStageSize();
+      Object.keys(anchors).forEach((key) => {
+        const el = calloutEls[key];
+        if (!el || !el.classList.contains('visible')) return;
+        anchors[key].getWorldPosition(tempVec);
+        tempVec.project(camera);
+        const x = (tempVec.x * 0.5 + 0.5) * width;
+        const y = (-(tempVec.y * 0.5) + 0.5) * height;
+        el.style.left = `${Math.min(Math.max(x, 20), width - 170)}px`;
+        el.style.top = `${Math.min(Math.max(y, 170), height - 130)}px`;
+      });
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const t = clock.getElapsedTime();
+
+      sceneTimer += delta;
+      if (sceneTimer >= SCENE_DURATION) {
+        setScene((currentSceneIdx + 1) % SCENES.length);
+      }
+
+      plotMeshes.forEach((p) => {
+        p.mesh.position.y = p.baseY + Math.sin(t * 2.2 + p.phase) * 0.035;
+      });
+      sensorHead.rotation.y = Math.sin(t * 1.6) * 0.45;
+      targetMarker.scale.setScalar(1 + Math.sin(t * 5) * 0.15);
+
+      camera.position.lerp(desiredCamPos, 0.05);
+      controls.target.lerp(desiredTarget, 0.06);
+      controls.update();
+      updateCallouts();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      const { width, height } = getStageSize();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
+
+    setScene(0);
+    animate();
+  </script>
+</body>
+</html>
