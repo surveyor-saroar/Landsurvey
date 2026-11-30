@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>মৌজা কাদুটি — Full Screen Plot Grid 120+ 9:16 Reel</title>
+  <title>কাদুটি হাই স্কুল ও মৌজা কাদুটি — 3D Survey 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -374,12 +374,14 @@
       {
         id: 'aerial_imagery',
         partKey: 'uav',
-        camPos: [9.4, 7.6, 9.4],
-        target: [0, 0.4, 0],
-        lerpSpeed: 0.055,
-        calloutLabel: 'UAV ক্যামেরা',
-        headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
-        voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
+        startCamPos: [22.0, 20.5, 22.0],
+        camPos: [6.2, 5.2, 6.4],
+        target: [0, 0.15, 0],
+        zoomDuration: 1.55,
+        lerpSpeed: 0.06,
+        calloutLabel: 'কাদুটি হাই স্কুল মাঠ',
+        headline: 'কাদুটি হাই স্কুল বরাবর জরিপ মাঠ',
+        voiceover: '23°24\'12.27"N 90°57\'49.04"E স্থানাঙ্কে উপর থেকে জুম ইন'
       },
       {
         id: 'kaduti_mouza_zoom',
@@ -501,8 +503,8 @@
     const initSize = getStageSize();
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 140);
-    camera.position.set(...SCENES[0].camPos);
+    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 160);
+    camera.position.set(...(SCENES[0].startCamPos || SCENES[0].camPos));
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(initSize.width, initSize.height);
@@ -512,6 +514,7 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.target.set(...SCENES[0].target);
 
     // ৪টি লাইট সেটআপ: অ্যাম্বিয়েন্ট লাইট, ডিরেকশনাল লাইট, রিম লাইট, পয়েন্ট লাইট
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
@@ -654,16 +657,13 @@
           const x = c * cw;
           const y = r * ch;
 
-          // সমতল প্লট শেড
           ctx.fillStyle = palette[(r + c) % palette.length];
           ctx.fillRect(x, y, cw, ch);
 
-          // মাঝখানে ও চারপাশে হালকা বিভাজন লাইন (হাল লাইন)
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
           ctx.lineWidth = 2;
           ctx.strokeRect(x, y, cw, ch);
 
-          // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা আরও একটু ছোট ও হালকা কালিের দাগ নম্বর
           ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
           ctx.font = '600 21px "Hind Siliguri", sans-serif';
           ctx.textAlign = 'center';
@@ -716,6 +716,69 @@
       return { mesh: plane, material: mat };
     }
 
+    // কাদুটি হাই স্কুল বরাবর মাঠের পিন ও স্থানাঙ্ক ব্যাজ (23°24'12.27"N 90°57'49.04"E)
+    function createKadutiSchoolFieldMarker() {
+      const group = new THREE.Group();
+      group.position.set(0, 0.02, 0);
+
+      const pulseRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.62, 36),
+        new THREE.MeshBasicMaterial({
+          color: 0xffd24c,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.78
+        })
+      );
+      pulseRing.rotation.x = -Math.PI / 2;
+      group.add(pulseRing);
+
+      const pinPole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.024, 0.024, 0.9, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffd24c, roughness: 0.3, metalness: 0.5 })
+      );
+      pinPole.position.y = 0.45;
+      group.add(pinPole);
+
+      const pinHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffd24c })
+      );
+      pinHead.position.y = 0.94;
+      group.add(pinHead);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgba(9, 14, 23, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(14, 14, 484, 100, 18);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 210, 76, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd24c';
+      ctx.font = '700 32px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('কাদুটি হাই স্কুল মাঠ', 256, 48);
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = '600 22px sans-serif';
+      ctx.fillText('23°24\'12.27"N 90°57\'49.04"E', 256, 86);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sprite.position.set(0, 1.38, 0);
+      sprite.scale.set(2.3, 0.58, 1);
+      group.add(sprite);
+
+      return { group, pulseRing };
+    }
+
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
@@ -739,6 +802,10 @@
     const fullPlotField = createFullScreenPlotGridMesh(fullSpanW, fullSpanD, gridCols, gridRows, 120);
     fullPlotField.position.y = 0;
     siteGroup.add(fullPlotField);
+
+    // কাদুটি হাই স্কুল বরাবর মাঠের পিন ও স্থানাঙ্ক চিহ্ন
+    const schoolFieldMarker = createKadutiSchoolFieldMarker();
+    siteGroup.add(schoolFieldMarker.group);
 
     // মূল সার্ভে জোনের চারপাশে পরিমিত Nano Glow সীমানা ও চলমান ডেটা পালস
     const zoneFrame = new THREE.LineSegments(
@@ -909,6 +976,7 @@
     let sceneTimer = 0;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
     const SCENE_DURATION = 4.4;
+    const startCamVec = new THREE.Vector3(...(SCENES[0].startCamPos || SCENES[0].camPos));
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
@@ -916,6 +984,10 @@
       currentSceneIdx = idx;
       sceneTimer = 0;
       const sc = SCENES[idx];
+      if (sc.startCamPos) {
+        startCamVec.set(...sc.startCamPos);
+        camera.position.copy(startCamVec);
+      }
       desiredCamPos.set(...sc.camPos);
       desiredTarget.set(...sc.target);
       currentLerpSpeed = sc.lerpSpeed || 0.055;
@@ -976,9 +1048,12 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
+      const activeScene = SCENES[currentSceneIdx];
+      const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
       const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
+
+      schoolFieldMarker.pulseRing.scale.setScalar(1 + Math.sin(t * 4.5) * 0.16);
 
       nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
@@ -997,7 +1072,15 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      camera.position.lerp(desiredCamPos, currentLerpSpeed);
+      // প্রথম সিনে উপর থেকে জুম-ইন হয়ে কাদুটি হাই স্কুল বরাবর মাঠে নামা
+      if (activeScene.id === 'aerial_imagery' && activeScene.startCamPos && activeScene.zoomDuration) {
+        const progress = Math.min(sceneTimer / activeScene.zoomDuration, 1);
+        const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+        camera.position.lerpVectors(startCamVec, desiredCamPos, easeOutCubic);
+      } else {
+        camera.position.lerp(desiredCamPos, currentLerpSpeed);
+      }
+
       controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
       controls.update();
       updateCallouts();
