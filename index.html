@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kaduti High School — Google Earth 3D Orbit & Survey 9:16 Reel</title>
+  <title>3D লেজার স্ক্যানার ও মৌজা কাদুটি — 3D Survey 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -370,7 +370,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // Google Earth URL প্যারামিটার: Kaduti high school @23.40068949,90.96190248, 35y, 69.86057994t
     const EARTH_LAT = 23.40068949;
     const EARTH_LON = 90.96190248;
     const EARTH_YAW_RAD = (35 * Math.PI) / 180;
@@ -516,7 +515,7 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 180);
-    camera.position.set(16, 24, 16);
+    camera.position.set(...SCENES[2].camPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(initSize.width, initSize.height);
@@ -526,7 +525,7 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(...SCENES[0].target);
+    controls.target.set(...SCENES[2].target);
 
     // ৪টি লাইট সেটআপ: অ্যাম্বিয়েন্ট লাইট, ডিরেকশনাল লাইট, রিম লাইট, পয়েন্ট লাইট
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
@@ -544,7 +543,6 @@
     pointLight.position.set(0, 2.2, 0.8);
     scene.add(pointLight);
 
-    // আলট্রা মর্ডান SVG ক্যামেরা লেন্স ও সেন্সর টেক্সচার
     function createUltraModernCameraTexture(accentHex = '#00f0ff') {
       const svgString = `
         <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
@@ -608,7 +606,6 @@
       return camUnit;
     }
 
-    // স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
     function createSmoothDroneFan(radius = 0.2) {
       const fanGroup = new THREE.Group();
 
@@ -652,7 +649,6 @@
       return fanGroup;
     }
 
-    // Google Earth স্থানাঙ্ক (23.40068949, 90.96190248) অনুযায়ী স্যাটেলাইট ইমেজারি টাইলস
     function lon2tile(lon, z) {
       return Math.floor(((lon + 180) / 360) * Math.pow(2, z));
     }
@@ -713,7 +709,6 @@
       return { mesh: plane, material: mat };
     }
 
-    // পুরো স্ক্রিনজুড়ে প্লট ও সিরিয়াল নম্বর (120 থেকে ধারাবাহিকভাবে)
     function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
       const canvas = document.createElement('canvas');
       canvas.width = 2048;
@@ -764,7 +759,6 @@
       return plane;
     }
 
-    // বড় ও বোল্ড "মৌজা : কাদুটি" হালকা গ্রে কালিতে XZ সমতলে শুয়ে থাকা লেয়ার
     function createMouzaKadutiOverlay(w, d) {
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
@@ -794,7 +788,6 @@
       return { mesh: plane, material: mat };
     }
 
-    // কাদুটি হাই স্কুল মাঠের পিন ও Google Earth লিংক স্থানাঙ্ক ব্যাজ
     function createKadutiSchoolFieldMarker() {
       const group = new THREE.Group();
       group.position.set(0, 0.025, 0);
@@ -860,7 +853,6 @@
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
-    // পরিমাণমতো Nano Glows
     const nanoCoreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
@@ -872,7 +864,6 @@
       opacity: 0.34
     });
 
-    // পুরো স্ক্রিনজুড়ে সমতল প্লট গ্রিড (২৬x২৬ = ৬৭৬টি প্লট, সিরিয়াল নম্বর 120 থেকে শুরু)
     const fullSpanW = 28.6;
     const fullSpanD = 28.6;
     const gridCols = 26;
@@ -881,16 +872,13 @@
     fullPlotField.position.y = 0.008;
     siteGroup.add(fullPlotField);
 
-    // Google Earth স্যাটেলাইট ভিউ লেয়ার
     const earthSatLayer = createEarthLinkSatelliteLayer(fullSpanW, fullSpanD);
     earthSatLayer.mesh.position.y = 0;
     siteGroup.add(earthSatLayer.mesh);
 
-    // কাদুটি হাই স্কুল মাঠের পিন ও স্থানাঙ্ক চিহ্ন
     const schoolFieldMarker = createKadutiSchoolFieldMarker();
     siteGroup.add(schoolFieldMarker.group);
 
-    // মূল সার্ভে জোনের চারপাশে পরিমিত Nano Glow সীমানা ও চলমান ডেটা পালস
     const zoneFrame = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
       new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
@@ -911,7 +899,6 @@
 
     const anchors = {};
 
-    // মৌজা কাদুটি — বড় করে বোল্ড করে XZ ভিউতে শুয়িয়ে দেওয়া হালকা গ্রে লেখা
     const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
     mouzaOverlay.mesh.position.set(0, 0.02, 0);
     siteGroup.add(mouzaOverlay.mesh);
@@ -921,7 +908,6 @@
     siteGroup.add(mouzaAnchor);
     anchors.mouza = mouzaAnchor;
 
-    // 3D Site Point Cloud
     const ptCount = 260;
     const ptPositions = new Float32Array(ptCount * 3);
     for (let i = 0; i < ptCount; i++) {
@@ -942,7 +928,6 @@
     siteGroup.add(cloudAnchor);
     anchors.pointcloud = cloudAnchor;
 
-    // আলট্রা মর্ডান Drone / UAV + স্মুথ ঘূর্ণায়মান ফ্যান + SVG 3D Camera
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0.8, 2.45, 0.6);
 
@@ -1004,7 +989,6 @@
 
     siteGroup.add(droneGroup);
 
-    // আলট্রা মর্ডান 3D Scanner স্ট্যান্ড + SVG 3D Camera
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.45, 0, -1.1);
 
@@ -1032,7 +1016,6 @@
 
     siteGroup.add(scannerGroup);
 
-    // পরিচ্ছন্ন কলআউট বক্সসমূহ (ভেতরে গ্রে কালার)
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
@@ -1055,11 +1038,11 @@
       calloutEls[sc.partKey] = el;
     });
 
-    let currentSceneIdx = 0;
+    let currentSceneIdx = 2;
     let sceneTimer = 0;
-    let currentLerpSpeed = SCENES[0].lerpSpeed;
-    const desiredCamPos = new THREE.Vector3(...(SCENES[0].camPos || [6.4, 4.8, 6.4]));
-    const desiredTarget = new THREE.Vector3(...SCENES[0].target);
+    let currentLerpSpeed = SCENES[2].lerpSpeed;
+    const desiredCamPos = new THREE.Vector3(...SCENES[2].camPos);
+    const desiredTarget = new THREE.Vector3(...SCENES[2].target);
 
     function setScene(idx) {
       currentSceneIdx = idx;
@@ -1152,7 +1135,6 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      // প্রথম সিনে Google Earth ভিউ অ্যাঙ্গেল থেকে নেমে এসে কাদুটি হাই স্কুল মাঠ ঘুরে দেখাবে
       if (activeScene.id === 'earth_school_orbit') {
         const progress = Math.min(sceneTimer / activeDuration, 1);
         const dropProgress = Math.min(sceneTimer / 1.45, 1);
@@ -1178,7 +1160,7 @@
       renderer.render(scene, camera);
     }
 
-    setScene(0);
+    setScene(2);
     animate();
   </script>
 </body>
