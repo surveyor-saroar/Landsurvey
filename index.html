@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drones / UAVs & 3D Scanners — Flat Plot 120+ Survey 9:16 Reel</title>
+  <title>মৌজা কাদুটি — Drones / UAVs & 3D Scanners 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -261,7 +261,7 @@
       }
     }
 
-    /* পরিচ্ছন্ন কলআউট বক্স: ভেতরে গ্রে কালার, কোনো অতিরিক্ত লেখা বা সাব-টেক্সট নেই */
+    /* পরিচ্ছন্ন কলআউট বক্স: ভেতরে গ্রে কালার */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -376,24 +376,27 @@
         partKey: 'uav',
         camPos: [9.4, 7.6, 9.4],
         target: [0, 0.4, 0],
+        lerpSpeed: 0.055,
         calloutLabel: 'UAV ক্যামেরা',
         headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
         voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
       },
       {
-        id: 'orthomosaics',
-        partKey: 'ortho',
-        camPos: [6.4, 7.2, 6.4],
-        target: [0, 0.15, 0],
-        calloutLabel: 'প্লট 120+ ম্যাপ',
-        headline: 'নিখুঁত ডিজিটাল ম্যাপে অর্থোমোজাইক গ্রিড',
-        voiceover: 'একাধিক ছবি যুক্ত করে স্কেল-সঠিক ডিজিটাল ম্যাপ তৈরি'
+        id: 'kaduti_mouza_zoom',
+        partKey: 'mouza',
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.16,
+        calloutLabel: 'মৌজা : কাদুটি',
+        headline: 'ডিজিটাল জরিপ ম্যাপ মৌজা কাদুটি',
+        voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
       },
       {
         id: 'scanner_3d',
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
+        lerpSpeed: 0.06,
         calloutLabel: '3D লেজার স্ক্যানার',
         headline: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
         voiceover: 'স্থলভাগ ও কাঠামোর নিখুঁত 3D ডেটা ক্যাপচার'
@@ -403,6 +406,7 @@
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
         target: [0, 0.3, 0],
+        lerpSpeed: 0.055,
         calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
@@ -650,8 +654,8 @@
       const ctx = canvas.getContext('2d');
 
       ctx.clearRect(0, 0, 160, 160);
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.42)';
-      ctx.font = '700 44px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.36)';
+      ctx.font = '700 42px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(plotNum), 80, 82);
@@ -669,6 +673,37 @@
       );
       plane.rotation.x = -Math.PI / 2;
       return plane;
+    }
+
+    // বড় ও বোল্ড "মৌজা : কাদুটি" হালকা গ্রে কালিতে XZ সমতলে শুয়ে থাকা লেয়ার
+    function createMouzaKadutiOverlay(w, d) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 860;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, 1024, 860);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // হালকা গ্রে কালিতে বড় ও বোল্ড "মৌজা : কাদুটি"
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.25)';
+      ctx.font = '700 132px "Hind Siliguri", sans-serif';
+      ctx.fillText('মৌজা : কাদুটি', 512, 430);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.95
+      });
+
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, d * 0.92), mat);
+      plane.rotation.x = -Math.PI / 2;
+      return { mesh: plane, material: mat };
     }
 
     const siteGroup = new THREE.Group();
@@ -712,7 +747,7 @@
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
     });
 
-    // সব প্লট সমতলে থাকবে (উপর-নিচ হবে না), মাঝে হালকা লাইন ও শুয়ে থাকা হালকা নম্বর (120+)
+    // সব প্লট সমতলে থাকবে, মাঝে হালকা লাইন ও শুয়ে থাকা হালকা নম্বর (120+)
     const anchors = {};
     const cols = 6;
     const rows = 4;
@@ -733,7 +768,6 @@
         const pz = startZ + r * cellD;
         const color = plotPalette[(r + c) % plotPalette.length];
 
-        // সমতল প্লট সারফেস
         const plotMesh = new THREE.Mesh(
           new THREE.BoxGeometry(cellW, flatHeight, cellD),
           new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.22 })
@@ -741,7 +775,6 @@
         plotMesh.position.set(px, flatHeight / 2, pz);
         siteGroup.add(plotMesh);
 
-        // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা হালকা প্লট নম্বর
         const numPlane = createFlatPlotNumberMesh(plotCounter, cellW, cellD);
         numPlane.position.set(px, flatHeight + 0.004, pz);
         siteGroup.add(numPlane);
@@ -776,10 +809,15 @@
     );
     siteGroup.add(halLines);
 
-    const orthoAnchor = new THREE.Object3D();
-    orthoAnchor.position.set(0.5, 0.25, 0.4);
-    siteGroup.add(orthoAnchor);
-    anchors.ortho = orthoAnchor;
+    // মৌজা কাদুটি — বড় করে বোল্ড করে XZ ভিউতে শুয়িয়ে দেওয়া হালকা গ্রে লেখা
+    const mouzaOverlay = createMouzaKadutiOverlay(totalW, totalD);
+    mouzaOverlay.mesh.position.set(0, flatHeight + 0.009, 0);
+    siteGroup.add(mouzaOverlay.mesh);
+
+    const mouzaAnchor = new THREE.Object3D();
+    mouzaAnchor.position.set(0.35, 0.14, 0.2);
+    siteGroup.add(mouzaAnchor);
+    anchors.mouza = mouzaAnchor;
 
     // 3D Site Point Cloud
     const ptCount = 260;
@@ -917,6 +955,7 @@
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
+    let currentLerpSpeed = SCENES[0].lerpSpeed;
     const SCENE_DURATION = 4.4;
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
@@ -927,6 +966,7 @@
       const sc = SCENES[idx];
       desiredCamPos.set(...sc.camPos);
       desiredTarget.set(...sc.target);
+      currentLerpSpeed = sc.lerpSpeed || 0.055;
 
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
@@ -984,6 +1024,11 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
+      // কাদুটি মৌজা জুম সিনে ওয়াটারমার্ক লেখাটি আরও স্পষ্ট করে তোলা
+      const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
+      const targetOpacity = isMouzaScene ? 1.0 : 0.72;
+      mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
+
       nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
         p.mesh.position.x = ((t * p.speed + p.offset) % 6.4) - 3.2;
@@ -994,7 +1039,6 @@
       droneGroup.position.y = 2.45 + Math.sin(t * 2.4) * 0.1;
       droneGroup.rotation.y = -Math.atan2(-Math.sin(t * 0.85), Math.cos(t * 0.85));
 
-      // ড্রোনের ফ্যানগুলো স্মুথভাবে ঘোরানো
       droneFans.forEach((f) => {
         f.mesh.rotation.y += delta * 28 * f.dir;
       });
@@ -1002,8 +1046,8 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      camera.position.lerp(desiredCamPos, 0.05);
-      controls.target.lerp(desiredTarget, 0.06);
+      camera.position.lerp(desiredCamPos, currentLerpSpeed);
+      controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
       controls.update();
       updateCallouts();
       renderer.render(scene, camera);
