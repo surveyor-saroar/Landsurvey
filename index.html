@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>কাদুটি হাই স্কুল ও মৌজা কাদুটি — 3D Survey 9:16 Reel</title>
+  <title>Kaduti High School — Google Earth 3D Orbit & Survey 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -370,22 +370,32 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
+    // Google Earth URL প্যারামিটার: Kaduti high school @23.40068949,90.96190248, 35y, 69.86057994t
+    const EARTH_LAT = 23.40068949;
+    const EARTH_LON = 90.96190248;
+    const EARTH_YAW_RAD = (35 * Math.PI) / 180;
+    const EARTH_TILT_RAD = (69.86057994 * Math.PI) / 180;
+
     const SCENES = [
       {
-        id: 'aerial_imagery',
+        id: 'earth_school_orbit',
         partKey: 'uav',
-        startCamPos: [22.0, 20.5, 22.0],
-        camPos: [6.2, 5.2, 6.4],
-        target: [0, 0.15, 0],
-        zoomDuration: 1.55,
-        lerpSpeed: 0.06,
+        duration: 4.8,
+        orbitRadius: 6.4,
+        orbitHeight: 4.8,
+        startOrbitAngle: EARTH_YAW_RAD - 1.9,
+        orbitSweep: 2.35,
+        startAltitudeBoost: 21.0,
+        target: [0, 0.12, 0],
+        lerpSpeed: 0.09,
         calloutLabel: 'কাদুটি হাই স্কুল মাঠ',
-        headline: 'কাদুটি হাই স্কুল বরাবর জরিপ মাঠ',
-        voiceover: '23°24\'12.27"N 90°57\'49.04"E স্থানাঙ্কে উপর থেকে জুম ইন'
+        headline: 'কাদুটি হাই স্কুল মাঠ পরিদর্শন',
+        voiceover: '23.400689°N 90.961902°E ভিউ থেকে নেমে মাঠ ঘুরে দেখা'
       },
       {
         id: 'kaduti_mouza_zoom',
         partKey: 'mouza',
+        duration: 4.4,
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
         lerpSpeed: 0.16,
@@ -396,6 +406,7 @@
       {
         id: 'scanner_3d',
         partKey: 'scanner',
+        duration: 4.4,
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
         lerpSpeed: 0.06,
@@ -406,6 +417,7 @@
       {
         id: 'site_data_3d',
         partKey: 'pointcloud',
+        duration: 4.4,
         camPos: [9.0, 8.2, 9.0],
         target: [0, 0.3, 0],
         lerpSpeed: 0.055,
@@ -503,8 +515,8 @@
     const initSize = getStageSize();
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 160);
-    camera.position.set(...(SCENES[0].startCamPos || SCENES[0].camPos));
+    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 180);
+    camera.position.set(16, 24, 16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(initSize.width, initSize.height);
@@ -640,7 +652,68 @@
       return fanGroup;
     }
 
-    // পুরো স্ক্রিনজুড়ে প্লট ও সিরিয়াল নম্বর (120 থেকে ধারাবাহিকভাবে) হাই-রেজোলিউশন টেক্সচারে তৈরি
+    // Google Earth স্থানাঙ্ক (23.40068949, 90.96190248) অনুযায়ী স্যাটেলাইট ইমেজারি টাইলস
+    function lon2tile(lon, z) {
+      return Math.floor(((lon + 180) / 360) * Math.pow(2, z));
+    }
+    function lat2tile(lat, z) {
+      return Math.floor(
+        ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) *
+          Math.pow(2, z)
+      );
+    }
+
+    function createEarthLinkSatelliteLayer(w, d) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+      grad.addColorStop(0, '#102521');
+      grad.addColorStop(0.5, '#173629');
+      grad.addColorStop(1, '#0d1f29');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.88
+      });
+
+      const z = 16;
+      const centerX = lon2tile(EARTH_LON, z);
+      const centerY = lat2tile(EARTH_LAT, z);
+
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const tx = centerX + dx;
+          const ty = centerY + dy;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const px = (dx + 1) * (1024 / 3);
+            const py = (dy + 1) * (1024 / 3);
+            const pw = 1024 / 3;
+            const ph = 1024 / 3;
+            ctx.drawImage(img, px, py, pw, ph);
+            tex.needsUpdate = true;
+          };
+          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+        }
+      }
+
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      plane.rotation.x = -Math.PI / 2;
+      return { mesh: plane, material: mat };
+    }
+
+    // পুরো স্ক্রিনজুড়ে প্লট ও সিরিয়াল নম্বর (120 থেকে ধারাবাহিকভাবে)
     function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
       const canvas = document.createElement('canvas');
       canvas.width = 2048;
@@ -649,7 +722,12 @@
 
       const cw = canvas.width / cols;
       const ch = canvas.height / rows;
-      const palette = ['#0d1e33', '#10253e', '#0c2231', '#122a45'];
+      const palette = [
+        'rgba(13, 30, 51, 0.56)',
+        'rgba(16, 37, 62, 0.56)',
+        'rgba(12, 34, 49, 0.56)',
+        'rgba(18, 42, 69, 0.56)'
+      ];
 
       let num = startPlotNum;
       for (let r = 0; r < rows; r++) {
@@ -680,7 +758,7 @@
 
       const plane = new THREE.Mesh(
         new THREE.PlaneGeometry(totalW, totalD),
-        new THREE.MeshBasicMaterial({ map: tex })
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
       );
       plane.rotation.x = -Math.PI / 2;
       return plane;
@@ -716,18 +794,18 @@
       return { mesh: plane, material: mat };
     }
 
-    // কাদুটি হাই স্কুল বরাবর মাঠের পিন ও স্থানাঙ্ক ব্যাজ (23°24'12.27"N 90°57'49.04"E)
+    // কাদুটি হাই স্কুল মাঠের পিন ও Google Earth লিংক স্থানাঙ্ক ব্যাজ
     function createKadutiSchoolFieldMarker() {
       const group = new THREE.Group();
-      group.position.set(0, 0.02, 0);
+      group.position.set(0, 0.025, 0);
 
       const pulseRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.45, 0.62, 36),
+        new THREE.RingGeometry(0.55, 0.72, 36),
         new THREE.MeshBasicMaterial({
           color: 0xffd24c,
           side: THREE.DoubleSide,
           transparent: true,
-          opacity: 0.78
+          opacity: 0.82
         })
       );
       pulseRing.rotation.x = -Math.PI / 2;
@@ -763,11 +841,11 @@
       ctx.font = '700 32px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('কাদুটি হাই স্কুল মাঠ', 256, 48);
+      ctx.fillText('Kaduti High School Field', 256, 48);
 
       ctx.fillStyle = '#bae6fd';
       ctx.font = '600 22px sans-serif';
-      ctx.fillText('23°24\'12.27"N 90°57\'49.04"E', 256, 86);
+      ctx.fillText('23.400689°N 90.961902°E', 256, 86);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.needsUpdate = true;
@@ -800,10 +878,15 @@
     const gridCols = 26;
     const gridRows = 26;
     const fullPlotField = createFullScreenPlotGridMesh(fullSpanW, fullSpanD, gridCols, gridRows, 120);
-    fullPlotField.position.y = 0;
+    fullPlotField.position.y = 0.008;
     siteGroup.add(fullPlotField);
 
-    // কাদুটি হাই স্কুল বরাবর মাঠের পিন ও স্থানাঙ্ক চিহ্ন
+    // Google Earth স্যাটেলাইট ভিউ লেয়ার
+    const earthSatLayer = createEarthLinkSatelliteLayer(fullSpanW, fullSpanD);
+    earthSatLayer.mesh.position.y = 0;
+    siteGroup.add(earthSatLayer.mesh);
+
+    // কাদুটি হাই স্কুল মাঠের পিন ও স্থানাঙ্ক চিহ্ন
     const schoolFieldMarker = createKadutiSchoolFieldMarker();
     siteGroup.add(schoolFieldMarker.group);
 
@@ -812,7 +895,7 @@
       new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
       new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
     );
-    zoneFrame.position.y = 0.012;
+    zoneFrame.position.y = 0.014;
     siteGroup.add(zoneFrame);
 
     const nanoPulses = [];
@@ -821,7 +904,7 @@
         new THREE.BoxGeometry(0.28, 0.012, 0.04),
         nanoCoreMat
       );
-      pulse.position.set(-3.0, 0.015, zPos);
+      pulse.position.set(-3.0, 0.016, zPos);
       siteGroup.add(pulse);
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
     });
@@ -830,7 +913,7 @@
 
     // মৌজা কাদুটি — বড় করে বোল্ড করে XZ ভিউতে শুয়িয়ে দেওয়া হালকা গ্রে লেখা
     const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
-    mouzaOverlay.mesh.position.set(0, 0.018, 0);
+    mouzaOverlay.mesh.position.set(0, 0.02, 0);
     siteGroup.add(mouzaOverlay.mesh);
 
     const mouzaAnchor = new THREE.Object3D();
@@ -975,20 +1058,16 @@
     let currentSceneIdx = 0;
     let sceneTimer = 0;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
-    const SCENE_DURATION = 4.4;
-    const startCamVec = new THREE.Vector3(...(SCENES[0].startCamPos || SCENES[0].camPos));
-    const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
+    const desiredCamPos = new THREE.Vector3(...(SCENES[0].camPos || [6.4, 4.8, 6.4]));
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
     function setScene(idx) {
       currentSceneIdx = idx;
       sceneTimer = 0;
       const sc = SCENES[idx];
-      if (sc.startCamPos) {
-        startCamVec.set(...sc.startCamPos);
-        camera.position.copy(startCamVec);
+      if (sc.camPos) {
+        desiredCamPos.set(...sc.camPos);
       }
-      desiredCamPos.set(...sc.camPos);
       desiredTarget.set(...sc.target);
       currentLerpSpeed = sc.lerpSpeed || 0.055;
 
@@ -1044,11 +1123,12 @@
         }
       }
 
-      if (sceneTimer >= SCENE_DURATION) {
+      const activeScene = SCENES[currentSceneIdx];
+      const activeDuration = activeScene.duration || 4.4;
+      if (sceneTimer >= activeDuration) {
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      const activeScene = SCENES[currentSceneIdx];
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
       const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
@@ -1072,11 +1152,22 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      // প্রথম সিনে উপর থেকে জুম-ইন হয়ে কাদুটি হাই স্কুল বরাবর মাঠে নামা
-      if (activeScene.id === 'aerial_imagery' && activeScene.startCamPos && activeScene.zoomDuration) {
-        const progress = Math.min(sceneTimer / activeScene.zoomDuration, 1);
-        const easeOutCubic = 1 - Math.pow(1 - progress, 3);
-        camera.position.lerpVectors(startCamVec, desiredCamPos, easeOutCubic);
+      // প্রথম সিনে Google Earth ভিউ অ্যাঙ্গেল থেকে নেমে এসে কাদুটি হাই স্কুল মাঠ ঘুরে দেখাবে
+      if (activeScene.id === 'earth_school_orbit') {
+        const progress = Math.min(sceneTimer / activeDuration, 1);
+        const dropProgress = Math.min(sceneTimer / 1.45, 1);
+        const easeDrop = 1 - Math.pow(1 - dropProgress, 3);
+
+        const angle = activeScene.startOrbitAngle + progress * activeScene.orbitSweep;
+        const radius = activeScene.orbitRadius - easeDrop * 1.25;
+        const tiltFactor = Math.sin(EARTH_TILT_RAD);
+        const altitude =
+          (activeScene.orbitHeight * tiltFactor) + (1 - easeDrop) * activeScene.startAltitudeBoost;
+
+        const orbitX = activeScene.target[0] + Math.cos(angle) * radius;
+        const orbitZ = activeScene.target[2] + Math.sin(angle) * radius;
+
+        camera.position.set(orbitX, altitude, orbitZ);
       } else {
         camera.position.lerp(desiredCamPos, currentLerpSpeed);
       }
