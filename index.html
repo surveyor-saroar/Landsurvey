@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>মৌজা কাদুটি — Full Screen Plot Grid 120+ 9:16 Reel</title>
+  <title>মৌজা কাদুটি — Plot 220 to 420 Walk & Zoom 420</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -370,20 +370,43 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
+    const START_PLOT_NUM = 120;
+    const FULL_SPAN_W = 28.6;
+    const FULL_SPAN_D = 28.6;
+    const GRID_COLS = 26;
+    const GRID_ROWS = 26;
+
+    // প্লট নম্বর অনুযায়ী 3D গ্রিড পজিশন (X, Z) নির্ণয়
+    function getPlotWorldPos(plotNum) {
+      const idx = plotNum - START_PLOT_NUM;
+      const r = Math.floor(idx / GRID_COLS);
+      const c = idx % GRID_COLS;
+      const cw = FULL_SPAN_W / GRID_COLS;
+      const ch = FULL_SPAN_D / GRID_ROWS;
+      const x = -FULL_SPAN_W / 2 + (c + 0.5) * cw;
+      const z = -FULL_SPAN_D / 2 + (r + 0.5) * ch;
+      return { x, z, cw, ch };
+    }
+
+    const pos220 = getPlotWorldPos(220);
+    const pos420 = getPlotWorldPos(420);
+
     const SCENES = [
       {
-        id: 'aerial_imagery',
+        id: 'plot_220_to_420_walk',
         partKey: 'uav',
-        camPos: [9.4, 7.6, 9.4],
-        target: [0, 0.4, 0],
-        lerpSpeed: 0.055,
-        calloutLabel: 'UAV ক্যামেরা',
-        headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
-        voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
+        duration: 5.6,
+        camPos: [pos420.x + 2.0, 2.35, pos420.z + 2.2],
+        target: [pos420.x, 0.05, pos420.z],
+        lerpSpeed: 0.085,
+        calloutLabel: 'প্লট নং : ৪২০',
+        headline: '২২০ থেকে ৪২০ প্লট ফলো',
+        voiceover: '২২০ থেকে হেঁটে ৪২০ নম্বর প্লটে জুম ইন'
       },
       {
         id: 'kaduti_mouza_zoom',
         partKey: 'mouza',
+        duration: 4.4,
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
         lerpSpeed: 0.16,
@@ -394,6 +417,7 @@
       {
         id: 'scanner_3d',
         partKey: 'scanner',
+        duration: 4.4,
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
         lerpSpeed: 0.06,
@@ -404,6 +428,7 @@
       {
         id: 'site_data_3d',
         partKey: 'pointcloud',
+        duration: 4.4,
         camPos: [9.0, 8.2, 9.0],
         target: [0, 0.3, 0],
         lerpSpeed: 0.055,
@@ -502,7 +527,7 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 140);
-    camera.position.set(...SCENES[0].camPos);
+    camera.position.set(pos220.x + 3.2, 4.4, pos220.z + 3.4);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(initSize.width, initSize.height);
@@ -512,6 +537,7 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.target.set(pos220.x, 0.05, pos220.z);
 
     // ৪টি লাইট সেটআপ: অ্যাম্বিয়েন্ট লাইট, ডিরেকশনাল লাইট, রিম লাইট, পয়েন্ট লাইট
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
@@ -529,7 +555,6 @@
     pointLight.position.set(0, 2.2, 0.8);
     scene.add(pointLight);
 
-    // আলট্রা মর্ডান SVG ক্যামেরা লেন্স ও সেন্সর টেক্সচার
     function createUltraModernCameraTexture(accentHex = '#00f0ff') {
       const svgString = `
         <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
@@ -593,7 +618,6 @@
       return camUnit;
     }
 
-    // স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
     function createSmoothDroneFan(radius = 0.2) {
       const fanGroup = new THREE.Group();
 
@@ -637,7 +661,6 @@
       return fanGroup;
     }
 
-    // পুরো স্ক্রিনজুড়ে প্লট ও সিরিয়াল নম্বর (120 থেকে ধারাবাহিকভাবে)
     function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
       const canvas = document.createElement('canvas');
       canvas.width = 2048;
@@ -683,7 +706,6 @@
       return plane;
     }
 
-    // বড় ও বোল্ড "মৌজা : কাদুটি" হালকা গ্রে কালিতে XZ সমতলে শুয়ে থাকা লেয়ার
     function createMouzaKadutiOverlay(w, d) {
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
@@ -716,7 +738,6 @@
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
-    // পরিমাণমতো Nano Glows
     const nanoCoreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
@@ -728,16 +749,31 @@
       opacity: 0.34
     });
 
-    // পুরো স্ক্রিনজুড়ে সমতল প্লট গ্রিড (২৬x২৬ = ৬৭৬টি প্লট, সিরিয়াল নম্বর 120 থেকে শুরু)
-    const fullSpanW = 28.6;
-    const fullSpanD = 28.6;
-    const gridCols = 26;
-    const gridRows = 26;
-    const fullPlotField = createFullScreenPlotGridMesh(fullSpanW, fullSpanD, gridCols, gridRows, 120);
+    const fullPlotField = createFullScreenPlotGridMesh(FULL_SPAN_W, FULL_SPAN_D, GRID_COLS, GRID_ROWS, START_PLOT_NUM);
     fullPlotField.position.y = 0;
     siteGroup.add(fullPlotField);
 
-    // মূল সার্ভে জোনের চারপাশে পরিমিত Nano Glow সীমানা ও চলমান ডেটা পালস
+    // ২২১ থেকে ৪২০ পর্যন্ত ফলো পাথ ও ৪২০ প্লট হাইলাইট বর্ডার
+    const followPoints = [];
+    for (let p = 220; p <= 420; p += 4) {
+      const pt = getPlotWorldPos(p);
+      followPoints.push(new THREE.Vector3(pt.x, 0.02, pt.z));
+    }
+    followPoints.push(new THREE.Vector3(pos420.x, 0.02, pos420.z));
+
+    const followLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(followPoints),
+      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.45 })
+    );
+    siteGroup.add(followLine);
+
+    const plot420Highlight = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(pos420.cw * 0.92, 0.02, pos420.ch * 0.92)),
+      new THREE.LineBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0.95 })
+    );
+    plot420Highlight.position.set(pos420.x, 0.022, pos420.z);
+    siteGroup.add(plot420Highlight);
+
     const zoneFrame = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
       new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
@@ -758,7 +794,6 @@
 
     const anchors = {};
 
-    // মৌজা কাদুটি — বড় করে বোল্ড করে XZ ভিউতে শুয়িয়ে দেওয়া হালকা গ্রে লেখা
     const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
     mouzaOverlay.mesh.position.set(0, 0.018, 0);
     siteGroup.add(mouzaOverlay.mesh);
@@ -768,7 +803,6 @@
     siteGroup.add(mouzaAnchor);
     anchors.mouza = mouzaAnchor;
 
-    // 3D Site Point Cloud
     const ptCount = 260;
     const ptPositions = new Float32Array(ptCount * 3);
     for (let i = 0; i < ptCount; i++) {
@@ -789,7 +823,6 @@
     siteGroup.add(cloudAnchor);
     anchors.pointcloud = cloudAnchor;
 
-    // আলট্রা মর্ডান Drone / UAV + স্মুথ ঘূর্ণায়মান ফ্যান + SVG 3D Camera
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0.8, 2.45, 0.6);
 
@@ -845,13 +878,12 @@
     droneGroup.add(scanCone);
 
     const uavAnchor = new THREE.Object3D();
-    uavAnchor.position.set(0, 0.25, 0);
-    droneGroup.add(uavAnchor);
+    uavAnchor.position.set(pos420.x, 0.2, pos420.z);
+    siteGroup.add(uavAnchor);
     anchors.uav = uavAnchor;
 
     siteGroup.add(droneGroup);
 
-    // আলট্রা মর্ডান 3D Scanner স্ট্যান্ড + SVG 3D Camera
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.45, 0, -1.1);
 
@@ -879,7 +911,6 @@
 
     siteGroup.add(scannerGroup);
 
-    // পরিচ্ছন্ন কলআউট বক্সসমূহ (ভেতরে গ্রে কালার)
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
@@ -905,7 +936,6 @@
     let currentSceneIdx = 0;
     let sceneTimer = 0;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
-    const SCENE_DURATION = 4.4;
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
@@ -969,13 +999,17 @@
         }
       }
 
-      if (sceneTimer >= SCENE_DURATION) {
+      const activeScene = SCENES[currentSceneIdx];
+      const activeDuration = activeScene.duration || 4.4;
+      if (sceneTimer >= activeDuration) {
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
+      const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
       const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
+
+      plot420Highlight.scale.setScalar(1 + Math.sin(t * 5.0) * 0.05);
 
       nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
@@ -994,8 +1028,38 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      camera.position.lerp(desiredCamPos, currentLerpSpeed);
-      controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
+      // ২২০ থেকে ৪২০ প্লট পর্যন্ত হেঁটে ফলো করে শেষ অংশে ৪২০ প্লটে জুম ইন
+      if (activeScene.id === 'plot_220_to_420_walk') {
+        const walkPhase = Math.min(sceneTimer / 3.8, 1);
+        const easedWalk = walkPhase < 0.5
+          ? 2 * walkPhase * walkPhase
+          : 1 - Math.pow(-2 * walkPhase + 2, 2) / 2;
+
+        const curPlot = 220 + (420 - 220) * easedWalk;
+        const curPos = getPlotWorldPos(curPlot);
+
+        const zoomPhase = Math.max(0, (sceneTimer - 3.6) / 1.6);
+        const easedZoom = Math.min(1, zoomPhase * zoomPhase * (3 - 2 * zoomPhase));
+
+        const camHeight = 4.3 - easedZoom * 2.25;
+        const camOffsetX = 3.1 - easedZoom * 1.35;
+        const camOffsetZ = 3.3 - easedZoom * 1.45;
+
+        const targetCamX = curPos.x + camOffsetX;
+        const targetCamZ = curPos.z + camOffsetZ;
+
+        camera.position.x += (targetCamX - camera.position.x) * 0.14;
+        camera.position.y += (camHeight - camera.position.y) * 0.14;
+        camera.position.z += (targetCamZ - camera.position.z) * 0.14;
+
+        controls.target.x += (curPos.x - controls.target.x) * 0.16;
+        controls.target.y += (0.05 - controls.target.y) * 0.16;
+        controls.target.z += (curPos.z - controls.target.z) * 0.16;
+      } else {
+        camera.position.lerp(desiredCamPos, currentLerpSpeed);
+        controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
+      }
+
       controls.update();
       updateCallouts();
       renderer.render(scene, camera);
