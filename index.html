@@ -489,13 +489,13 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/5</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">10.0s</span>
+      <span id="hud-time-label" class="hud-time">6.5s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- শুধু ম্যাপ PNG সিন (সিন ৩ পজিশনে জেড মোড রোটেশন + জুম ইন-আউট) -->
+    <!-- শুধু ম্যাপ PNG সিন (সিন ১-এ জেড মোড রোটেশন + জুম ইন-আউট) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <img id="map-png-img" alt="মৌজা ম্যাপ PNG" />
@@ -519,10 +519,24 @@
 
     const SCENES = [
       {
+        id: 'map_png_z_anim',
+        shortName: 'ম্যাপ PNG',
+        duration: 6.5,
+        nextSceneIdx: 1,
+        type: 'map_png',
+        partKey: null,
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.08,
+        calloutLabel: '',
+        headline: 'ম্যাপ PNG জেড মোড অ্যানিমেশন',
+        voiceover: 'জেড অক্ষ বরাবর রোটেশন ও জুম ইন-আউট'
+      },
+      {
         id: 'aerial_imagery',
         shortName: 'UAV',
         duration: 10.0,
-        nextSceneIdx: 1,
+        nextSceneIdx: 2,
         type: '3d',
         partKey: 'uav',
         camPos: [9.4, 7.6, 9.4],
@@ -536,7 +550,7 @@
         id: 'kaduti_mouza_zoom',
         shortName: 'কাদুটি মৌজা',
         duration: 4.4,
-        nextSceneIdx: 2,
+        nextSceneIdx: 3,
         type: '3d',
         partKey: 'mouza',
         camPos: [3.6, 4.4, 3.8],
@@ -545,20 +559,6 @@
         calloutLabel: 'মৌজা : কাদুটি',
         headline: 'ডিজিটাল জরিপ ম্যাপ মৌজা কাদুটি',
         voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
-      },
-      {
-        id: 'map_png_z_anim',
-        shortName: 'ম্যাপ PNG',
-        duration: 6.5,
-        nextSceneIdx: 3,
-        type: 'map_png',
-        partKey: null,
-        camPos: [3.6, 4.4, 3.8],
-        target: [0, 0.05, 0],
-        lerpSpeed: 0.08,
-        calloutLabel: '',
-        headline: 'ম্যাপ PNG জেড মোড অ্যানিমেশন',
-        voiceover: 'জেড অক্ষ বরাবর রোটেশন ও জুম ইন-আউট'
       },
       {
         id: 'scanner_3d',
@@ -616,7 +616,7 @@
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration || 10.0;
+    let currentSceneDuration = SCENES[0].duration || 6.5;
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1209,7 +1209,7 @@
         setScene(nextIdx);
       }
 
-      // সিন ৩ (ম্যাপ PNG): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
+      // সিন ১ (ম্যাপ PNG): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
       if (activeScene.type === 'map_png') {
         const zoomWave = (Math.sin(sceneTimer * 1.45) + 1) * 0.5;
         const scaleVal = 0.88 + zoomWave * 0.62;
