@@ -140,7 +140,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট + উপরে আনজুম + রোটেটেড জাম্প) */
+    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার (সেন্টারে রোটেটেড স্কেল আনজুম + রোটেটেড জাম্প) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -498,7 +498,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: map.jpg (জেড মোড রোটেশন + জুম ইন-আউট + উপরে আনজুম + রোটেটেড জাম্প) -->
+    <!-- সিন ১: map.jpg (সেন্টারে রোটেটেড স্কেল আনজুম + রোটেটেড জাম্প) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
@@ -528,7 +528,7 @@
         lerpSpeed: 0.08,
         calloutLabel: '',
         headline: 'ম্যাপ জেড মোড অ্যানিমেশন',
-        voiceover: 'জুম কমিয়ে উপরে এসে জাম্প'
+        voiceover: 'রোটেটেড স্কেলে আনজুম ও জাম্প'
       },
       {
         id: 'aerial_imagery',
@@ -987,11 +987,19 @@
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0.8, 2.45, 0.6);
 
+    // ড্রোনের উপরের বডি ফুল সাদা না রেখে ডার্ক টাইটানিয়াম কালার দেওয়া হয়েছে
     const droneBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.54, 0.13, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.55 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.7 })
     );
     droneGroup.add(droneBody);
+
+    const droneTopPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.025, 0.2),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.65 })
+    );
+    droneTopPlate.position.set(0, 0.072, 0);
+    droneGroup.add(droneTopPlate);
 
     const droneTrim = new THREE.Mesh(
       new THREE.BoxGeometry(0.56, 0.02, 0.05),
@@ -1005,7 +1013,7 @@
     uavSvgCamera.position.set(0, -0.18, 0);
     droneGroup.add(uavSvgCamera);
 
-    const armMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 });
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 });
     const droneFans = [];
     [
       [-0.48, 0.04, -0.38],
@@ -1109,7 +1117,7 @@
       mapPngScene.classList.toggle('active', isMapPng);
 
       if (isMapPng) {
-        mapPngZStage.style.transform = 'translateZ(0) translateY(0px) scale(1.18) rotateZ(0deg)';
+        mapPngZStage.style.transform = 'translateZ(0) scale(1.22) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1210,36 +1218,32 @@
       }
 
       // সিন ১ (10.0s):
-      // ধাপ ১ (0s - 6.0s): স্মুথ জুম ইন-আউট + Z-রোটেশন
-      // ধাপ ২ (6.0s - 8.8s): জুম কমিয়ে (scale ছোট করে) নিচে না নামিয়ে উপরের দিকে ~4 ইঞ্চি (-384px) আনা যাতে পুরো ম্যাপ দেখা যায়
+      // ধাপ ১ (0s - 5.5s): সেন্টারে রেখে স্মুথ জুম ইন-আউট + Z-রোটেশন
+      // ধাপ ২ (5.5s - 8.8s): সেন্টারে থেকেই রোটেশন ধরে রেখে স্কেল ছোট করে ধীরে ধীরে আনজুম (নিচে খালি না রেখে)
       // ধাপ ৩ (8.8s - 10.0s): রোটেটেড স্কেলে ট্রানজিশন জাম্প -> এরপর ২য় সিনে গমন
       if (activeScene.type === 'map_png') {
-        let scaleVal = 1.18;
+        let scaleVal = 1.22;
         let zRotDeg = 0;
-        let yOffsetPx = 0;
 
-        if (sceneTimer < 6.0) {
-          const p1 = sceneTimer / 6.0;
+        if (sceneTimer < 5.5) {
+          const p1 = sceneTimer / 5.5;
           const wave = 0.5 - 0.5 * Math.cos(p1 * Math.PI * 2);
-          scaleVal = 1.14 + wave * 0.28;
-          zRotDeg = Math.sin(p1 * Math.PI * 2) * 14.0;
-          yOffsetPx = 0;
+          scaleVal = 1.18 + wave * 0.28;
+          zRotDeg = Math.sin(p1 * Math.PI * 2) * 15.0;
         } else if (sceneTimer < 8.8) {
-          const p2 = (sceneTimer - 6.0) / 2.8;
-          const easeOut = 1 - Math.pow(1 - p2, 3);
-          scaleVal = 1.24 - easeOut * 0.42;
-          zRotDeg = 0;
-          yOffsetPx = -384 * easeOut;
+          const p2 = (sceneTimer - 5.5) / 3.3;
+          const easeInOut = 0.5 - 0.5 * Math.cos(p2 * Math.PI);
+          scaleVal = 1.28 - easeInOut * 0.26;
+          zRotDeg = 12.0 + Math.sin(p2 * Math.PI) * 6.0;
         } else {
           const p3 = (sceneTimer - 8.8) / 1.2;
           const jumpSnap = p3 < 0.25 ? (p3 / 0.25) : 1.0;
-          scaleVal = 0.82 + jumpSnap * 0.56;
-          zRotDeg = jumpSnap * 24.0;
-          yOffsetPx = -384 * (1 - jumpSnap * 0.75);
+          scaleVal = 1.02 + jumpSnap * 0.36;
+          zRotDeg = 12.0 + jumpSnap * 14.0;
         }
 
         mapPngZStage.style.transform =
-          `translateZ(0) translateY(${yOffsetPx.toFixed(1)}px) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
+          `translateZ(0) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
