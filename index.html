@@ -146,9 +146,9 @@
     /* স্কেল জুম ও স্মুথ রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
     #geo-map-rotator {
       position: absolute;
-      inset: -58%;
-      width: 216%;
-      height: 216%;
+      inset: -65%;
+      width: 230%;
+      height: 230%;
       transform-origin: 50% 50%;
       will-change: transform;
     }
@@ -505,7 +505,7 @@
     <!-- উপরে ছোট সিন ও টাইম ইন্ডিকেটর -->
     <div id="scene-hud">
       <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/6</span>
+      <span id="hud-scene-label">SCENE 1/7</span>
       <span>•</span>
       <span id="hud-time-label" class="hud-time">10.0s</span>
     </div>
@@ -513,7 +513,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- জিও ম্যাপ সিন (স্কেল জুম + স্মুথ রোটেশন) -->
+    <!-- জিও ম্যাপ সিন (সিন ৩ ও সিন ৬: স্কেল জুম + স্মুথ রোটেশন) -->
     <div id="geo-map-scene">
       <div id="geo-map-rotator">
         <div id="leaflet-map"></div>
@@ -669,6 +669,7 @@
       ]
     };
 
+    // মোট ৭টি সিন (idx 0 থেকে 6): সিন ৬ স্কেল জুম + স্মুথ রোটেশন, সিন ৭ RoadDrone.mp4
     const SCENES = [
       {
         id: 'aerial_imagery',
@@ -710,7 +711,7 @@
         lerpSpeed: 0.12,
         calloutLabel: '',
         headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'স্কেল জুম, স্মুথ রোটেশন ও বাউন্স ট্রানজিশন'
+        voiceover: 'হঠাৎ জুম-ইন, বর্ধিত রোটেশন ও বাউন্স ট্রানজিশন'
       },
       {
         id: 'scanner_3d',
@@ -741,8 +742,22 @@
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
       },
       {
+        id: 'scale_zoom_geo_map',
+        shortName: 'স্কেল জুম ম্যাপ',
+        duration: 6.0,
+        nextSceneIdx: 6,
+        type: 'geomap_scale',
+        partKey: null,
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.12,
+        calloutLabel: '',
+        headline: 'জিও ম্যাপ স্কেল জুম ও রোটেশন',
+        voiceover: 'মসৃণ স্কেল জুম-ইন ও স্মুথ রোটেশন ইফেক্ট'
+      },
+      {
         id: 'road_drone_video',
-        shortName: 'সিন ৭ • RoadDrone',
+        shortName: 'RoadDrone',
         duration: 6.0,
         nextSceneIdx: 0,
         type: 'video',
@@ -767,6 +782,10 @@
     const geoMapRotator = document.getElementById('geo-map-rotator');
     const roadDroneScene = document.getElementById('road-drone-scene');
     const roadDroneVideo = document.getElementById('road-drone-video');
+
+    let currentSceneIdx = 0;
+    let sceneTimer = 0;
+    let currentSceneDuration = SCENES[0].duration || 10.0;
 
     const roadDroneSceneItem = SCENES.find((s) => s.id === 'road_drone_video');
     roadDroneVideo.addEventListener('loadedmetadata', () => {
@@ -1270,9 +1289,6 @@
       calloutEls[sc.partKey] = el;
     });
 
-    let currentSceneIdx = 0;
-    let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration || 10.0;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
@@ -1301,7 +1317,7 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
-      const isGeoMap = sc.type === 'geomap';
+      const isGeoMap = sc.type === 'geomap' || sc.type === 'geomap_scale';
       const isVideo = sc.type === 'video';
 
       container.style.opacity = (!isGeoMap && !isVideo) ? '1' : '0';
@@ -1310,7 +1326,9 @@
       roadDroneScene.classList.toggle('active', isVideo);
 
       if (isGeoMap) {
-        geoMapRotator.style.transform = 'scale(1.45) rotate(-14deg)';
+        geoMapRotator.style.transform = sc.type === 'geomap_scale'
+          ? 'scale(1.15) rotate(0deg)'
+          : 'scale(1.45) rotate(-14deg)';
         setTimeout(() => {
           leafletMap.invalidateSize();
           leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
@@ -1417,14 +1435,18 @@
         setScene(nextIdx);
       }
 
-      // জিও ম্যাপ সিন: স্কেল জুম + স্মুথ রোটেশন + শেষে বাউন্স ট্রানজিশন
+      // সিন ৩: হঠাৎ জুম-ইন -> বর্ধিত স্মুথ রোটেশন -> শেষে বাউন্স ট্রানজিশন
       if (activeScene.type === 'geomap') {
-        const prog = Math.min(sceneTimer / currentSceneDuration, 1);
-        const smoothScaleZoom = 1.25 + Math.pow(prog, 1.1) * 0.52;
-        const rotAngle = -14.0 + prog * 38.0;
-        let scaleVal = smoothScaleZoom;
+        const suddenZoomDuration = 0.2;
+        const bounceOutStart = Math.max(currentSceneDuration - 0.65, suddenZoomDuration + 0.5);
 
-        const bounceOutStart = Math.max(currentSceneDuration - 0.65, 0.6);
+        const suddenProgress = Math.min(sceneTimer / suddenZoomDuration, 1);
+        const snapEase = 1 - Math.pow(1 - suddenProgress, 4);
+        let scaleVal = 1.0 + snapEase * 0.45;
+
+        const rotProgress = Math.min(sceneTimer / currentSceneDuration, 1);
+        const rotAngle = -14.0 + rotProgress * 38.0;
+
         if (sceneTimer >= bounceOutStart) {
           const bProg = Math.min((sceneTimer - bounceOutStart) / (currentSceneDuration - bounceOutStart), 1);
           const bounceWave = Math.sin(bProg * Math.PI * 2.2) * (1 - bProg) * 0.14;
@@ -1432,6 +1454,15 @@
           scaleVal = Math.max(0.72, scaleVal * exitScale + bounceWave);
         }
 
+        geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
+      }
+
+      // সিন ৬: স্কেল জুম + স্মুথ রোটেশন
+      if (activeScene.type === 'geomap_scale') {
+        const prog = Math.min(sceneTimer / currentSceneDuration, 1);
+        const easedZoom = 1 - Math.pow(1 - prog, 2.2);
+        const scaleVal = 1.15 + easedZoom * 0.65;
+        const rotAngle = prog * 28.0;
         geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
       }
 
