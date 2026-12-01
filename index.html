@@ -184,21 +184,35 @@
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
       border: none;
       display: block;
-      transform: translateZ(0px);
+      transform-origin: 50% 50%;
+      will-change: transform;
+      animation: mapCornerToCornerSwing 4.8s ease-in-out infinite;
     }
 
-    /* ম্যাপ জেপিজি - জেড এক্সিস - এর ওপর ছোট ও হালকা স্মুথ রেডিয়াল/রেডিও ওয়েভ */
+    @keyframes mapCornerToCornerSwing {
+      0% {
+        transform: translateZ(0px) rotateZ(-4.5deg) scale(1.03);
+      }
+      50% {
+        transform: translateZ(14px) rotateZ(4.5deg) scale(1.03);
+      }
+      100% {
+        transform: translateZ(0px) rotateZ(-4.5deg) scale(1.03);
+      }
+    }
+
+    /* ম্যাপ জেপিজি - জেড এক্সিস - এর ওপর উজ্জ্বল ও প্রশস্ত রেডিয়াল/রেডিও ওয়েভ */
     #map-z-radial-wave {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 22px;
-      height: 22px;
-      margin-left: -11px;
-      margin-top: -11px;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
       pointer-events: none;
       z-index: 6;
-      transform: translateZ(26px);
+      transform: translateZ(28px);
       transform-style: preserve-3d;
     }
 
@@ -206,33 +220,38 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1.5px solid rgba(0, 240, 255, 0.62);
-      background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(0, 240, 255, 0) 70%);
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35), inset 0 0 6px rgba(0, 240, 255, 0.2);
-      transform: translateZ(2px) scale(0.3);
+      border: 3px solid #00f0ff;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.24) 0%, rgba(255, 210, 76, 0.08) 55%, rgba(0, 240, 255, 0) 78%);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.92),
+        0 0 34px rgba(0, 240, 255, 0.55),
+        inset 0 0 12px rgba(255, 210, 76, 0.45);
+      transform: translateZ(2px) scale(0.35);
       opacity: 0;
       will-change: transform, opacity;
-      animation: mapZAxisWave 2.6s cubic-bezier(0.22, 0.78, 0.36, 1) infinite;
+      animation: mapZAxisWave 2.4s cubic-bezier(0.2, 0.78, 0.35, 1) infinite;
     }
 
     .map-z-wave-ring:nth-child(2) {
-      animation-delay: 0.86s;
+      border-color: #ffd24c;
+      animation-delay: 0.8s;
     }
 
     .map-z-wave-ring:nth-child(3) {
-      animation-delay: 1.72s;
+      border-color: #38bdf8;
+      animation-delay: 1.6s;
     }
 
     @keyframes mapZAxisWave {
       0% {
-        transform: translateZ(2px) scale(0.3);
-        opacity: 0.68;
+        transform: translateZ(2px) scale(0.35);
+        opacity: 0.98;
       }
-      65% {
-        opacity: 0.25;
+      55% {
+        opacity: 0.65;
       }
       100% {
-        transform: translateZ(18px) scale(5.4);
+        transform: translateZ(22px) scale(9.5);
         opacity: 0;
       }
     }
@@ -555,7 +574,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: map.jpg (ডানে-বামে প্রশস্ত + সেন্টারে রোটেটেড স্কেল আনজুম + জেড এক্সিস রেডিয়াল ওয়েভ + রোটেটেড জাম্প) -->
+    <!-- সিন ১: map.jpg (ডানে-বামে প্রশস্ত + সেন্টারে রোটেটেড স্কেল আনজুম + জেড এক্সিস রেডিয়াল ওয়েভ + কোণ থেকে কোণে হালকা রোটেশন + রোটেটেড জাম্প) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
