@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চান্দিনা জিও ম্যাপ ও CX48+C4X, Kaduti — Full Screen</title>
+  <title>চান্দিনা জিও ম্যাপ, কাদুটি বাজার ও লোগো সিন — Full Screen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -43,7 +43,6 @@
       pointer-events: none;
     }
 
-    /* পুরো স্ক্রিন জুড়ে মূল স্টেজ */
     #reel-stage {
       position: fixed;
       inset: 0;
@@ -60,24 +59,17 @@
     }
 
     @keyframes sceneBouncePop {
-      0% {
-        transform: scale(0.95);
-      }
-      55% {
-        transform: scale(1.025);
-      }
-      100% {
-        transform: scale(1);
-      }
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.025); }
+      100% { transform: scale(1); }
     }
 
-    /* একদম উপরে ছোট সিন ও টাইম ইন্ডিকেটর */
     #scene-hud {
       position: absolute;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 12;
+      z-index: 14;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -107,7 +99,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* দ্রুত নিজের ম্যাপ ফাইল লোড করার বাটন */
     #png-pick-btn {
       position: fixed;
       top: 14px;
@@ -188,6 +179,61 @@
       display: block;
     }
 
+    /* রেডিও ওয়েভ (Z-axis radial wave) */
+    #map-z-radial-wave {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      pointer-events: none;
+      z-index: 6;
+      transform: translateZ(28px);
+      transform-style: preserve-3d;
+    }
+
+    .map-z-wave-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #00f0ff;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.24) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(0, 240, 255, 0) 78%);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.92),
+        0 0 34px rgba(0, 240, 255, 0.55),
+        inset 0 0 12px rgba(56, 189, 248, 0.45);
+      transform: translateZ(2px) scale(0.35);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: mapZAxisWave 2.4s cubic-bezier(0.2, 0.78, 0.35, 1) infinite;
+    }
+
+    .map-z-wave-ring:nth-child(2) {
+      border-color: #38bdf8;
+      animation-delay: 0.8s;
+    }
+
+    .map-z-wave-ring:nth-child(3) {
+      border-color: #818cf8;
+      animation-delay: 1.6s;
+    }
+
+    @keyframes mapZAxisWave {
+      0% {
+        transform: translateZ(2px) scale(0.35);
+        opacity: 0.98;
+      }
+      55% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateZ(22px) scale(9.5);
+        opacity: 0;
+      }
+    }
+
     #map-png-scene::after {
       content: '';
       position: absolute;
@@ -201,13 +247,77 @@
       );
     }
 
-    /* উপর থেকে 1in নিচে, বাম-ডান থেকে 1in বাদ দিয়ে সেন্টারে ডাইনামিক বাংলা টাইটেল */
+    /* শেষ লোগো সিন (SCENE 6) */
+    #logo-scene {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 7;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 45%, #112340 0%, #060a12 78%);
+    }
+
+    #logo-scene.active {
+      display: flex;
+    }
+
+    .brand-logo-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 28px 40px;
+      border-radius: 22px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1.5px solid rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.24);
+      animation: logoFloatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes logoFloatIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .brand-logo-monogram {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #060a12;
+      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 50%, #ffd24c 100%);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.65);
+    }
+
+    .brand-logo-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 14px rgba(0, 240, 255, 0.45);
+    }
+
+    .brand-logo-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    /* ডাইনামিক বাংলা টাইটেল */
     #scene-title-wrap {
       position: absolute;
       top: 1in;
       left: 0;
       right: 0;
-      z-index: 8;
+      z-index: 9;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -232,14 +342,8 @@
     }
 
     @keyframes headlineEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .title-prefix {
@@ -282,21 +386,13 @@
     }
 
     @keyframes hlBarSweep {
-      0% {
-        transform: scaleX(0);
-      }
-      100% {
-        transform: scaleX(1);
-      }
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
     }
 
     @keyframes hlTextColor {
-      0%, 15% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
+      0%, 15% { color: #f8fafc; }
+      100% { color: var(--highlight-text); }
     }
 
     /* নিচের ভয়েসওভার ক্যাপশন */
@@ -335,14 +431,8 @@
     }
 
     @keyframes voLeftSlideIn {
-      from {
-        opacity: 0;
-        transform: translateX(-12px) translateY(5px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0) translateY(0);
-      }
+      from { opacity: 0; transform: translateX(-12px) translateY(5px); }
+      to { opacity: 1; transform: translateX(0) translateY(0); }
     }
 
     .vo-word-right {
@@ -360,14 +450,8 @@
     }
 
     @keyframes voRightEnter {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .vo-word-right::before {
@@ -383,19 +467,15 @@
     }
 
     @keyframes voRightText {
-      0%, 12% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
+      0%, 12% { color: #f8fafc; }
+      100% { color: var(--highlight-text); }
     }
 
-    /* পরিচ্ছন্ন কলআউট বক্স */
+    /* পরিচ্ছন্ন কলআউট বক্স (সিন ৩-এর স্টাইল) */
     #callout-layer {
       position: absolute;
       inset: 0;
-      z-index: 6;
+      z-index: 8;
       pointer-events: none;
     }
 
@@ -493,10 +573,9 @@
   <input id="png-file-input" type="file" accept="image/*" style="display:none" />
 
   <div id="reel-stage">
-    <!-- উপরে ছোট সিন ও টাইম ইন্ডিকেটর -->
     <div id="scene-hud">
       <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/5</span>
+      <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
       <span id="hud-time-label" class="hud-time">10.0s</span>
     </div>
@@ -504,10 +583,24 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: পুরো স্ক্রিন জুড়ে চান্দিনা জিও গুগল ম্যাপ ও CX48+C4X, Kaduti ঠিকানা -->
+    <!-- সিন ১: চান্দিনা জিও গুগল ম্যাপ + রেডিও ওয়েভ -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
+        <div id="map-z-radial-wave" aria-hidden="true">
+          <span class="map-z-wave-ring"></span>
+          <span class="map-z-wave-ring"></span>
+          <span class="map-z-wave-ring"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- শেষ লোগো সিন (SCENE 6) -->
+    <div id="logo-scene">
+      <div class="brand-logo-badge">
+        <div class="brand-logo-monogram">SA</div>
+        <div class="brand-logo-name">Saroar alam saboj</div>
+        <div class="brand-logo-sub">গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার</div>
       </div>
     </div>
 
@@ -519,7 +612,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // চান্দিনা উপজেলা GeoJSON ডেটা
     const CHANDINA_GEOJSON_FEATURE = {
       "type": "Feature",
       "id": "relation/14326820",
@@ -544,11 +636,9 @@
       }
     };
 
-    // বাজারের ঠিকানা: CX48+C4X, Kaduti (চান্দিনা, কুমিল্লা এরিয়া)
     const KADUTI_BAZAR_TARGET = {
       plusCode: 'CX48+C4X, Kaduti',
-      titleBn: 'কাদুটি বাজার (CX48+C4X)',
-      subText: 'চান্দিনা, কুমিল্লা • Plus Code Verified',
+      titleBn: 'CX48+C4X, Kaduti',
       lon: 90.9653125,
       lat: 23.4060625
     };
@@ -614,7 +704,7 @@
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
         duration: 4.4,
-        nextSceneIdx: 0,
+        nextSceneIdx: 5,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
@@ -623,6 +713,20 @@
         calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
+      },
+      {
+        id: 'brand_logo_scene',
+        shortName: 'লোগো সিন',
+        duration: 4.2,
+        nextSceneIdx: 0,
+        type: 'logo',
+        partKey: null,
+        camPos: [9.0, 8.2, 9.0],
+        target: [0, 0.3, 0],
+        lerpSpeed: 0.05,
+        calloutLabel: '',
+        headline: 'Saroar alam saboj লোগো',
+        voiceover: 'ডিজিটাল সার্ভে ও ক্রিয়েটিভ স্টুডিও'
       }
     ];
 
@@ -636,8 +740,36 @@
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
     const geoMapCanvas = document.getElementById('geo-google-map-canvas');
+    const logoScene = document.getElementById('logo-scene');
     const pngPickBtn = document.getElementById('png-pick-btn');
     const pngFileInput = document.getElementById('png-file-input');
+
+    // জিও ম্যাপের দুটি কলআউট এলিমেন্ট (সিন ৩-এর ডিজাইনে)
+    const geoCalloutChandina = document.createElement('div');
+    geoCalloutChandina.className = 'callout-item';
+    geoCalloutChandina.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title">চান্দিনা উপজেলা</div>
+      </div>
+    `;
+    calloutLayer.appendChild(geoCalloutChandina);
+
+    const geoCalloutBazar = document.createElement('div');
+    geoCalloutBazar.className = 'callout-item';
+    geoCalloutBazar.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title">${KADUTI_BAZAR_TARGET.titleBn}</div>
+      </div>
+    `;
+    calloutLayer.appendChild(geoCalloutBazar);
 
     let customOverlayImage = null;
 
@@ -686,13 +818,11 @@
       return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     }
 
-    function easeOutBack(x) {
-      const c1 = 1.70158;
-      const c3 = c1 + 1;
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    function positionGeoCalloutAtScreen(el, px, py, width, height) {
+      el.style.left = `${Math.min(Math.max(px, 24), width - 220)}px`;
+      el.style.top = `${Math.min(Math.max(py, 175), height - 120)}px`;
     }
 
-    // সিন ১: ১০ সেকেন্ডের চান্দিনা -> CX48+C4X, Kaduti এড্রেস সার্চ ও সেন্টার জুম-আউট অ্যানিমেশন
     function drawGeoGoogleMapScene(ctx, width, height, sceneElapsed, globalTime) {
       ctx.clearRect(0, 0, width, height);
 
@@ -706,40 +836,31 @@
       ctx.fillStyle = '#060c17';
       ctx.fillRect(0, 0, width, height);
 
-      // টাইমলাইন হিসাব:
-      // 0s - 2.0s: পুরো চান্দিনা জুম হয়ে উপরে উঠবে
-      // 2.0s - 5.0s: ৩ সেকেন্ডের ভেতরে CX48+C4X, Kaduti এড্রেস খুঁজে বের করে জুম করে উপরে আনবে
-      // 5.0s - 10.0s: এড্রেস দেখানোর পর আস্তে আস্তে সেন্টারের দিকে নিচে ছোট হতে থাকবে
       let focusLon = chandinaLon;
       let focusLat = chandinaLat;
       let zoomLevel = 11.4;
-      let addressReveal = 0;
 
       if (sceneElapsed <= 2.0) {
         const p = easeInOutCubic(Math.min(sceneElapsed / 2.0, 1));
         zoomLevel = 10.2 + p * 1.3;
         focusLon = chandinaLon;
         focusLat = chandinaLat;
-        addressReveal = 0;
       } else if (sceneElapsed <= 5.0) {
         const p = easeInOutCubic(Math.min((sceneElapsed - 2.0) / 3.0, 1));
         focusLon = chandinaLon + (targetLon - chandinaLon) * p;
         focusLat = chandinaLat + (targetLat - chandinaLat) * p;
-        zoomLevel = 11.5 + p * 2.7; // 11.5 -> 14.2 জুম-ইন
-        addressReveal = Math.max(0, (p - 0.35) / 0.65);
+        zoomLevel = 11.5 + p * 2.7;
       } else {
         const p = easeInOutCubic(Math.min((sceneElapsed - 5.0) / 5.0, 1));
         focusLon = targetLon + (chandinaLon - targetLon) * (p * 0.65);
         focusLat = targetLat + (chandinaLat - targetLat) * (p * 0.65);
-        zoomLevel = 14.2 - p * 3.4; // আস্তে আস্তে ছোট হতে থাকবে
-        addressReveal = 1;
+        zoomLevel = 14.2 - p * 3.4;
       }
 
       const intZoom = Math.floor(zoomLevel);
       const zoomFraction = zoomLevel - intZoom;
       const baseSpan = Math.max(width, height) / 2.3;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
-
       const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
 
       const projectLonLat = (lon, lat) => {
@@ -762,12 +883,17 @@
 
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
-            ctx.globalAlpha = 0.85;
+            ctx.globalAlpha = 0.84;
             ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 0.6, scalePxPerTile + 0.6);
             ctx.restore();
           }
 
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+          // বিভিন্ন টোন কালারের জিও-গ্রিড টাইল শেড
+          const toneShift = ((Math.abs(tx * 3 + ty * 5) % 4) * 0.035);
+          ctx.fillStyle = `rgba(0, 240, 255, ${(0.03 + toneShift).toFixed(3)})`;
+          ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
+
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
           ctx.lineWidth = 1;
           ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
         }
@@ -780,8 +906,11 @@
         ctx.restore();
       }
 
-      // চান্দিনা উপজেলার বাউন্ডারি পলিগন
+      // চান্দিনা উপজেলার বাউন্ডারি পলিগন: ফ্ল্যাট হলুদের বদলে বিভিন্ন টোন কালার (সায়ান-নীল-ভায়োলেট-টিল গ্রেডিয়েন্ট)
       if (ring.length > 0) {
+        const bPt0 = projectLonLat(ring[0][0], ring[0][1]);
+        const bPt1 = projectLonLat(ring[Math.floor(ring.length / 2)][0], ring[Math.floor(ring.length / 2)][1]);
+
         ctx.save();
         ctx.beginPath();
         ring.forEach(([lon, lat], idx) => {
@@ -791,93 +920,53 @@
         });
         ctx.closePath();
 
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
+        const areaGrad = ctx.createLinearGradient(bPt0.x, bPt0.y, bPt1.x, bPt1.y);
+        areaGrad.addColorStop(0, 'rgba(0, 240, 255, 0.20)');
+        areaGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
+        areaGrad.addColorStop(1, 'rgba(129, 140, 248, 0.22)');
+        ctx.fillStyle = areaGrad;
         ctx.fill();
+
+        const borderGrad = ctx.createLinearGradient(bPt0.x, bPt0.y, bPt1.x, bPt1.y);
+        borderGrad.addColorStop(0, '#00f0ff');
+        borderGrad.addColorStop(0.35, '#38bdf8');
+        borderGrad.addColorStop(0.7, '#a78bfa');
+        borderGrad.addColorStop(1, '#2dd4bf');
 
         ctx.shadowColor = '#00f0ff';
         ctx.shadowBlur = 12;
-        ctx.strokeStyle = '#ffd24c';
-        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = borderGrad;
+        ctx.lineWidth = 3.2;
         ctx.stroke();
         ctx.restore();
       }
 
-      // চান্দিনা উপজেলা সেন্টার লেবেল
       const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(chandinaPt.x, chandinaPt.y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#00f0ff';
-      ctx.fill();
-      ctx.font = '700 14px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.shadowColor = 'rgba(0,0,0,0.9)';
-      ctx.shadowBlur = 5;
-      ctx.fillText('চান্দিনা উপজেলা', chandinaPt.x, chandinaPt.y - 12);
-      ctx.restore();
-
-      // CX48+C4X, Kaduti বাজার লোকেশন পিন ও সার্চ কার্ড
       const bazarPt = projectLonLat(targetLon, targetLat);
 
-      // সার্চ রাডার পালস রিং (২-৫ সেকেন্ডের ভেতরে খুঁজে বের করার ইফেক্ট)
-      if (sceneElapsed >= 1.8) {
+      // প্রথম কলআউট: চান্দিনা উপজেলার মাঝখানে (০ থেকে ২.৬ সেকেন্ড পর্যন্ত)
+      const showChandinaCallout = sceneElapsed <= 2.6;
+      geoCalloutChandina.classList.toggle('visible', showChandinaCallout);
+      if (showChandinaCallout) {
+        positionGeoCalloutAtScreen(geoCalloutChandina, chandinaPt.x, chandinaPt.y, width, height);
+      }
+
+      // কাদুটি বাজারে রাডার পালস ও দ্বিতীয় কলআউট (২.৬ সেকেন্ডের পর কাদুটি বাজারে গেলে)
+      if (sceneElapsed >= 2.2) {
         const pulsePhase = (globalTime * 1.4) % 1;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(bazarPt.x, bazarPt.y, 10 + pulsePhase * 48, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 210, 76, ${(1 - pulsePhase) * 0.9})`;
-        ctx.lineWidth = 2.5;
+        ctx.arc(bazarPt.x, bazarPt.y, 10 + pulsePhase * 42, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - pulsePhase) * 0.85})`;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
         ctx.restore();
       }
 
-      if (addressReveal > 0.01) {
-        const popScale = easeOutBack(Math.min(addressReveal, 1));
-        ctx.save();
-        ctx.translate(bazarPt.x, bazarPt.y);
-        ctx.scale(popScale, popScale);
-
-        // গুগল ম্যাপ স্টাইল রেড-গোল্ড লোকেশন পিন
-        ctx.beginPath();
-        ctx.arc(0, -18, 12, Math.PI, 0, false);
-        ctx.lineTo(0, 0);
-        ctx.closePath();
-        ctx.fillStyle = '#ef4444';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffd24c';
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(0, -18, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-
-        // লোকেশন কার্ড ব্যাজ (CX48+C4X, Kaduti)
-        const cardW = 248;
-        const cardH = 56;
-        const cardX = -cardW / 2;
-        const cardY = -92;
-
-        ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
-        ctx.strokeStyle = '#ffd24c';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cardX, cardY, cardW, cardH, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffd24c';
-        ctx.font = '700 15px "Hind Siliguri", sans-serif';
-        ctx.fillText(KADUTI_BAZAR_TARGET.titleBn, 0, cardY + 23);
-
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '600 12px "Hind Siliguri", sans-serif';
-        ctx.fillText(KADUTI_BAZAR_TARGET.subText, 0, cardY + 43);
-
-        ctx.restore();
+      const showBazarCallout = sceneElapsed > 2.6;
+      geoCalloutBazar.classList.toggle('visible', showBazarCallout);
+      if (showBazarCallout) {
+        positionGeoCalloutAtScreen(geoCalloutBazar, bazarPt.x, bazarPt.y, width, height);
       }
     }
 
@@ -1390,17 +1479,23 @@
       setVoiceoverChunks(sc.voiceover);
 
       const isMapPng = sc.type === 'map_png';
+      const isLogoScene = sc.type === 'logo';
 
-      container.style.opacity = isMapPng ? '0' : '1';
-      container.classList.toggle('hidden-scene', isMapPng);
       mapPngScene.classList.toggle('active', isMapPng);
+      logoScene.classList.toggle('active', isLogoScene);
 
-      if (isMapPng) {
+      container.style.opacity = (!isMapPng && !isLogoScene) ? '1' : '0';
+      container.classList.toggle('hidden-scene', isMapPng || isLogoScene);
+
+      if (!isMapPng) {
+        geoCalloutChandina.classList.remove('visible');
+        geoCalloutBazar.classList.remove('visible');
+      } else {
         syncGeoMapCanvasSize();
       }
 
       Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', !isMapPng && key === sc.partKey);
+        calloutEls[key].classList.toggle('visible', !isMapPng && !isLogoScene && key === sc.partKey);
       });
     }
 
@@ -1493,7 +1588,6 @@
         const nextIdx = typeof activeScene.nextSceneIdx === 'number'
           ? activeScene.nextSceneIdx
           : (currentSceneIdx + 1) % SCENES.length;
-        // সিন ১ থেকে সিন ২-এ যাওয়ার সময় বাউন্স ইফেক্ট
         const shouldBounce = activeScene.id === 'map_png_z_anim';
         setScene(nextIdx, shouldBounce);
       }
@@ -1506,32 +1600,27 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, t);
 
-        // সব কটি এনিমেশনে হালকা 10 ডিগ্রী এঙ্গেল এক পাশ হয়ে ঘুরবে + ২s উপরে উঠবে -> ৩s এড্রেস জুম -> ৫s সেন্টারের দিকে নিচে ছোট হবে
         let scaleVal = 1.0;
         let translateYpx = 0;
         let zAxisPx = 0;
 
         if (sceneTimer <= 2.0) {
-          // ২ সেকেন্ডে পুরো চান্দিনা জুম হয়ে উপরে আসবে
           const p = easeInOutCubic(Math.min(sceneTimer / 2.0, 1));
-          scaleVal = 0.88 + p * 0.22; // 0.88 -> 1.10
-          translateYpx = 42 - p * 68; // নিচ থেকে উপরে উঠে আসা
+          scaleVal = 0.88 + p * 0.22;
+          translateYpx = 42 - p * 68;
           zAxisPx = p * 28;
         } else if (sceneTimer <= 5.0) {
-          // ৩ সেকেন্ডের ভেতরে CX48+C4X, Kaduti এড্রেস খুঁজে বের করে উপরে নিয়ে আসবে
           const p = easeInOutCubic(Math.min((sceneTimer - 2.0) / 3.0, 1));
-          scaleVal = 1.10 + p * 0.14; // 1.10 -> 1.24
-          translateYpx = -26 - p * 18; // আরও উপরে ফোকাস
+          scaleVal = 1.10 + p * 0.14;
+          translateYpx = -26 - p * 18;
           zAxisPx = 28 + p * 22;
         } else {
-          // এড্রেস দেখানোর পর আস্তে আস্তে সেন্টারের দিকে নিচে ছোট হতে থাকবে (১০ সেকেন্ড পর্যন্ত)
           const p = easeInOutCubic(Math.min((sceneTimer - 5.0) / 5.0, 1));
-          scaleVal = 1.24 - p * 0.46; // 1.24 -> 0.78 ছোট হতে থাকবে
-          translateYpx = -44 + p * 64; // সেন্টারের দিকে নিচে নামা
+          scaleVal = 1.24 - p * 0.46;
+          translateYpx = -44 + p * 64;
           zAxisPx = 50 - p * 65;
         }
 
-        // হালকা ১০ ডিগ্রি অ্যাঙ্গেলে এক পাশ হয়ে ঘোরা (tilt + subtle rotation)
         const tiltAngleDeg = 10;
         const gentleSpinDeg = Math.sin(sceneTimer * 0.75) * 4.5 + (sceneTimer / 10) * 6.0;
 
