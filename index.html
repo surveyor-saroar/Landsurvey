@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Land Survey Scene Transition</title>
+  <title>Land Survey - Surveyor Saroar</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,7 +15,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0c1017;
+      background: #0f172a;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
@@ -24,6 +24,7 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
+      background: #0f172a;
     }
 
     .scene {
@@ -31,143 +32,126 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.9s ease,
-                  clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* সিন ১: RoadDrone.mp4 মূল সিন */
+    /* প্রথম সিন: RoadDrone.mp4 (কোনো জুম অপশন ছাড়া স্বাভাবিক ফিট) */
     #scene-1 {
       z-index: 2;
-      background: #0c1017;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: #0f172a;
       opacity: 1;
-      transform: translateX(0) scale(1);
+      transform: scale(1);
     }
 
     #scene-1 video {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      background: #0c1017;
     }
 
-    /* সিন ২: Landsurvey পেজ */
+    /* দ্বিতীয় সিন: মূল সার্ভে ভিউ (জুম অপশন বন্ধ, স্বাভাবিক ভিউ) */
     #scene-2 {
       z-index: 1;
-      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #111827;
+      color: #f8fafc;
       opacity: 0;
-      transform: translateX(6%);
+      transform: translateY(30px);
+      pointer-events: none;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #scene-2 img {
+      max-width: 92vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .caption {
+      margin-top: 14px;
+      font-size: 16px;
+      color: #e2e8f0;
+    }
+
+    /* ট্রানজিশন হলে সিন ১ থেকে সিন ২-এ যাবে */
+    .stage.show-scene-2 #scene-1 {
+      opacity: 0;
+      transform: scale(1.03);
       pointer-events: none;
     }
 
-    #scene-2 iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    /* ট্রানজিশন সক্রিয় হলে সিন ১ সরে যাবে এবং সিন ২ আসবে */
-    .stage.transitioning #scene-1 {
-      opacity: 0;
-      transform: translateX(-8%) scale(1.04);
-      pointer-events: none;
-    }
-
-    .stage.transitioning #scene-2 {
+    .stage.show-scene-2 #scene-2 {
       z-index: 3;
       opacity: 1;
-      transform: translateX(0);
+      transform: translateY(0);
       pointer-events: auto;
     }
 
-    /* কন্ট্রোল বার (প্রয়োজনে ম্যানুয়াল সুইচ বা রিপ্লে) */
-    .controls {
+    .nav-btns {
       position: fixed;
       bottom: 16px;
       right: 16px;
-      z-index: 20;
+      z-index: 10;
       display: flex;
       gap: 8px;
-      opacity: 0.85;
     }
 
-    .controls button {
-      background: rgba(15, 23, 42, 0.82);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 8px 12px;
+    .nav-btns button {
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 12px;
       cursor: pointer;
-    }
-
-    .controls button:hover {
-      background: rgba(30, 41, 59, 0.95);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="stage" id="stage">
-    <!-- প্রথম সিন: RoadDrone.mp4 -->
+    <!-- সিন ১: RoadDrone ভিডিও -->
     <section class="scene" id="scene-1">
       <video id="droneVideo" src="RoadDrone.mp4" autoplay muted playsinline></video>
     </section>
 
-    <!-- দ্বিতীয় সিন: Landsurvey -->
+    <!-- সিন ২: ম্যাপ/সার্ভে ভিউ (জুম লক বন্ধ) -->
     <section class="scene" id="scene-2">
-      <iframe
-        id="surveyFrame"
-        src="https://surveyor-saroar.github.io/Landsurvey/"
-        title="Land Survey"
-        loading="eager"
-        allowfullscreen>
-      </iframe>
+      <img src="map.jpg" alt="Land Survey Map" />
+      <div class="caption">Land Survey View — Surveyor Saroar</div>
     </section>
   </div>
 
-  <div class="controls">
-    <button type="button" id="goScene2">সিন ২-এ যান</button>
-    <button type="button" id="replayAll">আবার চালু করুন</button>
+  <div class="nav-btns">
+    <button type="button" onclick="goScene2()">সিন ২ দেখুন</button>
+    <button type="button" onclick="replayScene1()">সিন ১ রিপ্লে</button>
   </div>
 
   <script>
     const stage = document.getElementById("stage");
     const video = document.getElementById("droneVideo");
-    const goScene2Btn = document.getElementById("goScene2");
-    const replayAllBtn = document.getElementById("replayAll");
 
-    let transitioned = false;
-
-    function triggerTransition() {
-      if (transitioned) return;
-      transitioned = true;
-      stage.classList.add("transitioning");
+    function goScene2() {
+      stage.classList.add("show-scene-2");
     }
 
-    function resetScenes() {
-      transitioned = false;
-      stage.classList.remove("transitioning");
+    function replayScene1() {
+      stage.classList.remove("show-scene-2");
       video.currentTime = 0;
       video.play().catch(() => {});
     }
 
-    // ভিডিও প্রায় শেষের দিকে (যেমন ৪.৫ সেকেন্ডে বা শেষ হলে) ট্রানজিশন শুরু
-    video.addEventListener("timeupdate", () => {
-      if (video.duration && video.currentTime >= video.duration - 0.45) {
-        triggerTransition();
-      }
-    });
-
-    video.addEventListener("ended", triggerTransition);
-
-    // ফলব্যাক: ভিডিও অটোপ্লে আটকে গেলে ৫.২ সেকেন্ড পর ট্রানজিশন
-    setTimeout(triggerTransition, 5200);
-
-    goScene2Btn.addEventListener("click", triggerTransition);
-    replayAllBtn.addEventListener("click", resetScenes);
+    video.addEventListener("ended", goScene2);
+    video.addEventListener("error", goScene2);
   </script>
 </body>
 </html>
