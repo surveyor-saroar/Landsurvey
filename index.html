@@ -100,6 +100,28 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* দ্রুত নিজের ম্যাপ ফাইল লোড করার বাটন */
+    #png-pick-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(9, 13, 22, 0.85);
+      color: #f8fafc;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #png-pick-btn:hover {
+      border-color: var(--highlight-yellow);
+      color: var(--highlight-yellow);
+    }
+
     #canvas-container {
       position: absolute;
       inset: 0;
@@ -118,7 +140,7 @@
       pointer-events: none;
     }
 
-    /* শুধু ম্যাপ PNG সিন লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
+    /* সিন ১ ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -461,6 +483,9 @@
 </head>
 <body>
   <div id="full-bg"></div>
+  <button id="png-pick-btn" type="button">ম্যাপ ফাইল বেছে নিন</button>
+  <input id="png-file-input" type="file" accept="image/*" style="display:none" />
+
   <div id="reel-stage">
     <!-- উপরে ছোট সিন ও টাইম ইন্ডিকেটর -->
     <div id="scene-hud">
@@ -473,10 +498,10 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- শুধু ম্যাপ PNG সিন (সিন ১-এ জেড মোড রোটেশন + জুম ইন-আউট) -->
+    <!-- সিন ১: map.jpg (জেড মোড রোটেশন + জুম ইন-আউট) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
-        <img id="map-png-img" alt="মৌজা ম্যাপ PNG" />
+        <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
       </div>
     </div>
 
@@ -488,79 +513,13 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // আসল PNG Data URL (canvas.toDataURL('image/png')) তৈরি করে MAP_PNG_SRC-এ সেট করা হয়েছে
-    function buildDefaultMapPngDataUrl() {
-      const c = document.createElement('canvas');
-      c.width = 900;
-      c.height = 900;
-      const ctx = c.getContext('2d');
-
-      ctx.fillStyle = '#0b1b32';
-      ctx.fillRect(0, 0, 900, 900);
-
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
-      ctx.lineWidth = 1.5;
-      for (let g = 0; g <= 900; g += 45) {
-        ctx.beginPath();
-        ctx.moveTo(g, 0);
-        ctx.lineTo(g, 900);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, g);
-        ctx.lineTo(900, g);
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(190, 220);
-      ctx.lineTo(450, 140);
-      ctx.lineTo(720, 255);
-      ctx.lineTo(750, 540);
-      ctx.lineTo(560, 745);
-      ctx.lineTo(245, 690);
-      ctx.lineTo(155, 445);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(19, 48, 84, 0.78)';
-      ctx.fill();
-      ctx.strokeStyle = '#00f0ff';
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(175, 450);
-      ctx.lineTo(385, 410);
-      ctx.lineTo(535, 290);
-      ctx.lineTo(735, 315);
-      ctx.strokeStyle = '#ffd24c';
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(385, 410);
-      ctx.lineTo(435, 720);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 36px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MOUZA KADUTI MAP', 450, 395);
-
-      ctx.fillStyle = '#00f0ff';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('Z-AXIS ZOOM & ROTATION', 450, 480);
-
-      return c.toDataURL('image/png');
-    }
-
-    const MAP_PNG_SRC = buildDefaultMapPngDataUrl();
+    // সরাসরি map.jpg সোর্স সেট করা হয়েছে
+    const MAP_IMAGE_SRC = './map.jpg';
 
     const SCENES = [
       {
         id: 'map_png_z_anim',
-        shortName: 'ম্যাপ PNG',
+        shortName: 'map.jpg',
         duration: 6.5,
         nextSceneIdx: 1,
         type: 'map_png',
@@ -569,7 +528,7 @@
         target: [0, 0.05, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
-        headline: 'ম্যাপ PNG জেড মোড অ্যানিমেশন',
+        headline: 'ম্যাপ জেড মোড অ্যানিমেশন',
         voiceover: 'জেড অক্ষ বরাবর রোটেশন ও জুম ইন-আউট'
       },
       {
@@ -640,8 +599,27 @@
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
     const mapPngImg = document.getElementById('map-png-img');
+    const pngPickBtn = document.getElementById('png-pick-btn');
+    const pngFileInput = document.getElementById('png-file-input');
 
-    mapPngImg.src = MAP_PNG_SRC;
+    mapPngImg.src = MAP_IMAGE_SRC;
+
+    pngPickBtn.addEventListener('click', () => {
+      pngFileInput.click();
+    });
+
+    pngFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (typeof ev.target.result === 'string') {
+          mapPngImg.src = ev.target.result;
+          setScene(0);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
@@ -1226,7 +1204,7 @@
         setScene(nextIdx);
       }
 
-      // সিন ১ (ম্যাপ PNG): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
+      // সিন ১ (map.jpg): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
       if (activeScene.type === 'map_png') {
         const zoomWave = (Math.sin(sceneTimer * 1.45) + 1) * 0.5;
         const scaleVal = 0.88 + zoomWave * 0.62;
