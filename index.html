@@ -8,14 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Leaflet CSS -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin=""
-  />
-
   <style>
     :root {
       --bg-dark: #060a12;
@@ -114,7 +106,7 @@
       z-index: 1;
       cursor: grab;
       opacity: 1;
-      transition: opacity 0.65s ease;
+      transition: opacity 0.45s ease;
     }
 
     #canvas-container:active {
@@ -126,90 +118,80 @@
       pointer-events: none;
     }
 
-    /* আলাদা জিও ম্যাপ সিন লেয়ার */
-    #geo-map-scene {
+    /* শুধু ম্যাপ PNG সিন লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
+    #map-png-scene {
       position: absolute;
       inset: 0;
       z-index: 2;
       opacity: 0;
       pointer-events: none;
-      background: #070d19;
+      background: radial-gradient(circle at 50% 50%, #0d1f38 0%, #060a12 80%);
       overflow: hidden;
-      transition: opacity 0.45s ease;
+      perspective: 1100px;
+      transition: opacity 0.4s ease;
     }
 
-    #geo-map-scene.active {
+    #map-png-scene.active {
       opacity: 1;
       pointer-events: auto;
     }
 
-    /* স্কেল জুম ও স্মুথ রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
-    #geo-map-rotator {
+    #map-png-z-stage {
       position: absolute;
-      inset: -65%;
-      width: 230%;
-      height: 230%;
+      inset: -45%;
+      width: 190%;
+      height: 190%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       transform-origin: 50% 50%;
+      transform-style: preserve-3d;
       will-change: transform;
     }
 
-    #leaflet-map {
-      width: 100%;
-      height: 100%;
-      filter: contrast(1.04) brightness(0.92);
-    }
-
-    /* জিও ম্যাপ সিনের ওপর টপ ও বটম ভিনিয়েট */
-    #geo-map-scene::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 500;
-      background: linear-gradient(
-        to bottom,
-        rgba(6, 10, 18, 0.84) 0%,
-        rgba(6, 10, 18, 0.14) 26%,
-        rgba(6, 10, 18, 0.12) 74%,
-        rgba(6, 10, 18, 0.86) 100%
-      );
-    }
-
-    /* সিন ৭: RoadDrone.mp4 ভিডিও লেয়ার */
-    #road-drone-scene {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      opacity: 0;
-      pointer-events: none;
-      background: #060a12;
-      overflow: hidden;
-      transition: opacity 0.45s ease;
-    }
-
-    #road-drone-scene.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #road-drone-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    #map-png-img {
+      width: 66%;
+      height: 66%;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 240, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.28);
       display: block;
     }
 
-    #road-drone-scene::after {
+    #map-png-img.is-missing {
+      display: none;
+    }
+
+    #map-png-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 24px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px dashed rgba(0, 240, 255, 0.55);
+      color: #e2e8f0;
+      gap: 6px;
+    }
+
+    #map-png-placeholder.active {
+      display: flex;
+    }
+
+    #map-png-scene::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
       background: linear-gradient(
         to bottom,
-        rgba(6, 10, 18, 0.72) 0%,
-        rgba(6, 10, 18, 0.08) 28%,
-        rgba(6, 10, 18, 0.08) 72%,
-        rgba(6, 10, 18, 0.78) 100%
+        rgba(6, 10, 18, 0.78) 0%,
+        rgba(6, 10, 18, 0.08) 25%,
+        rgba(6, 10, 18, 0.08) 75%,
+        rgba(6, 10, 18, 0.82) 100%
       );
     }
 
@@ -505,7 +487,7 @@
     <!-- উপরে ছোট সিন ও টাইম ইন্ডিকেটর -->
     <div id="scene-hud">
       <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/7</span>
+      <span id="hud-scene-label">SCENE 1/5</span>
       <span>•</span>
       <span id="hud-time-label" class="hud-time">10.0s</span>
     </div>
@@ -513,163 +495,28 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- জিও ম্যাপ সিন (সিন ৩ ও সিন ৬: স্কেল জুম + স্মুথ রোটেশন) -->
-    <div id="geo-map-scene">
-      <div id="geo-map-rotator">
-        <div id="leaflet-map"></div>
+    <!-- শুধু ম্যাপ PNG সিন (সিন ৩ পজিশনে জেড মোড রোটেশন + জুম ইন-আউট) -->
+    <div id="map-png-scene">
+      <div id="map-png-z-stage">
+        <img id="map-png-img" alt="মৌজা ম্যাপ PNG" />
+        <div id="map-png-placeholder">
+          <div style="font-size:16px;font-weight:700;color:#ffd24c;">ম্যাপ PNG ছবি সেট করুন</div>
+          <div style="font-size:12.5px;color:#cbd5e1;">কোডে <code>MAP_PNG_SRC</code>-এ আপনার PNG ফাইলের পাথ দিন</div>
+        </div>
       </div>
-    </div>
-
-    <!-- সিন ৭: RoadDrone.mp4 -->
-    <div id="road-drone-scene">
-      <video
-        id="road-drone-video"
-        src="RoadDrone.mp4"
-        playsinline
-        muted
-        preload="metadata"
-      ></video>
     </div>
 
     <div id="callout-layer"></div>
     <div id="voiceover-caption-wrap"></div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""
-  ></script>
-
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    const chandinaGeojson = {
-      "type": "FeatureCollection",
-      "name": "Geospatial Data",
-      "bbox": [90.8511890, 23.3412610, 91.0718931, 23.5082532],
-      "features": [
-        {
-          "type": "Feature",
-          "id": "relation/14326820",
-          "properties": {
-            "DIST_CODE": "19",
-            "DIST_NAME": "Comilla",
-            "DIV_CODE": "2",
-            "DIV_NAME": "Chittagong Division",
-            "GEOCODE": "21927",
-            "RECID": "78",
-            "admin_level": "6",
-            "boundary": "administrative",
-            "name": "চান্দিনা উপজেলা",
-            "name:en": "Chandina Upazila",
-            "lon": 90.950593536012093,
-            "lat": 23.443272719875775
-          },
-          "bbox": [90.851189, 23.341261, 91.0718931, 23.5082532],
-          "geometry": {
-            "type": "Polygon",
-            "coordinates": [
-              [
-                [90.95852, 23.345919], [90.9592259, 23.3484189], [90.961179, 23.3505933],
-                [90.9644369, 23.3525654], [90.9663137, 23.352573], [90.9684957, 23.3523994],
-                [90.9707769, 23.3530822], [90.9725546, 23.3538928], [90.9761862, 23.3540816],
-                [90.97833, 23.3526548], [90.9797185, 23.3510755], [90.9817404, 23.3517088],
-                [90.9814811, 23.3569692], [90.9801383, 23.3598016], [90.9792914, 23.3607954],
-                [90.9789863, 23.3629163], [90.9783455, 23.3660158], [90.9773614, 23.3667272],
-                [90.9773462, 23.371755], [90.9762857, 23.3737807], [90.9755991, 23.3756842],
-                [90.9721277, 23.3766322], [90.9708232, 23.3770079], [90.9689158, 23.3779159],
-                [90.9687251, 23.3815189], [90.9671459, 23.3830448], [90.9674664, 23.3850342],
-                [90.967909, 23.3870788], [90.9675351, 23.3890301], [90.9680844, 23.3903881],
-                [90.9665053, 23.3918567], [90.9639418, 23.3918664], [90.963278, 23.3927972],
-                [90.9629576, 23.3944623], [90.9652769, 23.3944584], [90.9685423, 23.3946014],
-                [90.9713499, 23.3945269], [90.9731733, 23.394649], [90.9740202, 23.3957133],
-                [90.9726623, 23.3981471], [90.9714492, 23.399322], [90.970053, 23.4004989],
-                [90.9696488, 23.4034229], [90.9706024, 23.4057956], [90.9712448, 23.4077355],
-                [90.9771593, 23.4088474], [90.9781022, 23.4090265], [90.9809404, 23.4096369],
-                [90.9842134, 23.4101765], [90.9868608, 23.4070218], [90.9888062, 23.4052002],
-                [90.9906067, 23.4048111], [90.9928192, 23.4054939], [90.9959398, 23.4070101],
-                [91.0024171, 23.4078664], [91.005301, 23.4079046], [91.0074144, 23.4093903],
-                [91.0085206, 23.4105042], [91.0094897, 23.4132756], [91.0086123, 23.4150113],
-                [91.0076969, 23.4176644], [91.007117, 23.420821], [91.0065373, 23.424033],
-                [91.0061636, 23.4295834], [91.0058584, 23.43159], [91.005332, 23.4328603],
-                [91.0067587, 23.4341362], [91.0084906, 23.4354619], [91.009574, 23.4360608],
-                [91.0125189, 23.4360378], [91.0147696, 23.435807], [91.0173026, 23.4348266],
-                [91.0184317, 23.4331976], [91.0216436, 23.4317976], [91.0229559, 23.4335333],
-                [91.0239325, 23.4345919], [91.0263434, 23.4356122], [91.0274498, 23.4384961],
-                [91.0282814, 23.4408727], [91.0300744, 23.4421372], [91.0331643, 23.4426255],
-                [91.0378029, 23.4427875], [91.0415871, 23.4436572], [91.042556, 23.4408323],
-                [91.0435325, 23.4381792], [91.0453178, 23.4371607], [91.0465918, 23.4360983],
-                [91.0519782, 23.4361802], [91.0554649, 23.4372292], [91.0587913, 23.4374256],
-                [91.0621177, 23.4375628], [91.0641014, 23.4408225], [91.0637429, 23.4449443],
-                [91.0634836, 23.4483203], [91.0645212, 23.4509772], [91.0650248, 23.4529056],
-                [91.0665747, 23.4542398], [91.0649957, 23.4574806], [91.0667657, 23.4580602],
-                [91.0678161, 23.4578431], [91.0696268, 23.4574688], [91.0710611, 23.4572589],
-                [91.0718776, 23.4609495], [91.0718931, 23.4631754], [91.0688245, 23.4649675],
-                [91.0665204, 23.4636019], [91.0645596, 23.4630832], [91.0619199, 23.462984],
-                [91.0600354, 23.4644622], [91.0588376, 23.4660931], [91.057411, 23.4684162],
-                [91.0545271, 23.4702644], [91.0516279, 23.471428], [91.0494306, 23.4712583],
-                [91.0475386, 23.4710238], [91.0420912, 23.470999], [91.0386579, 23.4713767],
-                [91.0367049, 23.4729713], [91.0356597, 23.4752831], [91.0363007, 23.4775508],
-                [91.0373489, 23.482764], [91.0345183, 23.4806127], [91.033412, 23.479329],
-                [91.0322829, 23.4794148], [91.0302001, 23.4807271], [91.0276138, 23.4820528],
-                [91.0247452, 23.4825296], [91.021373, 23.4846755], [91.0183517, 23.4842425],
-                [91.0147812, 23.4842808], [91.0125458, 23.4848549], [91.0069153, 23.4851182],
-                [91.0034286, 23.4857249], [91.0002854, 23.4872374], [90.9993012, 23.4897189],
-                [90.9969056, 23.4910941], [90.9937852, 23.4913498], [90.9865296, 23.491884],
-                [90.9843553, 23.4922845], [90.9808763, 23.4931754], [90.980513, 23.4930913],
-                [90.9777788, 23.4924582], [90.9751238, 23.4936695], [90.9739412, 23.4937591],
-                [90.9699739, 23.4951764], [90.9670595, 23.4960537], [90.9635882, 23.4971162],
-                [90.9596667, 23.499901], [90.9596516, 23.5030443], [90.9613071, 23.505686],
-                [90.9618794, 23.5079538], [90.9592015, 23.5082532], [90.9571874, 23.5081351],
-                [90.9552494, 23.506243], [90.9546696, 23.5040877], [90.9506488, 23.5017952],
-                [90.9491688, 23.5044616], [90.944614, 23.5050378], [90.9418522, 23.5049958],
-                [90.9409672, 23.5026192], [90.9394717, 23.5011164], [90.9379993, 23.5021253],
-                [90.9372043, 23.5030965], [90.9356571, 23.5049864], [90.9334065, 23.5072715],
-                [90.9325521, 23.5078666], [90.9299733, 23.5076472], [90.9268987, 23.5075558],
-                [90.920818, 23.5074281], [90.9198643, 23.5051679], [90.9188801, 23.5037087],
-                [90.9176441, 23.5023717], [90.9164233, 23.5014315], [90.913341, 23.5011682],
-                [90.9112353, 23.5019083], [90.9087176, 23.5015174], [90.9071383, 23.5012141],
-                [90.9050555, 23.5007545], [90.903049, 23.5007488], [90.9005542, 23.501157],
-                [90.8982043, 23.5019029], [90.8961903, 23.5055516], [90.89502, 23.5039967],
-                [90.89325, 23.5035294], [90.8927236, 23.5028562], [90.890656, 23.5029668],
-                [90.887589, 23.5029897], [90.8852314, 23.4999667], [90.8813328, 23.4995509],
-                [90.8773121, 23.4991409], [90.8729557, 23.5002244], [90.8693165, 23.4999745],
-                [90.8669895, 23.4976934], [90.8643268, 23.4968465], [90.8605121, 23.4950595],
-                [90.8584293, 23.4926581], [90.8578798, 23.4893584], [90.8578492, 23.4864478],
-                [90.8585282, 23.4842028], [90.8582611, 23.4818682], [90.8564072, 23.4788891],
-                [90.8557738, 23.4767338], [90.8566054, 23.4751735], [90.8557357, 23.473537],
-                [90.851189, 23.468799], [90.852066, 23.465009], [90.852501, 23.46283],
-                [90.853607, 23.460179], [90.856583, 23.45924], [90.859382, 23.458431],
-                [90.861602, 23.457741], [90.862297, 23.456011], [90.863038, 23.453702],
-                [90.865249, 23.452341], [90.86776, 23.452731], [90.871238, 23.453549],
-                [90.87429, 23.453071], [90.8779, 23.4523], [90.879249, 23.449581],
-                [90.881859, 23.447001], [90.882379, 23.44562], [90.883874, 23.443179],
-                [90.885323, 23.44], [90.885291, 23.43714], [90.885642, 23.434391],
-                [90.885886, 23.430669], [90.88701, 23.426482], [90.887871, 23.423829],
-                [90.889061, 23.420431], [90.88977, 23.41704], [90.890618, 23.412621],
-                [90.891053, 23.41033], [90.893189, 23.406791], [90.895057, 23.404801],
-                [90.896302, 23.40625], [90.898057, 23.406321], [90.899536, 23.404051],
-                [90.899308, 23.400801], [90.899406, 23.398059], [90.902412, 23.39604],
-                [90.902497, 23.393132], [90.905083, 23.393569], [90.907463, 23.393681],
-                [90.910248, 23.39441], [90.913306, 23.39039], [90.915146, 23.38765],
-                [90.919358, 23.38629], [90.922997, 23.38443], [90.925208, 23.381289],
-                [90.928253, 23.378299], [90.931259, 23.37473], [90.93251, 23.37316],
-                [90.933616, 23.37063], [90.933876, 23.367241], [90.933908, 23.364442],
-                [90.933112, 23.361151], [90.933067, 23.358129], [90.93486, 23.355221],
-                [90.935357, 23.35321], [90.934434, 23.35004], [90.935097, 23.347451],
-                [90.93969, 23.344591], [90.94333, 23.343009], [90.946557, 23.342132],
-                [90.949173, 23.341261], [90.953727, 23.344962], [90.95852, 23.345919]
-              ]
-            ]
-          }
-        }
-      ]
-    };
+    // এখানে আপনার ম্যাপ PNG ফাইলের পাথ দিন (যেমন: 'map.png' বা 'kaduti-map.png')
+    const MAP_PNG_SRC = 'map.png';
 
-    // মোট ৭টি সিন (idx 0 থেকে 6): সিন ৬ স্কেল জুম + স্মুথ রোটেশন, সিন ৭ RoadDrone.mp4
     const SCENES = [
       {
         id: 'aerial_imagery',
@@ -700,18 +547,18 @@
         voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
       },
       {
-        id: 'chandina_geo_map',
-        shortName: 'জিও ম্যাপ',
-        duration: 7.0,
+        id: 'map_png_z_anim',
+        shortName: 'ম্যাপ PNG',
+        duration: 6.5,
         nextSceneIdx: 3,
-        type: 'geomap',
+        type: 'map_png',
         partKey: null,
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
-        lerpSpeed: 0.12,
+        lerpSpeed: 0.08,
         calloutLabel: '',
-        headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'হঠাৎ জুম-ইন, বর্ধিত রোটেশন ও বাউন্স ট্রানজিশন'
+        headline: 'ম্যাপ PNG জেড মোড অ্যানিমেশন',
+        voiceover: 'জেড অক্ষ বরাবর রোটেশন ও জুম ইন-আউট'
       },
       {
         id: 'scanner_3d',
@@ -731,7 +578,7 @@
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
         duration: 4.4,
-        nextSceneIdx: 5,
+        nextSceneIdx: 0,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
@@ -740,34 +587,6 @@
         calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
-      },
-      {
-        id: 'scale_zoom_geo_map',
-        shortName: 'স্কেল জুম ম্যাপ',
-        duration: 6.0,
-        nextSceneIdx: 6,
-        type: 'geomap_scale',
-        partKey: null,
-        camPos: [3.6, 4.4, 3.8],
-        target: [0, 0.05, 0],
-        lerpSpeed: 0.12,
-        calloutLabel: '',
-        headline: 'জিও ম্যাপ স্কেল জুম ও রোটেশন',
-        voiceover: 'মসৃণ স্কেল জুম-ইন ও স্মুথ রোটেশন ইফেক্ট'
-      },
-      {
-        id: 'road_drone_video',
-        shortName: 'RoadDrone',
-        duration: 6.0,
-        nextSceneIdx: 0,
-        type: 'video',
-        partKey: null,
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
-        lerpSpeed: 0.05,
-        calloutLabel: '',
-        headline: 'রোড ড্রোন এরিয়াল ভিডিও',
-        voiceover: 'রাস্তা ও আশপাশের ড্রোন ভিডিও ফুটেজ'
       }
     ];
 
@@ -778,46 +597,26 @@
     const calloutLayer = document.getElementById('callout-layer');
     const stage = document.getElementById('reel-stage');
     const container = document.getElementById('canvas-container');
-    const geoMapScene = document.getElementById('geo-map-scene');
-    const geoMapRotator = document.getElementById('geo-map-rotator');
-    const roadDroneScene = document.getElementById('road-drone-scene');
-    const roadDroneVideo = document.getElementById('road-drone-video');
+    const mapPngScene = document.getElementById('map-png-scene');
+    const mapPngZStage = document.getElementById('map-png-z-stage');
+    const mapPngImg = document.getElementById('map-png-img');
+    const mapPngPlaceholder = document.getElementById('map-png-placeholder');
+
+    mapPngImg.addEventListener('error', () => {
+      mapPngImg.classList.add('is-missing');
+      mapPngPlaceholder.classList.add('active');
+    });
+
+    mapPngImg.addEventListener('load', () => {
+      mapPngImg.classList.remove('is-missing');
+      mapPngPlaceholder.classList.remove('active');
+    });
+
+    mapPngImg.src = MAP_PNG_SRC;
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
     let currentSceneDuration = SCENES[0].duration || 10.0;
-
-    const roadDroneSceneItem = SCENES.find((s) => s.id === 'road_drone_video');
-    roadDroneVideo.addEventListener('loadedmetadata', () => {
-      if (roadDroneSceneItem && Number.isFinite(roadDroneVideo.duration) && roadDroneVideo.duration > 0) {
-        roadDroneSceneItem.duration = roadDroneVideo.duration;
-        if (SCENES[currentSceneIdx]?.id === 'road_drone_video') {
-          currentSceneDuration = roadDroneVideo.duration;
-          hudTimeLabel.textContent = `${currentSceneDuration.toFixed(1)}s`;
-        }
-      }
-    });
-
-    const leafletMap = L.map('leaflet-map', {
-      zoomControl: false,
-      attributionControl: false
-    }).setView([23.443272719875775, 90.950593536012093], 12);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19
-    }).addTo(leafletMap);
-
-    const chandinaGeoLayer = L.geoJSON(chandinaGeojson, {
-      style: {
-        color: '#2563eb',
-        weight: 2.5,
-        opacity: 0.9,
-        fillColor: '#3b82f6',
-        fillOpacity: 0.16
-      }
-    }).addTo(leafletMap);
-
-    leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1294,17 +1093,9 @@
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
     function setScene(idx) {
-      if (SCENES[currentSceneIdx]?.type === 'video') {
-        roadDroneVideo.pause();
-      }
-
       currentSceneIdx = idx;
       sceneTimer = 0;
       const sc = SCENES[idx];
-
-      if (sc.type === 'video' && Number.isFinite(roadDroneVideo.duration) && roadDroneVideo.duration > 0) {
-        sc.duration = roadDroneVideo.duration;
-      }
 
       currentSceneDuration = sc.duration || 4.4;
       desiredCamPos.set(...sc.camPos);
@@ -1317,34 +1108,18 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
-      const isGeoMap = sc.type === 'geomap' || sc.type === 'geomap_scale';
-      const isVideo = sc.type === 'video';
+      const isMapPng = sc.type === 'map_png';
 
-      container.style.opacity = (!isGeoMap && !isVideo) ? '1' : '0';
-      container.classList.toggle('hidden-scene', isGeoMap || isVideo);
-      geoMapScene.classList.toggle('active', isGeoMap);
-      roadDroneScene.classList.toggle('active', isVideo);
+      container.style.opacity = isMapPng ? '0' : '1';
+      container.classList.toggle('hidden-scene', isMapPng);
+      mapPngScene.classList.toggle('active', isMapPng);
 
-      if (isGeoMap) {
-        geoMapRotator.style.transform = sc.type === 'geomap_scale'
-          ? 'scale(1.15) rotate(0deg)'
-          : 'scale(1.45) rotate(-14deg)';
-        setTimeout(() => {
-          leafletMap.invalidateSize();
-          leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
-        }, 60);
-      }
-
-      if (isVideo) {
-        roadDroneVideo.currentTime = 0;
-        const playPromise = roadDroneVideo.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {});
-        }
+      if (isMapPng) {
+        mapPngZStage.style.transform = 'scale(0.95) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', !isGeoMap && !isVideo && key === sc.partKey);
+        calloutEls[key].classList.toggle('visible', !isMapPng && key === sc.partKey);
       });
     }
 
@@ -1368,7 +1143,6 @@
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      leafletMap.invalidateSize();
     }
 
     window.addEventListener('resize', handleResize);
@@ -1435,35 +1209,12 @@
         setScene(nextIdx);
       }
 
-      // সিন ৩: হঠাৎ জুম-ইন -> বর্ধিত স্মুথ রোটেশন -> শেষে বাউন্স ট্রানজিশন
-      if (activeScene.type === 'geomap') {
-        const suddenZoomDuration = 0.2;
-        const bounceOutStart = Math.max(currentSceneDuration - 0.65, suddenZoomDuration + 0.5);
-
-        const suddenProgress = Math.min(sceneTimer / suddenZoomDuration, 1);
-        const snapEase = 1 - Math.pow(1 - suddenProgress, 4);
-        let scaleVal = 1.0 + snapEase * 0.45;
-
-        const rotProgress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const rotAngle = -14.0 + rotProgress * 38.0;
-
-        if (sceneTimer >= bounceOutStart) {
-          const bProg = Math.min((sceneTimer - bounceOutStart) / (currentSceneDuration - bounceOutStart), 1);
-          const bounceWave = Math.sin(bProg * Math.PI * 2.2) * (1 - bProg) * 0.14;
-          const exitScale = 1 - bProg * 0.25;
-          scaleVal = Math.max(0.72, scaleVal * exitScale + bounceWave);
-        }
-
-        geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
-      }
-
-      // সিন ৬: স্কেল জুম + স্মুথ রোটেশন
-      if (activeScene.type === 'geomap_scale') {
-        const prog = Math.min(sceneTimer / currentSceneDuration, 1);
-        const easedZoom = 1 - Math.pow(1 - prog, 2.2);
-        const scaleVal = 1.15 + easedZoom * 0.65;
-        const rotAngle = prog * 28.0;
-        geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
+      // সিন ৩ (ম্যাপ PNG): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
+      if (activeScene.type === 'map_png') {
+        const zoomWave = (Math.sin(sceneTimer * 1.45) + 1) * 0.5;
+        const scaleVal = 0.88 + zoomWave * 0.62;
+        const zRotDeg = Math.sin(sceneTimer * 0.9) * 26.0;
+        mapPngZStage.style.transform = `scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
