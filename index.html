@@ -3,1070 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>মৌজা কাদুটি — Plot 220 to 420 Walk & Zoom 420</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+  <title>Land Survey Scene Transition</title>
   <style>
-    :root {
-      --bg-dark: #060a12;
-      --bg-radial-center: #0c182b;
-      --nano-cyan: #00f0ff;
-      --highlight-yellow: #ffd24c;
-      --highlight-text: #090d16;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
     }
 
     html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0c1017;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .stage {
+      position: relative;
       width: 100vw;
       height: 100vh;
-      background-color: var(--bg-dark);
-      font-family: 'Hind Siliguri', sans-serif;
       overflow: hidden;
-      position: relative;
     }
 
-    #full-bg {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 75%);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    #reel-stage {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      aspect-ratio: 9 / 16;
-      height: 100vh;
-      max-width: 100vw;
-      max-height: 100vh;
-      background: transparent;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    @media (max-aspect-ratio: 9/16) {
-      #reel-stage {
-        width: 100vw;
-        height: auto;
-      }
-    }
-
-    #canvas-container {
+    .scene {
       position: absolute;
       inset: 0;
-      z-index: 1;
-      cursor: grab;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.9s ease,
+                  clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #canvas-container:active {
-      cursor: grabbing;
-    }
-
-    /* উপর থেকে 1in নিচে রিল ফ্রেমের সেন্টারে ডাইনামিক বাংলা টাইটেল */
-    #scene-title-wrap {
-      position: absolute;
-      top: 1in;
-      left: 0;
-      right: 0;
-      z-index: 8;
+    /* সিন ১: RoadDrone.mp4 মূল সিন */
+    #scene-1 {
+      z-index: 2;
+      background: #0c1017;
       display: flex;
+      align-items: center;
       justify-content: center;
-      align-items: center;
-      padding: 0 18px;
-      pointer-events: none;
-      text-align: center;
+      opacity: 1;
+      transform: translateX(0) scale(1);
     }
 
-    .scene-headline {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #f8fafc;
-      letter-spacing: 0.2px;
-      opacity: 0;
-      transform: translateY(8px);
+    #scene-1 video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0c1017;
     }
 
-    .scene-headline.animate-in {
-      animation: headlineEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes headlineEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .title-prefix {
-      font-size: 0.9em;
-      font-weight: 700;
-      color: #f8fafc;
-      vertical-align: middle;
-    }
-
-    .hl-words {
-      position: relative;
-      display: inline-block;
-      font-size: 1em;
-      font-weight: 700;
-      padding: 1px 10px 2px;
-      margin-left: 4px;
+    /* সিন ২: Landsurvey পেজ */
+    #scene-2 {
       z-index: 1;
-      color: #f8fafc;
-      vertical-align: middle;
-    }
-
-    .hl-words::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 4px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-    }
-
-    .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
-    }
-
-    .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
-    }
-
-    @keyframes hlBarSweep {
-      0% {
-        transform: scaleX(0);
-      }
-      100% {
-        transform: scaleX(1);
-      }
-    }
-
-    @keyframes hlTextColor {
-      0%, 15% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
-    }
-
-    /* নিচের ভয়েসওভার ক্যাপশন: বামের শব্দ খালি + পেছনের শব্দে হলুদ হাইলাইট অ্যানিমেশন */
-    #voiceover-caption-wrap {
-      position: absolute;
-      bottom: 54px;
-      left: 16px;
-      right: 16px;
-      z-index: 9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background: #ffffff;
+      opacity: 0;
+      transform: translateX(6%);
       pointer-events: none;
     }
 
-    .vo-two-word-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 20px;
-      font-weight: 700;
+    #scene-2 iframe {
+      width: 100%;
+      height: 100%;
       border: none;
-      background: transparent;
     }
 
-    .vo-word-left {
-      display: inline-block;
-      color: #f8fafc;
-      background: transparent;
-      border: none;
-      padding: 3px 2px;
+    /* ট্রানজিশন সক্রিয় হলে সিন ১ সরে যাবে এবং সিন ২ আসবে */
+    .stage.transitioning #scene-1 {
       opacity: 0;
-      transform: translateX(-12px) translateY(5px);
-      animation: voLeftSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes voLeftSlideIn {
-      from {
-        opacity: 0;
-        transform: translateX(-12px) translateY(5px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0) translateY(0);
-      }
-    }
-
-    .vo-word-right {
-      position: relative;
-      display: inline-block;
-      color: #f8fafc;
-      padding: 3px 11px;
-      border-radius: 5px;
-      z-index: 1;
-      opacity: 0;
-      transform: translateY(6px);
-      animation:
-        voRightEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
-        voRightText 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
-    }
-
-    @keyframes voRightEnter {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .vo-word-right::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 5px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-      animation: hlBarSweep 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
-    }
-
-    @keyframes voRightText {
-      0%, 12% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
-    }
-
-    /* পরিচ্ছন্ন কলআউট বক্স: ভেতরে গ্রে কালার */
-    #callout-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 6;
+      transform: translateX(-8%) scale(1.04);
       pointer-events: none;
     }
 
-    .callout-item {
-      position: absolute;
-      opacity: 0;
-      transition: opacity 0.35s ease;
+    .stage.transitioning #scene-2 {
+      z-index: 3;
+      opacity: 1;
+      transform: translateX(0);
       pointer-events: auto;
+    }
+
+    /* কন্ট্রোল বার (প্রয়োজনে ম্যানুয়াল সুইচ বা রিপ্লে) */
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      opacity: 0.85;
+    }
+
+    .controls button {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .callout-item.visible {
-      opacity: 1;
-    }
-
-    .anchor-square {
-      position: absolute;
-      left: -6px;
-      top: -6px;
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--nano-cyan);
-      background: rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.55);
-    }
-
-    .leader-svg {
-      position: absolute;
-      left: 0;
-      top: -52px;
-      width: 68px;
-      height: 52px;
-      overflow: visible;
-      pointer-events: none;
-    }
-
-    .leader-line {
-      fill: none;
-      stroke: #e2e8f0;
-      stroke-width: 1.6;
-      stroke-dasharray: 130;
-      stroke-dashoffset: 130;
-      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .callout-item.visible .leader-line {
-      stroke-dashoffset: 0;
-    }
-
-    .callout-box {
-      position: relative;
-      margin-left: 56px;
-      margin-top: -70px;
-      background: rgba(55, 65, 81, 0.92);
-      border: 1px solid rgba(203, 213, 225, 0.5);
-      padding: 7px 14px;
-      backdrop-filter: blur(8px);
-      white-space: nowrap;
-    }
-
-    .callout-box::before,
-    .callout-box::after {
-      content: '';
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-color: var(--nano-cyan);
-      border-style: solid;
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
-    }
-
-    .callout-box::before {
-      top: -4px;
-      right: -4px;
-      border-width: 2px 2px 0 0;
-    }
-
-    .callout-box::after {
-      bottom: -4px;
-      left: -4px;
-      border-width: 0 0 2px 2px;
-    }
-
-    .callout-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: 0.3px;
+    .controls button:hover {
+      background: rgba(30, 41, 59, 0.95);
     }
   </style>
 </head>
 <body>
-  <div id="full-bg"></div>
-  <div id="reel-stage">
-    <div id="scene-title-wrap"></div>
-    <div id="canvas-container"></div>
-    <div id="callout-layer"></div>
-    <div id="voiceover-caption-wrap"></div>
+  <div class="stage" id="stage">
+    <!-- প্রথম সিন: RoadDrone.mp4 -->
+    <section class="scene" id="scene-1">
+      <video id="droneVideo" src="RoadDrone.mp4" autoplay muted playsinline></video>
+    </section>
+
+    <!-- দ্বিতীয় সিন: Landsurvey -->
+    <section class="scene" id="scene-2">
+      <iframe
+        id="surveyFrame"
+        src="https://surveyor-saroar.github.io/Landsurvey/"
+        title="Land Survey"
+        loading="eager"
+        allowfullscreen>
+      </iframe>
+    </section>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <div class="controls">
+    <button type="button" id="goScene2">সিন ২-এ যান</button>
+    <button type="button" id="replayAll">আবার চালু করুন</button>
+  </div>
 
   <script>
-    const START_PLOT_NUM = 120;
-    const FULL_SPAN_W = 28.6;
-    const FULL_SPAN_D = 28.6;
-    const GRID_COLS = 26;
-    const GRID_ROWS = 26;
+    const stage = document.getElementById("stage");
+    const video = document.getElementById("droneVideo");
+    const goScene2Btn = document.getElementById("goScene2");
+    const replayAllBtn = document.getElementById("replayAll");
 
-    // প্লট নম্বর অনুযায়ী 3D গ্রিড পজিশন (X, Z) নির্ণয়
-    function getPlotWorldPos(plotNum) {
-      const idx = plotNum - START_PLOT_NUM;
-      const r = Math.floor(idx / GRID_COLS);
-      const c = idx % GRID_COLS;
-      const cw = FULL_SPAN_W / GRID_COLS;
-      const ch = FULL_SPAN_D / GRID_ROWS;
-      const x = -FULL_SPAN_W / 2 + (c + 0.5) * cw;
-      const z = -FULL_SPAN_D / 2 + (r + 0.5) * ch;
-      return { x, z, cw, ch };
+    let transitioned = false;
+
+    function triggerTransition() {
+      if (transitioned) return;
+      transitioned = true;
+      stage.classList.add("transitioning");
     }
 
-    const pos220 = getPlotWorldPos(220);
-    const pos420 = getPlotWorldPos(420);
+    function resetScenes() {
+      transitioned = false;
+      stage.classList.remove("transitioning");
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    }
 
-    const SCENES = [
-      {
-        id: 'plot_220_to_420_walk',
-        partKey: 'uav',
-        duration: 5.6,
-        camPos: [pos420.x + 2.0, 2.35, pos420.z + 2.2],
-        target: [pos420.x, 0.05, pos420.z],
-        lerpSpeed: 0.085,
-        calloutLabel: 'প্লট নং : ৪২০',
-        headline: '২২০ থেকে ৪২০ প্লট ফলো',
-        voiceover: '২২০ থেকে হেঁটে ৪২০ নম্বর প্লটে জুম ইন'
-      },
-      {
-        id: 'kaduti_mouza_zoom',
-        partKey: 'mouza',
-        duration: 4.4,
-        camPos: [3.6, 4.4, 3.8],
-        target: [0, 0.05, 0],
-        lerpSpeed: 0.16,
-        calloutLabel: 'মৌজা : কাদুটি',
-        headline: 'ডিজিটাল জরিপ ম্যাপ মৌজা কাদুটি',
-        voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
-      },
-      {
-        id: 'scanner_3d',
-        partKey: 'scanner',
-        duration: 4.4,
-        camPos: [-3.4, 3.3, 3.8],
-        target: [-1.45, 0.65, -1.1],
-        lerpSpeed: 0.06,
-        calloutLabel: '3D লেজার স্ক্যানার',
-        headline: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
-        voiceover: 'স্থলভাগ ও কাঠামোর নিখুঁত 3D ডেটা ক্যাপচার'
-      },
-      {
-        id: 'site_data_3d',
-        partKey: 'pointcloud',
-        duration: 4.4,
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
-        lerpSpeed: 0.055,
-        calloutLabel: '3D সাইট ডেটা',
-        headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
-        voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
+    // ভিডিও প্রায় শেষের দিকে (যেমন ৪.৫ সেকেন্ডে বা শেষ হলে) ট্রানজিশন শুরু
+    video.addEventListener("timeupdate", () => {
+      if (video.duration && video.currentTime >= video.duration - 0.45) {
+        triggerTransition();
       }
-    ];
-
-    const sceneTitleWrap = document.getElementById('scene-title-wrap');
-    const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
-    const calloutLayer = document.getElementById('callout-layer');
-    const stage = document.getElementById('reel-stage');
-    const container = document.getElementById('canvas-container');
-
-    function renderSceneHeadline(text) {
-      if (!text) {
-        sceneTitleWrap.innerHTML = '';
-        return;
-      }
-      const words = text.trim().split(/\s+/);
-      let htmlContent = '';
-      if (words.length > 2) {
-        const prefix = words.slice(0, -2).join(' ');
-        const lastTwo = words.slice(-2).join(' ');
-        htmlContent = `<span class="title-prefix">${prefix}</span> <span class="hl-words">${lastTwo}</span>`;
-      } else {
-        htmlContent = `<span class="hl-words">${text}</span>`;
-      }
-
-      sceneTitleWrap.innerHTML = '';
-      const h1 = document.createElement('h1');
-      h1.className = 'scene-headline';
-      h1.innerHTML = htmlContent;
-      sceneTitleWrap.appendChild(h1);
-
-      void h1.offsetWidth;
-      h1.classList.add('animate-in');
-    }
-
-    let voChunks = [];
-    let currentChunkIdx = -1;
-    let chunkTimer = 0;
-    const CHUNK_DURATION = 1.1;
-
-    function setVoiceoverChunks(sentence) {
-      const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
-      voChunks = [];
-      for (let i = 0; i < words.length; i += 2) {
-        voChunks.push(words.slice(i, i + 2));
-      }
-      if (!voChunks.length) {
-        voChunks = [[]];
-      }
-      currentChunkIdx = 0;
-      chunkTimer = 0;
-      showVoiceoverChunk(voChunks[0]);
-    }
-
-    function showVoiceoverChunk(pairWords) {
-      voCaptionWrap.innerHTML = '';
-      if (!pairWords || !pairWords.length) return;
-
-      const row = document.createElement('div');
-      row.className = 'vo-two-word-row';
-
-      if (pairWords.length >= 2) {
-        const leftSpan = document.createElement('span');
-        leftSpan.className = 'vo-word-left';
-        leftSpan.textContent = pairWords[0];
-
-        const rightSpan = document.createElement('span');
-        rightSpan.className = 'vo-word-right';
-        rightSpan.textContent = pairWords[1];
-
-        row.appendChild(leftSpan);
-        row.appendChild(rightSpan);
-      } else {
-        const rightSpan = document.createElement('span');
-        rightSpan.className = 'vo-word-right';
-        rightSpan.textContent = pairWords[0];
-        row.appendChild(rightSpan);
-      }
-
-      voCaptionWrap.appendChild(row);
-    }
-
-    function getStageSize() {
-      return {
-        width: stage.clientWidth || 360,
-        height: stage.clientHeight || 640
-      };
-    }
-
-    const initSize = getStageSize();
-    const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 140);
-    camera.position.set(pos220.x + 3.2, 4.4, pos220.z + 3.4);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(initSize.width, initSize.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.target.set(pos220.x, 0.05, pos220.z);
-
-    // ৪টি লাইট সেটআপ: অ্যাম্বিয়েন্ট লাইট, ডিরেকশনাল লাইট, রিম লাইট, পয়েন্ট লাইট
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    directionalLight.position.set(6, 11, 7);
-    scene.add(directionalLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-    rimLight.position.set(-6, 5, -6);
-    scene.add(rimLight);
-
-    const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 12);
-    pointLight.position.set(0, 2.2, 0.8);
-    scene.add(pointLight);
-
-    function createUltraModernCameraTexture(accentHex = '#00f0ff') {
-      const svgString = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-          <defs>
-            <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.45"/>
-              <stop offset="55%" stop-color="#0c182b" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.5"/>
-            </linearGradient>
-          </defs>
-          <rect x="10" y="10" width="236" height="236" rx="44" fill="#090f1a" stroke="${accentHex}" stroke-width="7"/>
-          <circle cx="128" cy="128" r="84" fill="#050810" stroke="#38bdf8" stroke-width="5"/>
-          <circle cx="128" cy="128" r="62" fill="url(#lensGrad)" stroke="${accentHex}" stroke-width="4"/>
-          <circle cx="128" cy="128" r="28" fill="#00f0ff" fill-opacity="0.32" stroke="#ffffff" stroke-width="2.5"/>
-          <circle cx="108" cy="106" r="11" fill="#ffffff" fill-opacity="0.9"/>
-          <circle cx="202" cy="54" r="9" fill="#00f0ff"/>
-        </svg>
-      `;
-      const tex = new THREE.Texture();
-      const img = new Image();
-      img.onload = () => {
-        tex.image = img;
-        tex.needsUpdate = true;
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-      return tex;
-    }
-
-    const modernCameraTex = createUltraModernCameraTexture('#00f0ff');
-
-    function createModernSvgCameraUnit(scale = 1) {
-      const camUnit = new THREE.Group();
-
-      const bodyGeo = new THREE.BoxGeometry(0.4 * scale, 0.32 * scale, 0.3 * scale);
-      const sleekDarkMat = new THREE.MeshStandardMaterial({
-        color: 0x111827,
-        roughness: 0.28,
-        metalness: 0.65
-      });
-      const faceMat = new THREE.MeshBasicMaterial({ map: modernCameraTex });
-      const bodyMesh = new THREE.Mesh(bodyGeo, [
-        sleekDarkMat, sleekDarkMat, sleekDarkMat, sleekDarkMat, faceMat, sleekDarkMat
-      ]);
-      camUnit.add(bodyMesh);
-
-      const barrel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.115 * scale, 0.135 * scale, 0.15 * scale, 28),
-        new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.22, metalness: 0.75 })
-      );
-      barrel.rotation.x = Math.PI / 2;
-      barrel.position.z = 0.21 * scale;
-      camUnit.add(barrel);
-
-      const haloRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.12 * scale, 0.013 * scale, 12, 32),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
-      haloRing.position.z = 0.28 * scale;
-      camUnit.add(haloRing);
-
-      return camUnit;
-    }
-
-    function createSmoothDroneFan(radius = 0.2) {
-      const fanGroup = new THREE.Group();
-
-      const hub = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.032, 0.03, 16),
-        new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.25, metalness: 0.6 })
-      );
-      fanGroup.add(hub);
-
-      const bladeMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        roughness: 0.3,
-        metalness: 0.55
-      });
-
-      const blade1 = new THREE.Mesh(
-        new THREE.BoxGeometry(radius * 1.95, 0.008, 0.032),
-        bladeMat
-      );
-      fanGroup.add(blade1);
-
-      const blade2 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.032, 0.008, radius * 1.95),
-        bladeMat
-      );
-      fanGroup.add(blade2);
-
-      const guardRing = new THREE.Mesh(
-        new THREE.RingGeometry(radius * 0.92, radius, 28),
-        new THREE.MeshBasicMaterial({
-          color: 0x00f0ff,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.38
-        })
-      );
-      guardRing.rotation.x = Math.PI / 2;
-      guardRing.position.y = -0.005;
-      fanGroup.add(guardRing);
-
-      return fanGroup;
-    }
-
-    function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 2048;
-      canvas.height = 2048;
-      const ctx = canvas.getContext('2d');
-
-      const cw = canvas.width / cols;
-      const ch = canvas.height / rows;
-      const palette = ['#0d1e33', '#10253e', '#0c2231', '#122a45'];
-
-      let num = startPlotNum;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * cw;
-          const y = r * ch;
-
-          ctx.fillStyle = palette[(r + c) % palette.length];
-          ctx.fillRect(x, y, cw, ch);
-
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x, y, cw, ch);
-
-          ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
-          ctx.font = '600 21px "Hind Siliguri", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(num), x + cw / 2, y + ch / 2 + 2);
-
-          num += 1;
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      tex.needsUpdate = true;
-
-      const plane = new THREE.Mesh(
-        new THREE.PlaneGeometry(totalW, totalD),
-        new THREE.MeshBasicMaterial({ map: tex })
-      );
-      plane.rotation.x = -Math.PI / 2;
-      return plane;
-    }
-
-    function createMouzaKadutiOverlay(w, d) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 860;
-      const ctx = canvas.getContext('2d');
-
-      ctx.clearRect(0, 0, 1024, 860);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.25)';
-      ctx.font = '700 132px "Hind Siliguri", sans-serif';
-      ctx.fillText('মৌজা : কাদুটি', 512, 430);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.needsUpdate = true;
-
-      const mat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.95
-      });
-
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-      plane.rotation.x = -Math.PI / 2;
-      return { mesh: plane, material: mat };
-    }
-
-    const siteGroup = new THREE.Group();
-    scene.add(siteGroup);
-
-    const nanoCoreMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.94
-    });
-    const nanoHaloMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.34
     });
 
-    const fullPlotField = createFullScreenPlotGridMesh(FULL_SPAN_W, FULL_SPAN_D, GRID_COLS, GRID_ROWS, START_PLOT_NUM);
-    fullPlotField.position.y = 0;
-    siteGroup.add(fullPlotField);
+    video.addEventListener("ended", triggerTransition);
 
-    // ২২১ থেকে ৪২০ পর্যন্ত ফলো পাথ ও ৪২০ প্লট হাইলাইট বর্ডার
-    const followPoints = [];
-    for (let p = 220; p <= 420; p += 4) {
-      const pt = getPlotWorldPos(p);
-      followPoints.push(new THREE.Vector3(pt.x, 0.02, pt.z));
-    }
-    followPoints.push(new THREE.Vector3(pos420.x, 0.02, pos420.z));
+    // ফলব্যাক: ভিডিও অটোপ্লে আটকে গেলে ৫.২ সেকেন্ড পর ট্রানজিশন
+    setTimeout(triggerTransition, 5200);
 
-    const followLine = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(followPoints),
-      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.45 })
-    );
-    siteGroup.add(followLine);
-
-    const plot420Highlight = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(pos420.cw * 0.92, 0.02, pos420.ch * 0.92)),
-      new THREE.LineBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0.95 })
-    );
-    plot420Highlight.position.set(pos420.x, 0.022, pos420.z);
-    siteGroup.add(plot420Highlight);
-
-    const zoneFrame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
-      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
-    );
-    zoneFrame.position.y = 0.012;
-    siteGroup.add(zoneFrame);
-
-    const nanoPulses = [];
-    [-2.2, 0, 2.2].forEach((zPos, idx) => {
-      const pulse = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.012, 0.04),
-        nanoCoreMat
-      );
-      pulse.position.set(-3.0, 0.015, zPos);
-      siteGroup.add(pulse);
-      nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
-    });
-
-    const anchors = {};
-
-    const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
-    mouzaOverlay.mesh.position.set(0, 0.018, 0);
-    siteGroup.add(mouzaOverlay.mesh);
-
-    const mouzaAnchor = new THREE.Object3D();
-    mouzaAnchor.position.set(0.35, 0.14, 0.2);
-    siteGroup.add(mouzaAnchor);
-    anchors.mouza = mouzaAnchor;
-
-    const ptCount = 260;
-    const ptPositions = new Float32Array(ptCount * 3);
-    for (let i = 0; i < ptCount; i++) {
-      ptPositions[i * 3] = (Math.random() - 0.5) * 6.4;
-      ptPositions[i * 3 + 1] = 0.25 + Math.random() * 0.95;
-      ptPositions[i * 3 + 2] = (Math.random() - 0.5) * 5.6;
-    }
-    const ptGeo = new THREE.BufferGeometry();
-    ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPositions, 3));
-    const pointCloud = new THREE.Points(
-      ptGeo,
-      new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.085, transparent: true, opacity: 0.85 })
-    );
-    siteGroup.add(pointCloud);
-
-    const cloudAnchor = new THREE.Object3D();
-    cloudAnchor.position.set(1.4, 1.15, 1.1);
-    siteGroup.add(cloudAnchor);
-    anchors.pointcloud = cloudAnchor;
-
-    const droneGroup = new THREE.Group();
-    droneGroup.position.set(0.8, 2.45, 0.6);
-
-    const droneBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.54, 0.13, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.55 })
-    );
-    droneGroup.add(droneBody);
-
-    const droneTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(0.56, 0.02, 0.05),
-      nanoCoreMat
-    );
-    droneTrim.position.set(0, 0.02, 0.16);
-    droneGroup.add(droneTrim);
-
-    const uavSvgCamera = createModernSvgCameraUnit(0.76);
-    uavSvgCamera.rotation.x = Math.PI / 2;
-    uavSvgCamera.position.set(0, -0.18, 0);
-    droneGroup.add(uavSvgCamera);
-
-    const armMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 });
-    const droneFans = [];
-    [
-      [-0.48, 0.04, -0.38],
-      [0.48, 0.04, -0.38],
-      [-0.48, 0.04, 0.38],
-      [0.48, 0.04, 0.38]
-    ].forEach(([ax, ay, az], idx) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.036, 0.045), armMat);
-      arm.position.set(ax * 0.5, ay, az * 0.5);
-      arm.rotation.y = Math.atan2(az, ax);
-      droneGroup.add(arm);
-
-      const fan = createSmoothDroneFan(0.2);
-      fan.position.set(ax, ay + 0.045, az);
-      fan.rotation.y = idx * 0.7;
-      droneGroup.add(fan);
-      droneFans.push({ mesh: fan, dir: idx % 2 === 0 ? 1 : -1 });
-    });
-
-    const scanCone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.5, 2.25, 28, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: 0x00f0ff,
-        transparent: true,
-        opacity: 0.13,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-    );
-    scanCone.position.y = -1.28;
-    droneGroup.add(scanCone);
-
-    const uavAnchor = new THREE.Object3D();
-    uavAnchor.position.set(pos420.x, 0.2, pos420.z);
-    siteGroup.add(uavAnchor);
-    anchors.uav = uavAnchor;
-
-    siteGroup.add(droneGroup);
-
-    const scannerGroup = new THREE.Group();
-    scannerGroup.position.set(-1.45, 0, -1.1);
-
-    const tripodMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.3, metalness: 0.6 });
-    [
-      [0.24, 0.36, 0.14],
-      [-0.24, 0.36, 0.14],
-      [0, 0.36, -0.26]
-    ].forEach(([lx, ly, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.74, 10), tripodMat);
-      leg.position.set(lx, ly, lz);
-      leg.rotation.z = -lx * 0.65;
-      leg.rotation.x = lz * 0.65;
-      scannerGroup.add(leg);
-    });
-
-    const scannerSvgCamera = createModernSvgCameraUnit(0.96);
-    scannerSvgCamera.position.y = 0.88;
-    scannerGroup.add(scannerSvgCamera);
-
-    const scannerAnchor = new THREE.Object3D();
-    scannerAnchor.position.set(0, 1.08, 0);
-    scannerGroup.add(scannerAnchor);
-    anchors.scanner = scannerAnchor;
-
-    siteGroup.add(scannerGroup);
-
-    const calloutEls = {};
-    SCENES.forEach((sc, idx) => {
-      if (!sc.partKey) return;
-      const el = document.createElement('div');
-      el.className = 'callout-item';
-      el.innerHTML = `
-        <div class="anchor-square"></div>
-        <svg class="leader-svg" viewBox="0 0 68 52">
-          <polyline class="leader-line" points="0,52 38,10 60,10" />
-        </svg>
-        <div class="callout-box">
-          <div class="callout-title">${sc.calloutLabel}</div>
-        </div>
-      `;
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setScene(idx);
-      });
-      calloutLayer.appendChild(el);
-      calloutEls[sc.partKey] = el;
-    });
-
-    let currentSceneIdx = 0;
-    let sceneTimer = 0;
-    let currentLerpSpeed = SCENES[0].lerpSpeed;
-    const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
-    const desiredTarget = new THREE.Vector3(...SCENES[0].target);
-
-    function setScene(idx) {
-      currentSceneIdx = idx;
-      sceneTimer = 0;
-      const sc = SCENES[idx];
-      desiredCamPos.set(...sc.camPos);
-      desiredTarget.set(...sc.target);
-      currentLerpSpeed = sc.lerpSpeed || 0.055;
-
-      renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover);
-
-      Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', key === sc.partKey);
-      });
-    }
-
-    const tempVec = new THREE.Vector3();
-    function updateCallouts() {
-      const { width, height } = getStageSize();
-      Object.keys(anchors).forEach((key) => {
-        const el = calloutEls[key];
-        if (!el || !el.classList.contains('visible')) return;
-        anchors[key].getWorldPosition(tempVec);
-        tempVec.project(camera);
-        const x = (tempVec.x * 0.5 + 0.5) * width;
-        const y = (-(tempVec.y * 0.5) + 0.5) * height;
-        el.style.left = `${Math.min(Math.max(x, 20), width - 210)}px`;
-        el.style.top = `${Math.min(Math.max(y, 185), height - 135)}px`;
-      });
-    }
-
-    function handleResize() {
-      const { width, height } = getStageSize();
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    }
-
-    window.addEventListener('resize', handleResize);
-    if (window.ResizeObserver) {
-      new ResizeObserver(handleResize).observe(stage);
-    }
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
-
-      sceneTimer += delta;
-      chunkTimer += delta;
-
-      if (chunkTimer >= CHUNK_DURATION) {
-        chunkTimer = 0;
-        currentChunkIdx += 1;
-        if (currentChunkIdx < voChunks.length) {
-          showVoiceoverChunk(voChunks[currentChunkIdx]);
-        }
-      }
-
-      const activeScene = SCENES[currentSceneIdx];
-      const activeDuration = activeScene.duration || 4.4;
-      if (sceneTimer >= activeDuration) {
-        setScene((currentSceneIdx + 1) % SCENES.length);
-      }
-
-      const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
-      const targetOpacity = isMouzaScene ? 1.0 : 0.72;
-      mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
-
-      plot420Highlight.scale.setScalar(1 + Math.sin(t * 5.0) * 0.05);
-
-      nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
-      nanoPulses.forEach((p) => {
-        p.mesh.position.x = ((t * p.speed + p.offset) % 6.4) - 3.2;
-      });
-
-      droneGroup.position.x = Math.cos(t * 0.85) * 1.45;
-      droneGroup.position.z = Math.sin(t * 0.85) * 1.15;
-      droneGroup.position.y = 2.45 + Math.sin(t * 2.4) * 0.1;
-      droneGroup.rotation.y = -Math.atan2(-Math.sin(t * 0.85), Math.cos(t * 0.85));
-
-      droneFans.forEach((f) => {
-        f.mesh.rotation.y += delta * 28 * f.dir;
-      });
-
-      scannerSvgCamera.rotation.y += delta * 1.8;
-      pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
-
-      // ২২০ থেকে ৪২০ প্লট পর্যন্ত হেঁটে ফলো করে শেষ অংশে ৪২০ প্লটে জুম ইন
-      if (activeScene.id === 'plot_220_to_420_walk') {
-        const walkPhase = Math.min(sceneTimer / 3.8, 1);
-        const easedWalk = walkPhase < 0.5
-          ? 2 * walkPhase * walkPhase
-          : 1 - Math.pow(-2 * walkPhase + 2, 2) / 2;
-
-        const curPlot = 220 + (420 - 220) * easedWalk;
-        const curPos = getPlotWorldPos(curPlot);
-
-        const zoomPhase = Math.max(0, (sceneTimer - 3.6) / 1.6);
-        const easedZoom = Math.min(1, zoomPhase * zoomPhase * (3 - 2 * zoomPhase));
-
-        const camHeight = 4.3 - easedZoom * 2.25;
-        const camOffsetX = 3.1 - easedZoom * 1.35;
-        const camOffsetZ = 3.3 - easedZoom * 1.45;
-
-        const targetCamX = curPos.x + camOffsetX;
-        const targetCamZ = curPos.z + camOffsetZ;
-
-        camera.position.x += (targetCamX - camera.position.x) * 0.14;
-        camera.position.y += (camHeight - camera.position.y) * 0.14;
-        camera.position.z += (targetCamZ - camera.position.z) * 0.14;
-
-        controls.target.x += (curPos.x - controls.target.x) * 0.16;
-        controls.target.y += (0.05 - controls.target.y) * 0.16;
-        controls.target.z += (curPos.z - controls.target.z) * 0.16;
-      } else {
-        camera.position.lerp(desiredCamPos, currentLerpSpeed);
-        controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
-      }
-
-      controls.update();
-      updateCallouts();
-      renderer.render(scene, camera);
-    }
-
-    setScene(0);
-    animate();
+    goScene2Btn.addEventListener("click", triggerTransition);
+    replayAllBtn.addEventListener("click", resetScenes);
   </script>
 </body>
 </html>
