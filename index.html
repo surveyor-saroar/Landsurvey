@@ -1,3 +1,16 @@
+SCENES সিকোয়েন্সে চান্দিনা উপজেলার জিওকোড 21927 বাউন্ডারি ফোকাস করার জন্য আলাদা একটি সিন ও কলআউট বক্স যুক্ত করে দিন।
+
+খুবই চমৎকার একটি সংযোজন! চান্দিনা উপজেলার (GEOCODE: 21927) প্রশাসনিক বাউন্ডারির জন্য SCENES সিকোয়েন্সে আলাদা একটি সিন এবং কাস্টম কলআউট বক্স (GeoCode : 21927) যুক্ত করে সম্পূর্ণ সিঙ্গেল-ফাইল index.html আপডেট করে দেওয়া হলো।
+
+কী যুক্ত করা হয়েছে?
+নতুন সিন (chandina_geocode_21927): SCENES অ্যারেতে চান্দিনা উপজেলার বাউন্ডারি পলিগন ও সেন্টার পিনের দিকে ক্যামেরা ফোকাস করার জন্য একটি স্বতন্ত্র সিন যুক্ত করা হয়েছে।
+
+কলআউট বক্স ও অ্যাঙ্কর (partKey: 'geocode'): চান্দিনা উপজেলার জিওকোড 21927 পিন/সেন্টার পজিশনের সাথে একটি কাস্টম অ্যাঙ্কর (geoAnchor) যুক্ত করা হয়েছে, যাতে ওই সিনে গেলে ন্যানো-সায়ান কলআউট বক্সে GeoCode : 21927 সুন্দরভাবে দেখা যায়।
+
+হাইলাইট ফিডব্যাক: chandina_geocode_21927 সিন চলাকালীন চান্দিনা উপজেলার জিওকোড বাউন্ডারির ফিল ও সেন্টার পিন সামান্য হাইলাইট হবে, যাতে দর্শক বাউন্ডারি সীমানা ও জিওকোড পয়েন্টটি স্পষ্টভাবে বুঝতে পারেন।
+
+আপডেটেড সিঙ্গেল-ফাইল index.html
+HTML
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -515,6 +528,16 @@
         voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
       },
       {
+        id: 'chandina_geocode_21927',
+        partKey: 'geocode',
+        camPos: [3.2, 4.8, 3.4],
+        target: [0, 0.1, 0],
+        lerpSpeed: 0.14,
+        calloutLabel: 'GeoCode : 21927',
+        headline: 'চান্দিনা উপজেলা প্রশাসনিক বাউন্ডারি 21927',
+        voiceover: 'কুমিল্লার চান্দিনা উপজেলার নির্ধারিত জিওকোড সীমানা চিহ্নিত'
+      },
+      {
         id: 'scanner_3d',
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
@@ -834,7 +857,9 @@
     function createChandinaGeoBoundaryGroup(geojson, boxW, boxD) {
       const group = new THREE.Group();
       const feat = geojson && geojson.features && geojson.features[0];
-      if (!feat || !feat.geometry || !feat.geometry.coordinates) return group;
+      if (!feat || !feat.geometry || !feat.geometry.coordinates) {
+        return { group, fillMaterial: null, pinHead: null, anchor: null };
+      }
 
       const bbox = feat.bbox || geojson.bbox || [90.851189, 23.341261, 91.0718931, 23.5082532];
       const [minLon, minLat, maxLon, maxLat] = bbox;
@@ -855,6 +880,7 @@
         return { x, z };
       }
 
+      let fillMaterial = null;
       const rings = feat.geometry.coordinates;
       rings.forEach((ring) => {
         if (!Array.isArray(ring) || ring.length < 3) return;
@@ -882,14 +908,14 @@
 
         const fillGeo = new THREE.ShapeGeometry(shape);
         fillGeo.rotateX(Math.PI / 2);
-        const fillMat = new THREE.MeshBasicMaterial({
+        fillMaterial = new THREE.MeshBasicMaterial({
           color: 0x38bdf8,
           transparent: true,
           opacity: 0.14,
           side: THREE.DoubleSide,
           depthWrite: false
         });
-        group.add(new THREE.Mesh(fillGeo, fillMat));
+        group.add(new THREE.Mesh(fillGeo, fillMaterial));
       });
 
       const pinHead = new THREE.Mesh(
@@ -906,7 +932,11 @@
       pinStem.position.set(0, 0.07, 0);
       group.add(pinStem);
 
-      return group;
+      const anchor = new THREE.Object3D();
+      anchor.position.set(0, 0.2, 0);
+      group.add(anchor);
+
+      return { group, fillMaterial, pinHead, anchor };
     }
 
     const siteGroup = new THREE.Group();
@@ -938,8 +968,8 @@
     zoneFrame.position.y = 0.012;
     siteGroup.add(zoneFrame);
 
-    const chandinaGeoGroup = createChandinaGeoBoundaryGroup(chandinaGeojson, 6.2, 5.2);
-    siteGroup.add(chandinaGeoGroup);
+    const chandinaGeo = createChandinaGeoBoundaryGroup(chandinaGeojson, 6.2, 5.2);
+    siteGroup.add(chandinaGeo.group);
 
     const nanoPulses = [];
     [-2.2, 0, 2.2].forEach((zPos, idx) => {
@@ -953,6 +983,9 @@
     });
 
     const anchors = {};
+    if (chandinaGeo.anchor) {
+      anchors.geocode = chandinaGeo.anchor;
+    }
 
     const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
     mouzaOverlay.mesh.position.set(0, 0.022, 0);
@@ -1164,9 +1197,21 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
-      const targetOpacity = isMouzaScene ? 1.0 : 0.72;
+      const activeSceneId = SCENES[currentSceneIdx].id;
+      const isMouzaScene = activeSceneId === 'kaduti_mouza_zoom';
+      const isGeocodeScene = activeSceneId === 'chandina_geocode_21927';
+
+      const targetOpacity = isMouzaScene ? 1.0 : (isGeocodeScene ? 0.35 : 0.72);
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
+
+      if (chandinaGeo.fillMaterial) {
+        const targetFill = isGeocodeScene ? 0.28 : 0.14;
+        chandinaGeo.fillMaterial.opacity += (targetFill - chandinaGeo.fillMaterial.opacity) * 0.12;
+      }
+      if (chandinaGeo.pinHead) {
+        const pinScale = isGeocodeScene ? 1.25 + Math.sin(t * 6.0) * 0.12 : 1.0;
+        chandinaGeo.pinHead.scale.setScalar(pinScale);
+      }
 
       nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
