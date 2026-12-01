@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>মৌজা কাদুটি ও চান্দিনা উপজেলা জিও ম্যাপ — 9:16 Reel</title>
+  <title>চান্দিনা জিও ম্যাপ (সিন ১) ও মৌজা কাদুটি — 9:16 Reel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -140,7 +140,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার */
+    /* সিন ১ ফুল-স্ক্রিন জিও গুগল/স্যাটেলাইট ম্যাপ লেয়ার */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -160,12 +160,9 @@
 
     #map-png-z-stage {
       position: absolute;
-      top: -65%;
-      bottom: -65%;
-      left: -95%;
-      right: -95%;
-      width: 290%;
-      height: 230%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -174,30 +171,24 @@
       will-change: transform;
     }
 
-    #map-png-img {
-      position: relative;
-      z-index: 1;
-      width: 64%;
-      height: 56%;
-      object-fit: cover;
-      border-radius: 0;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
-      border: none;
+    #geo-google-map-canvas {
+      width: 100%;
+      height: 100%;
       display: block;
       transform-origin: 50% 50%;
       will-change: transform;
-      animation: mapCornerToCornerSwing 4.8s ease-in-out infinite;
+      animation: mapCornerToCornerSwing 5.2s ease-in-out infinite;
     }
 
     @keyframes mapCornerToCornerSwing {
       0% {
-        transform: translateZ(0px) rotateZ(-4.5deg) scale(1.03);
+        transform: translateZ(0px) rotateZ(-3.2deg) scale(1.04);
       }
       50% {
-        transform: translateZ(14px) rotateZ(4.5deg) scale(1.03);
+        transform: translateZ(14px) rotateZ(3.2deg) scale(1.04);
       }
       100% {
-        transform: translateZ(0px) rotateZ(-4.5deg) scale(1.03);
+        transform: translateZ(0px) rotateZ(-3.2deg) scale(1.04);
       }
     }
 
@@ -573,10 +564,10 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: map.jpg -->
+    <!-- সিন ১: জিও ডাটা দিয়ে পুরো জিও গুগল/স্যাটেলাইট ম্যাপ ও চান্দিনা বাউন্ডারি -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
-        <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
+        <canvas id="geo-google-map-canvas"></canvas>
         <div id="map-z-radial-wave" aria-hidden="true">
           <span class="map-z-wave-ring"></span>
           <span class="map-z-wave-ring"></span>
@@ -593,9 +584,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    const MAP_IMAGE_SRC = './map.jpg';
-
-    // চান্দিনা উপজেলা GeoJSON ফিচার (relation/14326820)
+    // চান্দিনা উপজেলা GeoJSON ডেটা (সিন ১-এর জিও গুগল ম্যাপে ব্যবহৃত)
     const CHANDINA_GEOJSON_FEATURE = {
       "type": "Feature",
       "id": "relation/14326820",
@@ -623,7 +612,7 @@
     const SCENES = [
       {
         id: 'map_png_z_anim',
-        shortName: 'map.jpg',
+        shortName: 'চান্দিনা জিও ম্যাপ',
         duration: 10.0,
         nextSceneIdx: 1,
         type: 'map_png',
@@ -632,8 +621,8 @@
         target: [0, 0.05, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
-        headline: 'ম্যাপ জেড মোড অ্যানিমেশন',
-        voiceover: 'রোটেটেড স্কেলে আনজুম ও জাম্প'
+        headline: 'চান্দিনা জিও গুগল ম্যাপ',
+        voiceover: 'জিও ডাটা দিয়ে সম্পূর্ণ চান্দিনা ম্যাপ ভিউ'
       },
       {
         id: 'aerial_imagery',
@@ -679,17 +668,17 @@
       },
       {
         id: 'site_data_3d',
-        shortName: 'চান্দিনা উপজেলা',
-        duration: 5.5,
+        shortName: 'সাইট ডেটা',
+        duration: 4.4,
         nextSceneIdx: 0,
         type: '3d',
         partKey: 'pointcloud',
-        camPos: [8.6, 7.6, 8.6],
-        target: [0, 0.35, 0],
-        lerpSpeed: 0.055,
-        calloutLabel: 'চান্দিনা উপজেলা',
-        headline: 'চান্দিনা উপজেলা জিও ম্যাপ',
-        voiceover: 'চান্দিনা উপজেলার ডিজিটাল সীমানা ও জিও ম্যাপ অ্যানিমেশন'
+        camPos: [9.0, 8.2, 9.0],
+        target: [0, 0.3, 0],
+        lerpSpeed: 0.05,
+        calloutLabel: '3D সাইট ডেটা',
+        headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
+        voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
       }
     ];
 
@@ -702,11 +691,11 @@
     const container = document.getElementById('canvas-container');
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
-    const mapPngImg = document.getElementById('map-png-img');
+    const geoMapCanvas = document.getElementById('geo-google-map-canvas');
     const pngPickBtn = document.getElementById('png-pick-btn');
     const pngFileInput = document.getElementById('png-file-input');
 
-    mapPngImg.src = MAP_IMAGE_SRC;
+    let customOverlayImage = null;
 
     pngPickBtn.addEventListener('click', () => {
       pngFileInput.click();
@@ -718,12 +707,137 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         if (typeof ev.target.result === 'string') {
-          mapPngImg.src = ev.target.result;
-          setScene(0);
+          const img = new Image();
+          img.onload = () => {
+            customOverlayImage = img;
+            setScene(0);
+          };
+          img.src = ev.target.result;
         }
       };
       reader.readAsDataURL(file);
     });
+
+    // লাইভ জিও-স্যাটেলাইট/ম্যাপ টাইলস ও চান্দিনা বাউন্ডারি রেন্ডারার (সিন ১)
+    const tileCache = new Map();
+    function lonLatToTileXY(lon, lat, z) {
+      const n = Math.pow(2, z);
+      const x = ((lon + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const y =
+        ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { x, y };
+    }
+
+    function getGoogleSatelliteTile(z, x, y) {
+      const key = `${z}/${x}/${y}`;
+      if (tileCache.has(key)) return tileCache.get(key);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      // Google Satellite / Hybrid tile URL
+      img.src = `https://mt1.google.com/vt/lyrs=y&x=${x}&y=${y}&z=${z}`;
+      tileCache.set(key, img);
+      return img;
+    }
+
+    function drawGeoGoogleMapScene(ctx, width, height, elapsed) {
+      ctx.clearRect(0, 0, width, height);
+
+      const props = CHANDINA_GEOJSON_FEATURE.properties || {};
+      const ring = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0] || [];
+      const centerLon = typeof props.lon === 'number' ? props.lon : 90.9505935360121;
+      const centerLat = typeof props.lat === 'number' ? props.lat : 23.443272719875775;
+
+      // ডার্ক ম্যাপ ব্যাকগ্রাউন্ড
+      ctx.fillStyle = '#07111e';
+      ctx.fillRect(0, 0, width, height);
+
+      const zoom = 11;
+      const tileSize = 256;
+      const centerTile = lonLatToTileXY(centerLon, centerLat, zoom);
+      const scalePxPerTile = Math.max(width, height) / 2.2;
+
+      const projectLonLat = (lon, lat) => {
+        const pt = lonLatToTileXY(lon, lat, zoom);
+        const px = width / 2 + (pt.x - centerTile.x) * scalePxPerTile;
+        const py = height / 2 + (pt.y - centerTile.y) * scalePxPerTile;
+        return { x: px, y: py };
+      };
+
+      // জিও টাইল গ্রিড আঁকা
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 1;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 1;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 1;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 1;
+
+      for (let ty = minTileY; ty <= maxTileY; ty++) {
+        for (let tx = minTileX; tx <= maxTileX; tx++) {
+          const drawX = width / 2 + (tx - centerTile.x) * scalePxPerTile;
+          const drawY = height / 2 + (ty - centerTile.y) * scalePxPerTile;
+          const tileImg = getGoogleSatelliteTile(zoom, tx, ty);
+
+          if (tileImg.complete && tileImg.naturalWidth > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 0.5, scalePxPerTile + 0.5);
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
+        }
+      }
+
+      if (customOverlayImage && customOverlayImage.complete && customOverlayImage.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(customOverlayImage, 0, 0, width, height);
+        ctx.restore();
+      }
+
+      // চান্দিনা উপজেলার সম্পূর্ণ বাউন্ডারি পলিগন আঁকা
+      if (ring.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ring.forEach(([lon, lat], idx) => {
+          const p = projectLonLat(lon, lat);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+
+        const pulseAlpha = 0.18 + Math.sin(elapsed * 3.0) * 0.06;
+        ctx.fillStyle = `rgba(0, 240, 255, ${pulseAlpha.toFixed(3)})`;
+        ctx.fill();
+
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = '#ffd24c';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // চান্দিনা কেন্দ্র মার্কার ও ব্যাজ
+      const cPt = projectLonLat(centerLon, centerLat);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cPt.x, cPt.y, 7 + Math.sin(elapsed * 4.2) * 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd24c';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.stroke();
+
+      ctx.font = '700 15px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8fafc';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(props.name || 'চান্দিনা উপজেলা', cPt.x, cPt.y - 16);
+      ctx.restore();
+    }
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
@@ -1018,113 +1132,6 @@
       return { mesh: plane, material: mat };
     }
 
-    // আসল চান্দিনা উপজেলা GeoJSON পলিগন ও পয়েন্ট থেকে 3D অ্যানিমেটেড ম্যাপ তৈরি
-    function createChandinaUpazilaGeoMesh(feature) {
-      const group = new THREE.Group();
-      group.position.set(0, 0.06, 0);
-
-      const ring = feature.geometry.coordinates[0] || [];
-      const props = feature.properties || {};
-      const centerLon = typeof props.lon === 'number' ? props.lon : 90.9505935360121;
-      const centerLat = typeof props.lat === 'number' ? props.lat : 23.443272719875775;
-
-      // অক্ষাংশ-দ্রাঘিমাংশকে আনুপাতিকভাবে 3D ইউনিটে রূপান্তর (lat সামান্য কোসাইন সংশোধনসহ)
-      const latScale = 24.5;
-      const lonScale = 24.5 * Math.cos((centerLat * Math.PI) / 180);
-
-      const shape = new THREE.Shape();
-      const boundaryPts = [];
-
-      ring.forEach(([lon, lat], idx) => {
-        const x = (lon - centerLon) * lonScale;
-        const z = -(lat - centerLat) * latScale;
-        boundaryPts.push(new THREE.Vector3(x, 0.04, z));
-
-        // THREE.Shape এর Y অক্ষ plane.rotation.x = -Math.PI / 2 করলে -Z হয়ে যায়
-        if (idx === 0) {
-          shape.moveTo(x, -z);
-        } else {
-          shape.lineTo(x, -z);
-        }
-      });
-      shape.closePath();
-
-      // চান্দিনা উপজেলার অভ্যন্তরীণ বাউন্ডারি ফিল
-      const fillGeo = new THREE.ShapeGeometry(shape);
-      const fillMat = new THREE.MeshBasicMaterial({
-        color: 0x00f0ff,
-        transparent: true,
-        opacity: 0.2,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      const fillMesh = new THREE.Mesh(fillGeo, fillMat);
-      fillMesh.rotation.x = -Math.PI / 2;
-      fillMesh.position.y = 0.03;
-      group.add(fillMesh);
-
-      // উজ্জ্বল হলুদ/সায়ান আউটার বাউন্ডারি লাইন
-      const closedPts = boundaryPts.length > 0 ? [...boundaryPts, boundaryPts[0]] : [];
-      const borderGeo = new THREE.BufferGeometry().setFromPoints(closedPts);
-      const borderLine = new THREE.Line(
-        borderGeo,
-        new THREE.LineBasicMaterial({ color: 0xffd24c })
-      );
-      group.add(borderLine);
-
-      // সীমানার নোড পয়েন্টগুলো (প্রতি ৪টি ভার্টেক্স পরপর স্মুথ মার্কার)
-      const nodeMarkers = [];
-      for (let i = 0; i < boundaryPts.length; i += 4) {
-        const pt = boundaryPts[i];
-        const marker = new THREE.Mesh(
-          new THREE.SphereGeometry(0.055, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-        );
-        marker.position.copy(pt);
-        group.add(marker);
-        nodeMarkers.push(marker);
-      }
-
-      // চান্দিনা উপজেলা কেন্দ্র পয়েন্ট মার্কার
-      const centerPin = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.14, 0),
-        new THREE.MeshBasicMaterial({ color: 0xffd24c })
-      );
-      centerPin.position.set(0, 0.25, 0);
-      group.add(centerPin);
-
-      // বাংলা লেবেল স্প্রাইট
-      const labelCanvas = document.createElement('canvas');
-      labelCanvas.width = 512;
-      labelCanvas.height = 150;
-      const lctx = labelCanvas.getContext('2d');
-      lctx.clearRect(0, 0, 512, 150);
-      lctx.fillStyle = 'rgba(9, 13, 22, 0.84)';
-      lctx.strokeStyle = '#ffd24c';
-      lctx.lineWidth = 4;
-      lctx.beginPath();
-      lctx.roundRect(24, 22, 464, 106, 18);
-      lctx.fill();
-      lctx.stroke();
-
-      lctx.fillStyle = '#ffd24c';
-      lctx.font = '700 42px "Hind Siliguri", sans-serif';
-      lctx.textAlign = 'center';
-      lctx.textBaseline = 'middle';
-      lctx.fillText(props.name || 'চান্দিনা উপজেলা', 256, 76);
-
-      const labelTex = new THREE.CanvasTexture(labelCanvas);
-      labelTex.needsUpdate = true;
-      const labelSprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: labelTex, transparent: true })
-      );
-      labelSprite.position.set(0, 1.35, 0);
-      labelSprite.scale.set(3.2, 0.95, 1);
-      group.add(labelSprite);
-
-      return { group, borderLine, fillMesh, nodeMarkers, centerPin, labelSprite };
-    }
-
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
@@ -1190,11 +1197,6 @@
       new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.085, transparent: true, opacity: 0.85 })
     );
     siteGroup.add(pointCloud);
-
-    // শেষ সিনে চান্দিনা উপজেলা জিও ম্যাপ
-    const chandinaGeoMap = createChandinaUpazilaGeoMesh(CHANDINA_GEOJSON_FEATURE);
-    chandinaGeoMap.group.visible = false;
-    siteGroup.add(chandinaGeoMap.group);
 
     const cloudAnchor = new THREE.Object3D();
     cloudAnchor.position.set(1.4, 1.15, 1.1);
@@ -1309,6 +1311,15 @@
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
+    function syncGeoMapCanvasSize() {
+      const { width, height } = getStageSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      geoMapCanvas.width = Math.max(1, Math.floor(width * dpr));
+      geoMapCanvas.height = Math.max(1, Math.floor(height * dpr));
+      const ctx = geoMapCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
     function setScene(idx) {
       currentSceneIdx = idx;
       sceneTimer = 0;
@@ -1326,17 +1337,14 @@
       setVoiceoverChunks(sc.voiceover);
 
       const isMapPng = sc.type === 'map_png';
-      const isLastChandinaScene = sc.id === 'site_data_3d';
 
       container.style.opacity = isMapPng ? '0' : '1';
       container.classList.toggle('hidden-scene', isMapPng);
       mapPngScene.classList.toggle('active', isMapPng);
 
-      chandinaGeoMap.group.visible = !isMapPng && isLastChandinaScene;
-      pointCloud.visible = !isMapPng && !isLastChandinaScene;
-
       if (isMapPng) {
-        mapPngZStage.style.transform = 'translateZ(0px) scale(1.22) rotateZ(0deg)';
+        syncGeoMapCanvasSize();
+        mapPngZStage.style.transform = 'translateZ(0px) scale(1.0) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1364,6 +1372,7 @@
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      syncGeoMapCanvasSize();
     }
 
     window.addEventListener('resize', handleResize);
@@ -1420,14 +1429,11 @@
           -1.1 + Math.sin(orbit4) * 4.5
         );
       } else if (activeScene.id === 'site_data_3d') {
-        const zoomProgress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const smoothZoom = 9.2 - Math.sin(zoomProgress * Math.PI) * 2.2;
-        const orbit5 = t * 0.48 + 3.2;
-
+        const orbit5 = t * 0.36 + 3.4;
         desiredCamPos.set(
-          Math.cos(orbit5) * smoothZoom,
-          7.6 + Math.sin(t * 0.65) * 0.55,
-          Math.sin(orbit5) * smoothZoom
+          Math.cos(orbit5) * 9.5,
+          7.8 + Math.sin(t * 0.55) * 0.6,
+          Math.sin(orbit5) * 9.5
         );
       }
 
@@ -1439,45 +1445,38 @@
       }
 
       if (activeScene.type === 'map_png') {
-        let scaleVal = 1.22;
+        const { width, height } = getStageSize();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const ctx = geoMapCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawGeoGoogleMapScene(ctx, width, height, t);
+
+        let scaleVal = 1.04;
         let zRotDeg = 0;
         let zAxisPx = 0;
 
         if (sceneTimer < 5.5) {
           const p1 = sceneTimer / 5.5;
           const wave = 0.5 - 0.5 * Math.cos(p1 * Math.PI * 2);
-          scaleVal = 1.2 + wave * 0.26;
-          zRotDeg = Math.sin(p1 * Math.PI * 2) * 14.0;
-          zAxisPx = wave * 28;
+          scaleVal = 1.02 + wave * 0.14;
+          zRotDeg = Math.sin(p1 * Math.PI * 2) * 6.0;
+          zAxisPx = wave * 20;
         } else if (sceneTimer < 8.8) {
           const p2 = (sceneTimer - 5.5) / 3.3;
           const easeInOut = 0.5 - 0.5 * Math.cos(p2 * Math.PI);
-          scaleVal = 1.3 - easeInOut * 0.24;
-          zRotDeg = 11.0 + Math.sin(p2 * Math.PI) * 5.0;
-          zAxisPx = (1 - easeInOut) * 18;
+          scaleVal = 1.12 - easeInOut * 0.1;
+          zRotDeg = 4.0 + Math.sin(p2 * Math.PI) * 3.0;
+          zAxisPx = (1 - easeInOut) * 14;
         } else {
           const p3 = (sceneTimer - 8.8) / 1.2;
           const jumpSnap = p3 < 0.25 ? (p3 / 0.25) : 1.0;
-          scaleVal = 1.06 + jumpSnap * 0.32;
-          zRotDeg = 11.0 + jumpSnap * 13.0;
-          zAxisPx = jumpSnap * 36;
+          scaleVal = 1.02 + jumpSnap * 0.14;
+          zRotDeg = 4.0 + jumpSnap * 6.0;
+          zAxisPx = jumpSnap * 24;
         }
 
         mapPngZStage.style.transform =
           `translateZ(${zAxisPx.toFixed(1)}px) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
-      }
-
-      if (chandinaGeoMap.group.visible) {
-        const breathe = 1 + Math.sin(t * 3.0) * 0.045;
-        chandinaGeoMap.group.scale.set(breathe, 1, breathe);
-        chandinaGeoMap.fillMesh.material.opacity = 0.16 + Math.sin(t * 3.5) * 0.08;
-        chandinaGeoMap.centerPin.rotation.y += delta * 2.2;
-        chandinaGeoMap.centerPin.position.y = 0.25 + Math.sin(t * 4.0) * 0.06;
-        chandinaGeoMap.labelSprite.position.y = 1.35 + Math.sin(t * 2.4) * 0.12;
-
-        chandinaGeoMap.nodeMarkers.forEach((m, idx) => {
-          m.scale.setScalar(1 + Math.sin(t * 5.0 + idx * 0.7) * 0.4);
-        });
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
@@ -1508,8 +1507,9 @@
       renderer.render(scene, camera);
     }
 
+    syncGeoMapCanvasSize();
     setScene(0);
     animate();
   </script>
 </body>
-</html>
+</html
