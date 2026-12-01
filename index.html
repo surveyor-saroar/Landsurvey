@@ -135,7 +135,7 @@
       pointer-events: none;
       background: #070d19;
       overflow: hidden;
-      transition: opacity 0.55s ease;
+      transition: opacity 0.45s ease;
     }
 
     #geo-map-scene.active {
@@ -143,12 +143,12 @@
       pointer-events: auto;
     }
 
-    /* বড় জুম ও বর্ধিত রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
+    /* স্কেল জুম ও স্মুথ রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
     #geo-map-rotator {
       position: absolute;
-      inset: -52%;
-      width: 204%;
-      height: 204%;
+      inset: -58%;
+      width: 216%;
+      height: 216%;
       transform-origin: 50% 50%;
       will-change: transform;
     }
@@ -172,6 +172,44 @@
         rgba(6, 10, 18, 0.14) 26%,
         rgba(6, 10, 18, 0.12) 74%,
         rgba(6, 10, 18, 0.86) 100%
+      );
+    }
+
+    /* সিন ৭: RoadDrone.mp4 ভিডিও লেয়ার */
+    #road-drone-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      background: #060a12;
+      overflow: hidden;
+      transition: opacity 0.45s ease;
+    }
+
+    #road-drone-scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #road-drone-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #road-drone-scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(6, 10, 18, 0.72) 0%,
+        rgba(6, 10, 18, 0.08) 28%,
+        rgba(6, 10, 18, 0.08) 72%,
+        rgba(6, 10, 18, 0.78) 100%
       );
     }
 
@@ -475,11 +513,22 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- আলাদা জিও ম্যাপ সিন (বর্ধিত রোটেশন + স্কিপ টগ জুম সিন) -->
+    <!-- জিও ম্যাপ সিন (স্কেল জুম + স্মুথ রোটেশন) -->
     <div id="geo-map-scene">
       <div id="geo-map-rotator">
         <div id="leaflet-map"></div>
       </div>
+    </div>
+
+    <!-- সিন ৭: RoadDrone.mp4 -->
+    <div id="road-drone-scene">
+      <video
+        id="road-drone-video"
+        src="RoadDrone.mp4"
+        playsinline
+        muted
+        preload="metadata"
+      ></video>
     </div>
 
     <div id="callout-layer"></div>
@@ -661,7 +710,7 @@
         lerpSpeed: 0.12,
         calloutLabel: '',
         headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'হঠাৎ জুম-ইন, বর্ধিত রোটেশন ও বাউন্স ট্রানজিশন'
+        voiceover: 'স্কেল জুম, স্মুথ রোটেশন ও বাউন্স ট্রানজিশন'
       },
       {
         id: 'scanner_3d',
@@ -692,18 +741,18 @@
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
       },
       {
-        id: 'geo_map_skip_tug_zoom',
-        shortName: 'টগ জুম ম্যাপ',
-        duration: 5.2,
+        id: 'road_drone_video',
+        shortName: 'সিন ৭ • RoadDrone',
+        duration: 6.0,
         nextSceneIdx: 0,
-        type: 'geomap_tug',
+        type: 'video',
         partKey: null,
-        camPos: [3.6, 4.4, 3.8],
-        target: [0, 0.05, 0],
-        lerpSpeed: 0.12,
+        camPos: [9.0, 8.2, 9.0],
+        target: [0, 0.3, 0],
+        lerpSpeed: 0.05,
         calloutLabel: '',
-        headline: 'জিও ম্যাপ স্কিপ টগ জুম',
-        voiceover: 'দ্রুত স্কিপ এন্ট্রি ও ধাপে ধাপে টগ জুম মোশন'
+        headline: 'রোড ড্রোন এরিয়াল ভিডিও',
+        voiceover: 'রাস্তা ও আশপাশের ড্রোন ভিডিও ফুটেজ'
       }
     ];
 
@@ -716,6 +765,19 @@
     const container = document.getElementById('canvas-container');
     const geoMapScene = document.getElementById('geo-map-scene');
     const geoMapRotator = document.getElementById('geo-map-rotator');
+    const roadDroneScene = document.getElementById('road-drone-scene');
+    const roadDroneVideo = document.getElementById('road-drone-video');
+
+    const roadDroneSceneItem = SCENES.find((s) => s.id === 'road_drone_video');
+    roadDroneVideo.addEventListener('loadedmetadata', () => {
+      if (roadDroneSceneItem && Number.isFinite(roadDroneVideo.duration) && roadDroneVideo.duration > 0) {
+        roadDroneSceneItem.duration = roadDroneVideo.duration;
+        if (SCENES[currentSceneIdx]?.id === 'road_drone_video') {
+          currentSceneDuration = roadDroneVideo.duration;
+          hudTimeLabel.textContent = `${currentSceneDuration.toFixed(1)}s`;
+        }
+      }
+    });
 
     const leafletMap = L.map('leaflet-map', {
       zoomControl: false,
@@ -1216,9 +1278,18 @@
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
     function setScene(idx) {
+      if (SCENES[currentSceneIdx]?.type === 'video') {
+        roadDroneVideo.pause();
+      }
+
       currentSceneIdx = idx;
       sceneTimer = 0;
       const sc = SCENES[idx];
+
+      if (sc.type === 'video' && Number.isFinite(roadDroneVideo.duration) && roadDroneVideo.duration > 0) {
+        sc.duration = roadDroneVideo.duration;
+      }
+
       currentSceneDuration = sc.duration || 4.4;
       desiredCamPos.set(...sc.camPos);
       desiredTarget.set(...sc.target);
@@ -1230,23 +1301,32 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
-      const isGeoMap = sc.type === 'geomap' || sc.type === 'geomap_tug';
-      container.style.opacity = isGeoMap ? '0' : '1';
+      const isGeoMap = sc.type === 'geomap';
+      const isVideo = sc.type === 'video';
+
+      container.style.opacity = (!isGeoMap && !isVideo) ? '1' : '0';
+      container.classList.toggle('hidden-scene', isGeoMap || isVideo);
       geoMapScene.classList.toggle('active', isGeoMap);
-      container.classList.toggle('hidden-scene', isGeoMap);
+      roadDroneScene.classList.toggle('active', isVideo);
 
       if (isGeoMap) {
-        geoMapRotator.style.transform = sc.type === 'geomap_tug'
-          ? 'scale(1.65) rotate(0deg)'
-          : 'scale(1.45) rotate(-14deg)';
+        geoMapRotator.style.transform = 'scale(1.45) rotate(-14deg)';
         setTimeout(() => {
           leafletMap.invalidateSize();
           leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
-        }, 80);
+        }, 60);
+      }
+
+      if (isVideo) {
+        roadDroneVideo.currentTime = 0;
+        const playPromise = roadDroneVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
       }
 
       Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', !isGeoMap && key === sc.partKey);
+        calloutEls[key].classList.toggle('visible', !isGeoMap && !isVideo && key === sc.partKey);
       });
     }
 
@@ -1337,18 +1417,14 @@
         setScene(nextIdx);
       }
 
-      // জিও ম্যাপ সিন (৩): হঠাৎ জুম-ইন -> বর্ধিত স্মুথ রোটেশন -> শেষে বাউন্স হয়ে পরের সিনে গমন
+      // জিও ম্যাপ সিন: স্কেল জুম + স্মুথ রোটেশন + শেষে বাউন্স ট্রানজিশন
       if (activeScene.type === 'geomap') {
-        const suddenZoomDuration = 0.2;
-        const bounceOutStart = Math.max(currentSceneDuration - 0.65, suddenZoomDuration + 0.5);
+        const prog = Math.min(sceneTimer / currentSceneDuration, 1);
+        const smoothScaleZoom = 1.25 + Math.pow(prog, 1.1) * 0.52;
+        const rotAngle = -14.0 + prog * 38.0;
+        let scaleVal = smoothScaleZoom;
 
-        const suddenProgress = Math.min(sceneTimer / suddenZoomDuration, 1);
-        const snapEase = 1 - Math.pow(1 - suddenProgress, 4);
-        let scaleVal = 1.0 + snapEase * 0.45;
-
-        const rotProgress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const rotAngle = -14.0 + rotProgress * 38.0;
-
+        const bounceOutStart = Math.max(currentSceneDuration - 0.65, 0.6);
         if (sceneTimer >= bounceOutStart) {
           const bProg = Math.min((sceneTimer - bounceOutStart) / (currentSceneDuration - bounceOutStart), 1);
           const bounceWave = Math.sin(bProg * Math.PI * 2.2) * (1 - bProg) * 0.14;
@@ -1357,17 +1433,6 @@
         }
 
         geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
-      }
-
-      // নতুন জিও ম্যাপ সিন (৬): স্কিপ এন্ট্রি + টগ জুম (Tug Zoom — ধাপে ধাপে টানা-জুম ও পুল-ব্যাক)
-      if (activeScene.type === 'geomap_tug') {
-        const skipSnap = Math.min(sceneTimer / 0.14, 1);
-        const baseZoom = 1.65 - skipSnap * 0.45;
-        const tugPull = Math.sin(sceneTimer * 4.4) * 0.16 * Math.exp(-sceneTimer * 0.22);
-        const progressiveZoom = (sceneTimer / currentSceneDuration) * 0.22;
-        const scaleVal = Math.max(0.95, baseZoom + tugPull + progressiveZoom);
-        const tugRot = Math.sin(sceneTimer * 2.8) * 9.0;
-        geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${tugRot.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
