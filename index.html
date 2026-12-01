@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চান্দিনা জিও ম্যাপ, কাদুটি বাজার ও লোগো সিন — Full Screen</title>
+  <title>চান্দিনা জিও ম্যাপ, ডিজিটাল জরিপ ও Saroar Alam Saboj লোগো</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -41,6 +41,7 @@
       background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
       z-index: 0;
       pointer-events: none;
+      transition: background 0.35s ease;
     }
 
     #reel-stage {
@@ -51,16 +52,15 @@
       background: transparent;
       overflow: hidden;
       z-index: 1;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     #reel-stage.bounce-switch {
-      animation: sceneBouncePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: sceneBouncePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes sceneBouncePop {
-      0% { transform: scale(0.95); }
-      55% { transform: scale(1.025); }
+      0% { transform: scale(0.955); }
+      55% { transform: scale(1.022); }
       100% { transform: scale(1); }
     }
 
@@ -69,14 +69,14 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 14;
+      z-index: 15;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 13px;
+      padding: 4px 14px;
       border-radius: 999px;
       background: rgba(9, 13, 22, 0.78);
-      border: 1px solid rgba(0, 240, 255, 0.4);
+      border: 1px solid rgba(0, 240, 255, 0.42);
       backdrop-filter: blur(6px);
       font-size: 12px;
       font-weight: 700;
@@ -99,27 +99,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    #png-pick-btn {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 20;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      background: rgba(9, 13, 22, 0.85);
-      color: #f8fafc;
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #png-pick-btn:hover {
-      border-color: var(--highlight-yellow);
-      color: var(--highlight-yellow);
-    }
-
     #canvas-container {
       position: absolute;
       inset: 0;
@@ -140,7 +119,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১ ফুল-স্ক্রিন জিও গুগল/স্যাটেলাইট ম্যাপ লেয়ার */
+    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (১৭ সেকেন্ড) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -152,7 +131,7 @@
       background: #060a12;
       overflow: hidden;
       perspective: 1200px;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease;
     }
 
     #map-png-scene.active {
@@ -179,61 +158,6 @@
       display: block;
     }
 
-    /* রেডিও ওয়েভ (Z-axis radial wave) */
-    #map-z-radial-wave {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
-      pointer-events: none;
-      z-index: 6;
-      transform: translateZ(28px);
-      transform-style: preserve-3d;
-    }
-
-    .map-z-wave-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 3px solid #00f0ff;
-      background: radial-gradient(circle, rgba(0, 240, 255, 0.24) 0%, rgba(56, 189, 248, 0.08) 55%, rgba(0, 240, 255, 0) 78%);
-      box-shadow:
-        0 0 18px rgba(0, 240, 255, 0.92),
-        0 0 34px rgba(0, 240, 255, 0.55),
-        inset 0 0 12px rgba(56, 189, 248, 0.45);
-      transform: translateZ(2px) scale(0.35);
-      opacity: 0;
-      will-change: transform, opacity;
-      animation: mapZAxisWave 2.4s cubic-bezier(0.2, 0.78, 0.35, 1) infinite;
-    }
-
-    .map-z-wave-ring:nth-child(2) {
-      border-color: #38bdf8;
-      animation-delay: 0.8s;
-    }
-
-    .map-z-wave-ring:nth-child(3) {
-      border-color: #818cf8;
-      animation-delay: 1.6s;
-    }
-
-    @keyframes mapZAxisWave {
-      0% {
-        transform: translateZ(2px) scale(0.35);
-        opacity: 0.98;
-      }
-      55% {
-        opacity: 0.65;
-      }
-      100% {
-        transform: translateZ(22px) scale(9.5);
-        opacity: 0;
-      }
-    }
-
     #map-png-scene::after {
       content: '';
       position: absolute;
@@ -242,73 +166,25 @@
       pointer-events: none;
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(6, 10, 18, 0) 58%,
-        rgba(6, 10, 18, 0.55) 100%
+        rgba(6, 10, 18, 0) 56%,
+        rgba(6, 10, 18, 0.58) 100%
       );
     }
 
-    /* শেষ লোগো সিন (SCENE 6) */
-    #logo-scene {
+    /* শেষ সিন (৫ সেকেন্ড): ফুল-স্ক্রিন Saroar Alam Saboj লোগো অ্যানিমেশন */
+    #logo-outro-canvas {
       position: absolute;
       inset: 0;
       width: 100vw;
       height: 100vh;
       z-index: 7;
       display: none;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      background: radial-gradient(circle at 50% 45%, #112340 0%, #060a12 78%);
+      pointer-events: auto;
+      cursor: pointer;
     }
 
-    #logo-scene.active {
-      display: flex;
-    }
-
-    .brand-logo-badge {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      padding: 28px 40px;
-      border-radius: 22px;
-      background: rgba(9, 13, 22, 0.82);
-      border: 1.5px solid rgba(0, 240, 255, 0.55);
-      box-shadow: 0 0 40px rgba(0, 240, 255, 0.24);
-      animation: logoFloatIn 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes logoFloatIn {
-      0% { opacity: 0; transform: scale(0.84) translateY(16px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .brand-logo-monogram {
-      width: 78px;
-      height: 78px;
-      border-radius: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      font-weight: 700;
-      color: #060a12;
-      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 50%, #ffd24c 100%);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.65);
-    }
-
-    .brand-logo-name {
-      font-size: 28px;
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: 0.6px;
-      text-shadow: 0 2px 14px rgba(0, 240, 255, 0.45);
-    }
-
-    .brand-logo-sub {
-      font-size: 14px;
-      font-weight: 600;
-      color: #93c5fd;
+    #logo-outro-canvas.active {
+      display: block;
     }
 
     /* ডাইনামিক বাংলা টাইটেল */
@@ -317,7 +193,7 @@
       top: 1in;
       left: 0;
       right: 0;
-      z-index: 9;
+      z-index: 10;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -378,11 +254,11 @@
     }
 
     .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+      animation: hlTextColor 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
     }
 
     .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+      animation: hlBarSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
     }
 
     @keyframes hlBarSweep {
@@ -401,7 +277,7 @@
       bottom: 48px;
       left: 16px;
       right: 16px;
-      z-index: 9;
+      z-index: 10;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -414,20 +290,17 @@
       gap: 8px;
       font-size: 21px;
       font-weight: 700;
-      border: none;
       background: transparent;
     }
 
     .vo-word-left {
       display: inline-block;
       color: #f8fafc;
-      background: transparent;
-      border: none;
       padding: 3px 2px;
       opacity: 0;
       transform: translateX(-12px) translateY(5px);
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      animation: voLeftSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: voLeftSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes voLeftSlideIn {
@@ -446,7 +319,7 @@
       transform: translateY(6px);
       animation:
         voRightEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
-        voRightText 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+        voRightText 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
     }
 
     @keyframes voRightEnter {
@@ -463,7 +336,7 @@
       z-index: -1;
       transform: scaleX(0);
       transform-origin: left center;
-      animation: hlBarSweep 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+      animation: hlBarSweep 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
     }
 
     @keyframes voRightText {
@@ -471,18 +344,18 @@
       100% { color: var(--highlight-text); }
     }
 
-    /* পরিচ্ছন্ন কলআউট বক্স (সিন ৩-এর স্টাইল) */
+    /* পরিচ্ছন্ন সিঙ্গেল কলআউট বক্স */
     #callout-layer {
       position: absolute;
       inset: 0;
-      z-index: 8;
+      z-index: 9;
       pointer-events: none;
     }
 
     .callout-item {
       position: absolute;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.28s ease;
       pointer-events: auto;
       cursor: pointer;
     }
@@ -498,8 +371,21 @@
       width: 12px;
       height: 12px;
       border: 2px solid var(--nano-cyan);
-      background: rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.55);
+      background: rgba(0, 240, 255, 0.38);
+      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.58);
+    }
+
+    .anchor-square::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: #ffffff;
+      animation: pulseDot 0.85s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.7); opacity: 0.75; }
+      50% { transform: scale(1.25); opacity: 1; }
     }
 
     .leader-svg {
@@ -518,7 +404,7 @@
       stroke-width: 1.6;
       stroke-dasharray: 130;
       stroke-dashoffset: 130;
-      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .callout-item.visible .leader-line {
@@ -529,8 +415,8 @@
       position: relative;
       margin-left: 56px;
       margin-top: -70px;
-      background: rgba(55, 65, 81, 0.92);
-      border: 1px solid rgba(203, 213, 225, 0.5);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.52);
       padding: 7px 14px;
       backdrop-filter: blur(8px);
       white-space: nowrap;
@@ -569,40 +455,27 @@
 </head>
 <body>
   <div id="full-bg"></div>
-  <button id="png-pick-btn" type="button">ম্যাপ ফাইল বেছে নিন</button>
-  <input id="png-file-input" type="file" accept="image/*" style="display:none" />
 
   <div id="reel-stage">
     <div id="scene-hud">
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">10.0s</span>
+      <span id="hud-time-label" class="hud-time">17.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: চান্দিনা জিও গুগল ম্যাপ + রেডিও ওয়েভ -->
+    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (১৭ সেকেন্ড) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
-        <div id="map-z-radial-wave" aria-hidden="true">
-          <span class="map-z-wave-ring"></span>
-          <span class="map-z-wave-ring"></span>
-          <span class="map-z-wave-ring"></span>
-        </div>
       </div>
     </div>
 
-    <!-- শেষ লোগো সিন (SCENE 6) -->
-    <div id="logo-scene">
-      <div class="brand-logo-badge">
-        <div class="brand-logo-monogram">SA</div>
-        <div class="brand-logo-name">Saroar alam saboj</div>
-        <div class="brand-logo-sub">গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার</div>
-      </div>
-    </div>
+    <!-- শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন (৫ সেকেন্ড) -->
+    <canvas id="logo-outro-canvas"></canvas>
 
     <div id="callout-layer"></div>
     <div id="voiceover-caption-wrap"></div>
@@ -612,6 +485,95 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
+    // ==================== whoosh.mp3.wav স্মুথ মুভমেন্ট অডিও ====================
+    let audioCtx = null;
+    const whooshAudio = new Audio('whoosh.mp3.wav');
+    whooshAudio.preload = 'auto';
+    let whooshAvailable = true;
+    let lastWhooshTime = -10;
+
+    whooshAudio.addEventListener('error', () => {
+      whooshAvailable = false;
+    });
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playFallbackWhoosh(kind = 'move') {
+      try {
+        ensureAudio();
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(140, now);
+        lp.frequency.exponentialRampToValueAtTime(kind === 'logo' ? 880 : 620, now + 0.35);
+        lp.frequency.exponentialRampToValueAtTime(160, now + 0.95);
+        lp.Q.value = 1.1;
+
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.085, now + 0.25);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+
+        lp.connect(master);
+        master.connect(audioCtx.destination);
+
+        [180, 270].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq + idx * 25, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.45);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.85, now + 0.95);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.3, now + 0.22);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+          osc.connect(g);
+          g.connect(lp);
+          osc.start(now);
+          osc.stop(now + 0.98);
+        });
+      } catch (e) {}
+    }
+
+    function triggerSmoothWhoosh(kind = 'move', minGapSec = 1.4, volume = 0.85) {
+      const nowSec = performance.now() * 0.001;
+      if (nowSec - lastWhooshTime < minGapSec) return;
+      lastWhooshTime = nowSec;
+
+      if (whooshAvailable) {
+        try {
+          const clip = whooshAudio.cloneNode();
+          clip.volume = Math.max(0, Math.min(1, volume));
+          const p = clip.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              playFallbackWhoosh(kind);
+            });
+          }
+          return;
+        } catch (e) {}
+      }
+      playFallbackWhoosh(kind);
+    }
+
+    window.addEventListener('pointerdown', () => {
+      ensureAudio();
+      triggerSmoothWhoosh('move', 0.2, 0.75);
+    }, { passive: true });
+
+    // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
     const CHANDINA_GEOJSON_FEATURE = {
       "type": "Feature",
       "id": "relation/14326820",
@@ -631,51 +593,50 @@
       },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [[[90.95852,23.345919],[90.9592259,23.3484189],[90.961179,23.3505933],[90.9644369,23.3525654],[90.9663137,23.352573],[90.9684957,23.3523994],[90.9707769,23.3530822],[90.9725546,23.3538928],[90.9761862,23.3540816],[90.97833,23.3526548],[90.9797185,23.3510755],[90.9817404,23.3517088],[90.9814811,23.3569692],[90.9801383,23.3598016],[90.9792914,23.3607954],[90.9789863,23.3629163],[90.9783455,23.3660158],[90.9773614,23.3667272],[90.9773462,23.371755],[90.9762857,23.3737807],[90.9755991,23.3756842],[90.9721277,23.3766322],[90.9708232,23.3770079],[90.9689158,23.3779159],[90.9687251,23.3815189],[90.9671459,23.3830448],[90.9674664,23.3850342],[90.967909,23.3870788],[90.9675351,23.3890301],[90.9680844,23.3903881],[90.9665053,23.3918567],[90.9639418,23.3918664],[90.963278,23.3927972],[90.9629576,23.3944623],[90.9652769,23.3944584],[90.9685423,23.3946014],[90.9713499,23.3945269],[90.9731733,23.394649],[90.9740202,23.3957133],[90.9726623,23.3981471],[90.9714492,23.399322],[90.970053,23.4004989],[90.9696488,23.4034229],[90.9706024,23.4057956],[90.9712448,23.4077355],[90.9771593,23.4088474],[90.9781022,23.4090265],[90.9809404,23.4096369],[90.9842134,23.4101765],[90.9868608,23.4070218],[90.9888062,23.4052002],[90.9906067,23.4048111],[90.9928192,23.4054939],[90.9959398,23.4070101],[91.0024171,23.4078664],[91.005301,23.4079046],[91.0074144,23.4093903],[91.0085206,23.4105042],[91.0094897,23.4132756],[91.0086123,23.4150113],[91.0076969,23.4176644],[91.007117,23.420821],[91.0065373,23.424033],[91.0061636,23.4295834],[91.0058584,23.43159],[91.005332,23.4328603],[91.0067587,23.4341362],[91.0084906,23.4354619],[91.009574,23.4360608],[91.0125189,23.4360378],[91.0147696,23.435807],[91.0173026,23.4348266],[91.0184317,23.4331976],[91.0216436,23.4317976],[91.0229559,23.4335333],[91.0239325,23.4345919],[91.0263434,23.4356122],[91.0274498,23.4384961],[91.0282814,23.4408727],[91.0300744,23.4421372],[91.0331643,23.4426255],[91.0378029,23.4427875],[91.0415871,23.4436572],[91.042556,23.4408323],[91.0435325,23.4381792],[91.0453178,23.4371607],[91.0465918,23.4360983],[91.0519782,23.4361802],[91.0554649,23.4372292],[91.0587913,23.4374256],[91.0621177,23.4375628],[91.0641014,23.4408225],[91.0637429,23.4449443],[91.0634836,23.4483203],[91.0645212,23.4509772],[91.0650248,23.4529056],[91.0665747,23.4542398],[91.0649957,23.4574806],[91.0667657,23.4580602],[91.0678161,23.4578431],[91.0696268,23.4574688],[91.0710611,23.4572589],[91.0718776,23.4609495],[91.0718931,23.4631754],[91.0688245,23.4649675],[91.0665204,23.4636019],[91.0645596,23.4630832],[91.0619199,23.462984],[91.0600354,23.4644622],[91.0588376,23.4660931],[91.057411,23.4684162],[91.0545271,23.4702644],[91.0516279,23.471428],[91.0494306,23.4712583],[91.0475386,23.4710238],[91.0420912,23.470999],[91.0386579,23.4713767],[91.0367049,23.4729713],[91.0356597,23.4752831],[91.0363007,23.4775508],[91.0373489,23.482764],[91.0345183,23.4806127],[91.033412,23.479329],[91.0322829,23.4794148],[91.0302001,23.4807271],[91.0276138,23.4820528],[91.0247452,23.4825296],[91.021373,23.4846755],[91.0183517,23.4842425],[91.0147812,23.4842808],[91.0125458,23.4848549],[91.0069153,23.4851182],[91.0034286,23.4857249],[91.0002854,23.4872374],[90.9993012,23.4897189],[90.9969056,23.4910941],[90.9937852,23.4913498],[90.9865296,23.491884],[90.9843553,23.4922845],[90.9808763,23.4931754],[90.980513,23.4930913],[90.9777788,23.4924582],[90.9751238,23.4936695],[90.9739412,23.4937591],[90.9699739,23.4951764],[90.9670595,23.4960537],[90.9635882,23.4971162],[90.9596667,23.499901],[90.9596516,23.5030443],[90.9613071,23.505686],[90.9618794,23.5079538],[90.9592015,23.5082532],[90.9571874,23.5081351],[90.9552494,23.506243],[90.9546696,23.5040877],[90.9506488,23.5017952],[90.9491688,23.5044616],[90.944614,23.5050378],[90.9418522,23.5049958],[90.9409672,23.5026192],[90.9394717,23.5011164],[90.9379993,23.5021253],[90.9372043,23.5030965],[90.9356571,23.5049864],[90.9334065,23.5072715],[90.9325521,23.5078666],[90.9299733,23.5076472],[90.9268987,23.5075558],[90.920818,23.5074281],[90.9198643,23.5051679],[90.9188801,23.5037087],[90.9176441,23.5023717],[90.9164233,23.5014315],[90.913341,23.5011682],[90.9112353,23.5019083],[90.9087176,23.5015174],[90.9071383,23.5012141],[90.9050555,23.5007545],[90.903049,23.5007488],[90.9005542,23.501157],[90.8982043,23.5019029],[90.8961903,23.5055516],[90.89502,23.5039967],[90.89325,23.5035294],[90.8927236,23.5028562],[90.890656,23.5029668],[90.887589,23.5029897],[90.8852314,23.4999667],[90.8813328,23.4995509],[90.8773121,23.4991409],[90.8729557,23.5002244],[90.8693165,23.4999745],[90.8669895,23.4976934],[90.8643268,23.4968465],[90.8605121,23.4950595],[90.8584293,23.4926581],[90.8578798,23.4893584],[90.8578492,23.4864478],[90.8585282,23.4842028],[90.8582611,23.4818682],[90.8564072,23.4788891],[90.8557738,23.4767338],[90.8566054,23.4751735],[90.8557357,23.473537],[90.851189,23.468799],[90.852066,23.465009],[90.852501,23.46283],[90.853607,23.460179],[90.856583,23.45924],[90.859382,23.458431],[90.861602,23.457741],[90.862297,23.456011],[90.863038,23.453702],[90.865249,23.452341],[90.86776,23.452731],[90.871238,23.453549],[90.87429,23.453071],[90.8779,23.4523],[90.879249,23.449581],[90.881859,23.447001],[90.882379,23.44562],[90.883874,23.443179],[90.885323,23.44],[90.885291,23.43714],[90.885642,23.434391],[90.885886,23.430669],[90.88701,23.426482],[90.887871,23.423829],[90.889061,23.420431],[90.88977,23.41704],[90.890618,23.412621],[90.891053,23.41033],[90.893189,23.406791],[90.895057,23.404801],[90.896302,23.40625],[90.898057,23.406321],[90.899536,23.404051],[90.899308,23.400801],[90.899406,23.398059],[90.902412,23.39604],[90.902497,23.393132],[90.905083,23.393569],[90.907463,23.393681],[90.910248,23.39441],[90.913306,23.39039],[90.915146,23.38765],[90.919358,23.38629],[90.922997,23.38443],[90.925208,23.381289],[90.928253,23.378299],[90.931259,23.37473],[90.93251,23.37316],[90.933616,23.37063],[90.933876,23.367241],[90.933908,23.364442],[90.933112,23.361151],[90.933067,23.358129],[90.93486,23.355221],[90.935357,23.35321],[90.934434,23.35004],[90.935097,23.347451],[90.93969,23.344591],[90.94333,23.343009],[90.946557,23.342132],[90.949173,23.341261],[90.953727,23.344962],[90.95852,23.345919]]],
-        "bbox": [90.851189, 23.341261, 91.0718931, 23.5082532]
+        "coordinates": [[[90.95852,23.345919],[90.9592259,23.3484189],[90.961179,23.3505933],[90.9644369,23.3525654],[90.9663137,23.352573],[90.9684957,23.3523994],[90.9707769,23.3530822],[90.9725546,23.3538928],[90.9761862,23.3540816],[90.97833,23.3526548],[90.9797185,23.3510755],[90.9817404,23.3517088],[90.9814811,23.3569692],[90.9801383,23.3598016],[90.9792914,23.3607954],[90.9789863,23.3629163],[90.9783455,23.3660158],[90.9773614,23.3667272],[90.9773462,23.371755],[90.9762857,23.3737807],[90.9755991,23.3756842],[90.9721277,23.3766322],[90.9708232,23.3770079],[90.9689158,23.3779159],[90.9687251,23.3815189],[90.9671459,23.3830448],[90.9674664,23.3850342],[90.967909,23.3870788],[90.9675351,23.3890301],[90.9680844,23.3903881],[90.9665053,23.3918567],[90.9639418,23.3918664],[90.963278,23.3927972],[90.9629576,23.3944623],[90.9652769,23.3944584],[90.9685423,23.3946014],[90.9713499,23.3945269],[90.9731733,23.394649],[90.9740202,23.3957133],[90.9726623,23.3981471],[90.9714492,23.399322],[90.970053,23.4004989],[90.9696488,23.4034229],[90.9706024,23.4057956],[90.9712448,23.4077355],[90.9771593,23.4088474],[90.9781022,23.4090265],[90.9809404,23.4096369],[90.9842134,23.4101765],[90.9868608,23.4070218],[90.9888062,23.4052002],[90.9906067,23.4048111],[90.9928192,23.4054939],[90.9959398,23.4070101],[91.0024171,23.4078664],[91.005301,23.4079046],[91.0074144,23.4093903],[91.0085206,23.4105042],[91.0094897,23.4132756],[91.0086123,23.4150113],[91.0076969,23.4176644],[91.007117,23.420821],[91.0065373,23.424033],[91.0061636,23.4295834],[91.0058584,23.43159],[91.005332,23.4328603],[91.0067587,23.4341362],[91.0084906,23.4354619],[91.009574,23.4360608],[91.0125189,23.4360378],[91.0147696,23.435807],[91.0173026,23.4348266],[91.0184317,23.4331976],[91.0216436,23.4317976],[91.0229559,23.4335333],[91.0239325,23.4345919],[91.0263434,23.4356122],[91.0274498,23.4384961],[91.0282814,23.4408727],[91.0300744,23.4421372],[91.0331643,23.4426255],[91.0378029,23.4427875],[91.0415871,23.4436572],[91.042556,23.4408323],[91.0435325,23.4381792],[91.0453178,23.4371607],[91.0465918,23.4360983],[91.0519782,23.4361802],[91.0554649,23.4372292],[91.0587913,23.4374256],[91.0621177,23.4375628],[91.0641014,23.4408225],[91.0637429,23.4449443],[91.0634836,23.4483203],[91.0645212,23.4509772],[91.0650248,23.4529056],[91.0665747,23.4542398],[91.0649957,23.4574806],[91.0667657,23.4580602],[91.0678161,23.4578431],[91.0696268,23.4574688],[91.0710611,23.4572589],[91.0718776,23.4609495],[91.0718931,23.4631754],[91.0688245,23.4649675],[91.0665204,23.4636019],[91.0645596,23.4630832],[91.0619199,23.462984],[91.0600354,23.4644622],[91.0588376,23.4660931],[91.057411,23.4684162],[91.0545271,23.4702644],[91.0516279,23.471428],[91.0494306,23.4712583],[91.0475386,23.4710238],[91.0420912,23.470999],[91.0386579,23.4713767],[91.0367049,23.4729713],[91.0356597,23.4752831],[91.0363007,23.4775508],[91.0373489,23.482764],[91.0345183,23.4806127],[91.033412,23.479329],[91.0322829,23.4794148],[91.0302001,23.4807271],[91.0276138,23.4820528],[91.0247452,23.4825296],[91.021373,23.4846755],[91.0183517,23.4842425],[91.0147812,23.4842808],[91.0125458,23.4848549],[91.0069153,23.4851182],[91.0034286,23.4857249],[91.0002854,23.4872374],[90.9993012,23.4897189],[90.9969056,23.4910941],[90.9937852,23.4913498],[90.9865296,23.491884],[90.9843553,23.4922845],[90.9808763,23.4931754],[90.980513,23.4930913],[90.9777788,23.4924582],[90.9751238,23.4936695],[90.9739412,23.4937591],[90.9699739,23.4951764],[90.9670595,23.4960537],[90.9635882,23.4971162],[90.9596667,23.499901],[90.9596516,23.5030443],[90.9613071,23.505686],[90.9618794,23.5079538],[90.9592015,23.5082532],[90.9571874,23.5081351],[90.9552494,23.506243],[90.9546696,23.5040877],[90.9506488,23.5017952],[90.9491688,23.5044616],[90.944614,23.5050378],[90.9418522,23.5049958],[90.9409672,23.5026192],[90.9394717,23.5011164],[90.9379993,23.5021253],[90.9372043,23.5030965],[90.9356571,23.5049864],[90.9334065,23.5072715],[90.9325521,23.5078666],[90.9299733,23.5076472],[90.9268987,23.5075558],[90.920818,23.5074281],[90.9198643,23.5051679],[90.9188801,23.5037087],[90.9176441,23.5023717],[90.9164233,23.5014315],[90.913341,23.5011682],[90.9112353,23.5019083],[90.9087176,23.5015174],[90.9071383,23.5012141],[90.9050555,23.5007545],[90.903049,23.5007488],[90.9005542,23.501157],[90.8982043,23.5019029],[90.8961903,23.5055516],[90.89502,23.5039967],[90.89325,23.5035294],[90.8927236,23.5028562],[90.890656,23.5029668],[90.887589,23.5029897],[90.8852314,23.4999667],[90.8813328,23.4995509],[90.8773121,23.4991409],[90.8729557,23.5002244],[90.8693165,23.4999745],[90.8669895,23.4976934],[90.8643268,23.4968465],[90.8605121,23.4950595],[90.8584293,23.4926581],[90.8578798,23.4893584],[90.8578492,23.4864478],[90.8585282,23.4842028],[90.8582611,23.4818682],[90.8564072,23.4788891],[90.8557738,23.4767338],[90.8566054,23.4751735],[90.8557357,23.473537],[90.851189,23.468799],[90.852066,23.465009],[90.852501,23.46283],[90.853607,23.460179],[90.856583,23.45924],[90.859382,23.458431],[90.861602,23.457741],[90.862297,23.456011],[90.863038,23.453702],[90.865249,23.452341],[90.86776,23.452731],[90.871238,23.453549],[90.87429,23.453071],[90.8779,23.4523],[90.879249,23.449581],[90.881859,23.447001],[90.882379,23.44562],[90.883874,23.443179],[90.885323,23.44],[90.885291,23.43714],[90.885642,23.434391],[90.885886,23.430669],[90.88701,23.426482],[90.887871,23.423829],[90.889061,23.420431],[90.88977,23.41704],[90.890618,23.412621],[90.891053,23.41033],[90.893189,23.406791],[90.895057,23.404801],[90.896302,23.40625],[90.898057,23.406321],[90.899536,23.404051],[90.899308,23.400801],[90.899406,23.398059],[90.902412,23.39604],[90.902497,23.393132],[90.905083,23.393569],[90.907463,23.393681],[90.910248,23.39441],[90.913306,23.39039],[90.915146,23.38765],[90.919358,23.38629],[90.922997,23.38443],[90.925208,23.381289],[90.928253,23.378299],[90.931259,23.37473],[90.93251,23.37316],[90.933616,23.37063],[90.933876,23.367241],[90.933908,23.364442],[90.933112,23.361151],[90.933067,23.358129],[90.93486,23.355221],[90.935357,23.35321],[90.934434,23.35004],[90.935097,23.347451],[90.93969,23.344591],[90.94333,23.343009],[90.946557,23.342132],[90.949173,23.341261],[90.953727,23.344962],[90.95852,23.345919]]]
       }
     };
 
     const KADUTI_BAZAR_TARGET = {
-      plusCode: 'CX48+C4X, Kaduti',
       titleBn: 'CX48+C4X, Kaduti',
       lon: 90.9653125,
       lat: 23.4060625
     };
 
+    // ==================== সিন তালিকা (প্রথম সিন ১৭s, জরিপ সিন, শেষ সিন ৫s) ====================
     const SCENES = [
       {
-        id: 'map_png_z_anim',
+        id: 'map_geo_scene',
         shortName: 'চান্দিনা ও কাদুটি বাজার',
-        duration: 10.0,
+        duration: 17.0,
         nextSceneIdx: 1,
-        type: 'map_png',
+        type: 'map_geo',
         partKey: null,
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
         headline: 'চান্দিনা ও কাদুটি বাজার ম্যাপ',
-        voiceover: 'চান্দিনা থেকে কাদুটি বাজার লোকেশন ট্র্যাকিং'
+        voiceover: 'চান্দিনা উপজেলা থেকে কাদুটি বাজার লোকেশন ট্র্যাকিং'
       },
       {
         id: 'aerial_imagery',
-        shortName: 'UAV',
-        duration: 10.0,
+        shortName: 'UAV ড্রোন',
+        duration: 6.5,
         nextSceneIdx: 2,
         type: '3d',
         partKey: 'uav',
         camPos: [9.4, 7.6, 9.4],
         target: [0, 0.4, 0],
         lerpSpeed: 0.045,
-        calloutLabel: 'UAV ক্যামেরা',
+        calloutLabel: 'UAV সার্ভে ড্রোন',
         headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
         voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
       },
       {
         id: 'kaduti_mouza_zoom',
         shortName: 'কাদুটি মৌজা',
-        duration: 4.4,
+        duration: 4.5,
         nextSceneIdx: 3,
         type: '3d',
         partKey: 'mouza',
@@ -689,7 +650,7 @@
       {
         id: 'scanner_3d',
         shortName: '3D স্ক্যানার',
-        duration: 4.4,
+        duration: 4.5,
         nextSceneIdx: 4,
         type: '3d',
         partKey: 'scanner',
@@ -703,21 +664,21 @@
       {
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
-        duration: 4.4,
+        duration: 4.5,
         nextSceneIdx: 5,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
         target: [0, 0.3, 0],
         lerpSpeed: 0.05,
-        calloutLabel: '3D সাইট ডেটা',
+        calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
       },
       {
-        id: 'brand_logo_scene',
-        shortName: 'লোগো সিন',
-        duration: 4.2,
+        id: 'logo_outro',
+        shortName: 'Saroar Alam Saboj',
+        duration: 5.0,
         nextSceneIdx: 0,
         type: 'logo',
         partKey: null,
@@ -725,8 +686,8 @@
         target: [0, 0.3, 0],
         lerpSpeed: 0.05,
         calloutLabel: '',
-        headline: 'Saroar alam saboj লোগো',
-        voiceover: 'ডিজিটাল সার্ভে ও ক্রিয়েটিভ স্টুডিও'
+        headline: 'Saroar Alam Saboj',
+        voiceover: 'Saroar Alam Saboj লোগো এনিমেশন'
       }
     ];
 
@@ -736,64 +697,52 @@
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
     const calloutLayer = document.getElementById('callout-layer');
     const stage = document.getElementById('reel-stage');
+    const fullBgEl = document.getElementById('full-bg');
     const container = document.getElementById('canvas-container');
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
     const geoMapCanvas = document.getElementById('geo-google-map-canvas');
-    const logoScene = document.getElementById('logo-scene');
-    const pngPickBtn = document.getElementById('png-pick-btn');
-    const pngFileInput = document.getElementById('png-file-input');
+    const logoCanvas = document.getElementById('logo-outro-canvas');
+    const logoCtx = logoCanvas.getContext('2d');
 
-    // জিও ম্যাপের দুটি কলআউট এলিমেন্ট (সিন ৩-এর ডিজাইনে)
-    const geoCalloutChandina = document.createElement('div');
-    geoCalloutChandina.className = 'callout-item';
-    geoCalloutChandina.innerHTML = `
+    // সিন ১-এর সিঙ্গেল ডাইনামিক কলআউট (একবারে শুধু একটি দেখাবে)
+    const geoSingleCallout = document.createElement('div');
+    geoSingleCallout.className = 'callout-item';
+    geoSingleCallout.innerHTML = `
       <div class="anchor-square"></div>
       <svg class="leader-svg" viewBox="0 0 68 52">
         <polyline class="leader-line" points="0,52 38,10 60,10" />
       </svg>
       <div class="callout-box">
-        <div class="callout-title">চান্দিনা উপজেলা</div>
+        <div class="callout-title" id="geo-single-callout-title">চান্দিনা উপজেলা</div>
       </div>
     `;
-    calloutLayer.appendChild(geoCalloutChandina);
+    calloutLayer.appendChild(geoSingleCallout);
+    const geoSingleCalloutTitle = document.getElementById('geo-single-callout-title');
 
-    const geoCalloutBazar = document.createElement('div');
-    geoCalloutBazar.className = 'callout-item';
-    geoCalloutBazar.innerHTML = `
-      <div class="anchor-square"></div>
-      <svg class="leader-svg" viewBox="0 0 68 52">
-        <polyline class="leader-line" points="0,52 38,10 60,10" />
-      </svg>
-      <div class="callout-box">
-        <div class="callout-title">${KADUTI_BAZAR_TARGET.titleBn}</div>
-      </div>
-    `;
-    calloutLayer.appendChild(geoCalloutBazar);
+    let lastGeoCalloutMode = '';
+    function setGeoSingleCalloutMode(mode) {
+      if (lastGeoCalloutMode === mode) return;
+      lastGeoCalloutMode = mode;
+      if (mode === 'chandina') {
+        geoSingleCalloutTitle.textContent = 'চান্দিনা উপজেলা';
+        geoSingleCallout.classList.add('visible');
+        triggerSmoothWhoosh('move', 0.8, 0.72);
+      } else if (mode === 'kaduti') {
+        geoSingleCalloutTitle.textContent = KADUTI_BAZAR_TARGET.titleBn;
+        geoSingleCallout.classList.add('visible');
+        triggerSmoothWhoosh('move', 0.8, 0.78);
+      } else {
+        geoSingleCallout.classList.remove('visible');
+      }
+    }
 
-    let customOverlayImage = null;
+    function positionGeoCalloutAtScreen(el, px, py, width, height) {
+      el.style.left = `${Math.min(Math.max(px, 24), width - 220)}px`;
+      el.style.top = `${Math.min(Math.max(py, 175), height - 120)}px`;
+    }
 
-    pngPickBtn.addEventListener('click', () => {
-      pngFileInput.click();
-    });
-
-    pngFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        if (typeof ev.target.result === 'string') {
-          const img = new Image();
-          img.onload = () => {
-            customOverlayImage = img;
-            setScene(0);
-          };
-          img.src = ev.target.result;
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
+    // ==================== জিও টাইল ও ১৭ সেকেন্ডের ম্যাপ অ্যানিমেশন ====================
     const tileCache = new Map();
     function lonLatToTileXY(lon, lat, z) {
       const n = Math.pow(2, z);
@@ -818,18 +767,33 @@
       return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     }
 
-    function positionGeoCalloutAtScreen(el, px, py, width, height) {
-      el.style.left = `${Math.min(Math.max(px, 24), width - 220)}px`;
-      el.style.top = `${Math.min(Math.max(py, 175), height - 120)}px`;
+    function computePolygonCentroidLonLat(coordsRing) {
+      let sumLon = 0;
+      let sumLat = 0;
+      const len = Math.max(1, coordsRing.length - 1);
+      for (let i = 0; i < len; i++) {
+        sumLon += coordsRing[i][0];
+        sumLat += coordsRing[i][1];
+      }
+      return { lon: sumLon / len, lat: sumLat / len };
     }
+
+    let trackingWhooshFired = false;
+    let descentWhooshFired = false;
 
     function drawGeoGoogleMapScene(ctx, width, height, sceneElapsed, globalTime) {
       ctx.clearRect(0, 0, width, height);
 
-      const props = CHANDINA_GEOJSON_FEATURE.properties || {};
-      const ring = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0] || [];
-      const chandinaLon = props.lon;
-      const chandinaLat = props.lat;
+      if (sceneElapsed < 0.3) {
+        trackingWhooshFired = false;
+        descentWhooshFired = false;
+      }
+
+      const props = CHANDINA_GEOJSON_FEATURE.properties;
+      const ring = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
+      const polyCenter = computePolygonCentroidLonLat(ring);
+      const chandinaLon = (props.lon + polyCenter.lon) * 0.5;
+      const chandinaLat = (props.lat + polyCenter.lat) * 0.5;
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
@@ -840,21 +804,33 @@
       let focusLat = chandinaLat;
       let zoomLevel = 11.4;
 
-      if (sceneElapsed <= 2.0) {
-        const p = easeInOutCubic(Math.min(sceneElapsed / 2.0, 1));
-        zoomLevel = 10.2 + p * 1.3;
+      if (sceneElapsed <= 4.2) {
+        const p = easeInOutCubic(Math.min(sceneElapsed / 2.6, 1));
+        zoomLevel = 10.4 + p * 1.25;
         focusLon = chandinaLon;
         focusLat = chandinaLat;
-      } else if (sceneElapsed <= 5.0) {
-        const p = easeInOutCubic(Math.min((sceneElapsed - 2.0) / 3.0, 1));
+      } else if (sceneElapsed <= 8.0) {
+        if (!trackingWhooshFired) {
+          trackingWhooshFired = true;
+          triggerSmoothWhoosh('move', 0.5, 0.9);
+        }
+        const p = easeInOutCubic(Math.min((sceneElapsed - 4.2) / 3.8, 1));
         focusLon = chandinaLon + (targetLon - chandinaLon) * p;
         focusLat = chandinaLat + (targetLat - chandinaLat) * p;
-        zoomLevel = 11.5 + p * 2.7;
+        zoomLevel = 11.65 + p * 2.75;
+      } else if (sceneElapsed <= 14.4) {
+        focusLon = targetLon;
+        focusLat = targetLat;
+        zoomLevel = 14.4;
       } else {
-        const p = easeInOutCubic(Math.min((sceneElapsed - 5.0) / 5.0, 1));
-        focusLon = targetLon + (chandinaLon - targetLon) * (p * 0.65);
-        focusLat = targetLat + (chandinaLat - targetLat) * (p * 0.65);
-        zoomLevel = 14.2 - p * 3.4;
+        if (!descentWhooshFired) {
+          descentWhooshFired = true;
+          triggerSmoothWhoosh('move', 0.5, 0.85);
+        }
+        const p = easeInOutCubic(Math.min((sceneElapsed - 14.4) / 2.6, 1));
+        focusLon = targetLon + (chandinaLon - targetLon) * (p * 0.55);
+        focusLat = targetLat + (chandinaLat - targetLat) * (p * 0.55);
+        zoomLevel = 14.4 - p * 3.2;
       }
 
       const intZoom = Math.floor(zoomLevel);
@@ -883,96 +859,496 @@
 
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
-            ctx.globalAlpha = 0.84;
+            ctx.globalAlpha = 0.85;
             ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 0.6, scalePxPerTile + 0.6);
             ctx.restore();
           }
 
-          // বিভিন্ন টোন কালারের জিও-গ্রিড টাইল শেড
-          const toneShift = ((Math.abs(tx * 3 + ty * 5) % 4) * 0.035);
-          ctx.fillStyle = `rgba(0, 240, 255, ${(0.03 + toneShift).toFixed(3)})`;
+          const toneShift = ((Math.abs(tx * 3 + ty * 5) % 4) * 0.03);
+          ctx.fillStyle = `rgba(0, 240, 255, ${(0.025 + toneShift).toFixed(3)})`;
           ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
 
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
           ctx.lineWidth = 1;
           ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
         }
       }
 
-      if (customOverlayImage && customOverlayImage.complete && customOverlayImage.naturalWidth > 0) {
-        ctx.save();
-        ctx.globalAlpha = 0.45;
-        ctx.drawImage(customOverlayImage, 0, 0, width, height);
-        ctx.restore();
-      }
-
-      // চান্দিনা উপজেলার বাউন্ডারি পলিগন: ফ্ল্যাট হলুদের বদলে বিভিন্ন টোন কালার (সায়ান-নীল-ভায়োলেট-টিল গ্রেডিয়েন্ট)
+      // চান্দিনা উপজেলার বর্ডার লাইন: হালকা কালো গ্রে কালি + তার উপরে সাদা কালির ট্রিম অ্যানিমেশন
       if (ring.length > 0) {
-        const bPt0 = projectLonLat(ring[0][0], ring[0][1]);
-        const bPt1 = projectLonLat(ring[Math.floor(ring.length / 2)][0], ring[Math.floor(ring.length / 2)][1]);
+        const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
+        let totalLen = 0;
+        for (let i = 1; i < pts.length; i++) {
+          totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        }
 
         ctx.save();
         ctx.beginPath();
-        ring.forEach(([lon, lat], idx) => {
-          const p = projectLonLat(lon, lat);
+        pts.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
 
-        const areaGrad = ctx.createLinearGradient(bPt0.x, bPt0.y, bPt1.x, bPt1.y);
-        areaGrad.addColorStop(0, 'rgba(0, 240, 255, 0.20)');
-        areaGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
-        areaGrad.addColorStop(1, 'rgba(129, 140, 248, 0.22)');
-        ctx.fillStyle = areaGrad;
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.11)';
         ctx.fill();
 
-        const borderGrad = ctx.createLinearGradient(bPt0.x, bPt0.y, bPt1.x, bPt1.y);
-        borderGrad.addColorStop(0, '#00f0ff');
-        borderGrad.addColorStop(0.35, '#38bdf8');
-        borderGrad.addColorStop(0.7, '#a78bfa');
-        borderGrad.addColorStop(1, '#2dd4bf');
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
 
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 12;
-        ctx.strokeStyle = borderGrad;
+        const trimGrow = Math.min(sceneElapsed / 2.2, 1);
+        const dashLen = Math.max(85, totalLen * 0.42 * trimGrow);
+        const gapLen = Math.max(45, totalLen * 0.18);
+        ctx.setLineDash([dashLen, gapLen]);
+        ctx.lineDashOffset = -globalTime * 130;
+
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3.2;
         ctx.stroke();
         ctx.restore();
       }
 
-      const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
-      const bazarPt = projectLonLat(targetLon, targetLat);
+      const baseChandinaPt = projectLonLat(chandinaLon, chandinaLat);
+      const baseBazarPt = projectLonLat(targetLon, targetLat);
 
-      // প্রথম কলআউট: চান্দিনা উপজেলার মাঝখানে (০ থেকে ২.৬ সেকেন্ড পর্যন্ত)
-      const showChandinaCallout = sceneElapsed <= 2.6;
-      geoCalloutChandina.classList.toggle('visible', showChandinaCallout);
-      if (showChandinaCallout) {
-        positionGeoCalloutAtScreen(geoCalloutChandina, chandinaPt.x, chandinaPt.y, width, height);
-      }
+      const chandinaMoveX = Math.cos(globalTime * 1.9) * 5.5;
+      const chandinaMoveY = Math.sin(globalTime * 2.3) * 4.2;
+      const chandinaLockedPt = {
+        x: baseChandinaPt.x + chandinaMoveX,
+        y: baseChandinaPt.y + chandinaMoveY
+      };
 
-      // কাদুটি বাজারে রাডার পালস ও দ্বিতীয় কলআউট (২.৬ সেকেন্ডের পর কাদুটি বাজারে গেলে)
-      if (sceneElapsed >= 2.2) {
-        const pulsePhase = (globalTime * 1.4) % 1;
+      const bazarMoveX = Math.cos(globalTime * 1.8) * 2.8;
+      const bazarMoveY = Math.sin(globalTime * 2.2) * 2.4;
+      const bazarLockedPt = {
+        x: baseBazarPt.x + bazarMoveX,
+        y: baseBazarPt.y + bazarMoveY
+      };
+
+      // চান্দিনা উপজেলার সেন্টার বরাবর ছোট একটি বৃত্ত
+      if (sceneElapsed <= 4.6) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(bazarPt.x, bazarPt.y, 10 + pulsePhase * 42, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - pulsePhase) * 0.85})`;
+        ctx.arc(chandinaLockedPt.x, chandinaLockedPt.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx.fill();
         ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
         ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(chandinaLockedPt.x, chandinaLockedPt.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
         ctx.restore();
       }
 
-      const showBazarCallout = sceneElapsed > 2.6;
-      geoCalloutBazar.classList.toggle('visible', showBazarCallout);
-      if (showBazarCallout) {
-        positionGeoCalloutAtScreen(geoCalloutBazar, bazarPt.x, bazarPt.y, width, height);
+      // চান্দিনা থেকে কাদুটি বাজার ট্র্যাকিং লাইন (4.2s - 8.0s)
+      if (sceneElapsed > 4.2 && sceneElapsed < 8.2) {
+        const trackP = easeInOutCubic(Math.min((sceneElapsed - 4.2) / 3.8, 1));
+        const curX = chandinaLockedPt.x + (bazarLockedPt.x - chandinaLockedPt.x) * trackP;
+        const curY = chandinaLockedPt.y + (bazarLockedPt.y - chandinaLockedPt.y) * trackP;
+
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.68)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(chandinaLockedPt.x, chandinaLockedPt.y);
+        ctx.lineTo(curX, curY);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // কাদুটি বাজারে সার্কেল ওয়েভ (7.9s থেকে) ও ঠিক সেন্টারে লক বৃত্ত
+      if (sceneElapsed >= 7.9) {
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const wavePhase = ((globalTime * 0.58 + rIdx * 0.33) % 1);
+          const radius = 7 + wavePhase * 52;
+          const alpha = (1 - wavePhase) * 0.42;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(bazarLockedPt.x, bazarLockedPt.y, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bazarLockedPt.x, bazarLockedPt.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(bazarLockedPt.x, bazarLockedPt.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (sceneElapsed >= 0.4 && sceneElapsed <= 4.15) {
+        setGeoSingleCalloutMode('chandina');
+        positionGeoCalloutAtScreen(geoSingleCallout, chandinaLockedPt.x, chandinaLockedPt.y, width, height);
+      } else if (sceneElapsed >= 8.0 && sceneElapsed <= 14.4) {
+        setGeoSingleCalloutMode('kaduti');
+        positionGeoCalloutAtScreen(geoSingleCallout, bazarLockedPt.x, bazarLockedPt.y, width, height);
+      } else {
+        setGeoSingleCalloutMode('none');
       }
     }
 
+    // ==================== শেষ সিন (৫ সেকেন্ড): Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    const LOGO_COLORS = {
+      leftViolet: '#8b2cf5',
+      centerViolet: '#8b2cf5',
+      deepTeal: '#006b76',
+      frameStroke: '#ffffff',
+      fbBlue: '#1877F2',
+      fbBlueMid: '#125ec7',
+      fbBlueDark: '#0b4394',
+      mint: '#5ce5be',
+      peach: '#f7af72',
+      coral: '#ec5337',
+      ink: '#ffffff',
+      birdRedLight: '#ff1000',
+      birdRedDeep: '#c80000',
+      birdGrey: '#9ca3af'
+    };
+    const BADGE_USERNAME = '@ Saroar Alam Saboj';
+
+    const logoFallbackCanvas = document.createElement('canvas');
+    logoFallbackCanvas.width = 320;
+    logoFallbackCanvas.height = 320;
+    (() => {
+      const fctx = logoFallbackCanvas.getContext('2d');
+      const grad = fctx.createLinearGradient(0, 0, 320, 320);
+      grad.addColorStop(0, '#1d4ed8');
+      grad.addColorStop(0.55, '#6d28d9');
+      grad.addColorStop(1, '#0f766e');
+      fctx.fillStyle = grad;
+      fctx.fillRect(0, 0, 320, 320);
+      fctx.fillStyle = '#f8fafc';
+      fctx.beginPath();
+      fctx.arc(160, 118, 52, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.beginPath();
+      fctx.moveTo(64, 290);
+      fctx.bezierCurveTo(64, 212, 110, 186, 160, 186);
+      fctx.bezierCurveTo(210, 186, 256, 212, 256, 290);
+      fctx.closePath();
+      fctx.fill();
+    })();
+
+    let activeLogoPhoto = logoFallbackCanvas;
+    (() => {
+      try {
+        const saved = localStorage.getItem('saroar_saved_profile_photo');
+        if (saved) {
+          const img = new Image();
+          img.onload = () => { activeLogoPhoto = img; };
+          img.src = saved;
+          return;
+        }
+      } catch (e) {}
+      const files = ['saroar01.png', 'saroar01.jpg', 'saroar01.jpeg', 'saroar01.webp', 'photo.jpg', 'photo.png'];
+      let i = 0;
+      const tryNext = () => {
+        if (i >= files.length) return;
+        const img = new Image();
+        img.onload = () => { activeLogoPhoto = img; };
+        img.onerror = () => { i += 1; tryNext(); };
+        img.src = files[i];
+      };
+      tryNext();
+    })();
+
+    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerpL = (a, b, t) => a + (b - a) * t;
+    const easeInOutL = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutSinL = (t) => Math.sin((t * Math.PI) / 2);
+
+    function drawLogoBg(w, h, norm) {
+      const ph = norm * Math.PI * 2;
+      const sx = Math.sin(ph) * w * 0.22;
+      const sy = Math.cos(ph) * h * 0.06;
+      const g = logoCtx.createLinearGradient(sx, 0, w + sx, h);
+      g.addColorStop(0, LOGO_COLORS.leftViolet);
+      g.addColorStop(clampL(0.52 + Math.sin(ph) * 0.15, 0.25, 0.78), LOGO_COLORS.centerViolet);
+      g.addColorStop(1, LOGO_COLORS.deepTeal);
+      logoCtx.fillStyle = g;
+      logoCtx.fillRect(0, 0, w, h);
+
+      const rg = logoCtx.createRadialGradient(
+        w * 0.85 + sx,
+        h * 0.52 - sy,
+        12,
+        w * 0.78 + sx,
+        h * 0.52 - sy,
+        Math.max(w, h) * 0.52
+      );
+      rg.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
+      rg.addColorStop(1, 'rgba(0, 107, 118, 0)');
+      logoCtx.fillStyle = rg;
+      logoCtx.fillRect(0, 0, w, h);
+    }
+
+    function drawFacebookIcon(circleR) {
+      const s = circleR / 24;
+      logoCtx.save();
+      logoCtx.scale(s, s);
+      logoCtx.fillStyle = '#ffffff';
+      logoCtx.beginPath();
+      logoCtx.moveTo(4.0, 24);
+      logoCtx.lineTo(4.0, 2.8);
+      logoCtx.lineTo(10.6, 2.8);
+      logoCtx.lineTo(11.6, -4.0);
+      logoCtx.lineTo(4.0, -4.0);
+      logoCtx.lineTo(4.0, -8.2);
+      logoCtx.bezierCurveTo(4.0, -10.3, 4.7, -11.7, 7.6, -11.7);
+      logoCtx.lineTo(11.8, -11.7);
+      logoCtx.lineTo(11.8, -17.8);
+      logoCtx.bezierCurveTo(11.0, -17.9, 8.5, -18.1, 5.6, -18.1);
+      logoCtx.bezierCurveTo(-0.5, -18.1, -4.5, -14.3, -4.5, -7.6);
+      logoCtx.lineTo(-4.5, -4.0);
+      logoCtx.lineTo(-10.6, -4.0);
+      logoCtx.lineTo(-10.6, 2.8);
+      logoCtx.lineTo(-4.5, 2.8);
+      logoCtx.lineTo(-4.5, 24);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+    }
+
+    function drawLogoBirdsFlock(cx, cy, w, baseScale, norm) {
+      if (norm < 0.22 || norm > 0.96) return;
+      const t = clampL((norm - 0.22) / 0.74, 0, 1);
+      const travel = lerpL(t, easeOutSinL(t), 0.35);
+      const flockX = lerpL(cx + 42 * baseScale, cx + w * 0.56, travel);
+      const flockY = lerpL(cy - 16 * baseScale, cy - 92 * baseScale, travel) + Math.sin(t * Math.PI * 7) * 6 * baseScale;
+      const alpha = clampL(t / 0.12, 0, 1) * (1 - Math.pow(clampL((t - 0.65) / 0.35, 0, 1), 1.3));
+      if (alpha <= 0.01) return;
+
+      const flap = Math.sin(t * Math.PI * 18);
+      const s = baseScale * 0.76 * lerpL(1.06, 0.05, Math.pow(t, 0.92));
+
+      logoCtx.save();
+      logoCtx.translate(flockX, flockY);
+      logoCtx.scale(s, s);
+      logoCtx.globalAlpha *= alpha;
+
+      logoCtx.save();
+      logoCtx.translate(-52, -2 + flap * 3.5);
+      logoCtx.scale(0.68, 0.68);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-14, -12);
+      logoCtx.quadraticCurveTo(-2, -4, 14, 0);
+      logoCtx.quadraticCurveTo(-2, 5, -12, 16);
+      logoCtx.quadraticCurveTo(-5, 3, -4, 0);
+      logoCtx.quadraticCurveTo(-5, -4, -14, -12);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.translate(-22, 4 - flap * 3);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-16, -15);
+      logoCtx.quadraticCurveTo(-1, -4, 16, 1);
+      logoCtx.quadraticCurveTo(-2, 7, -14, 20);
+      logoCtx.quadraticCurveTo(-6, 4, -5, 1);
+      logoCtx.quadraticCurveTo(-6, -4, -16, -15);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.rotate(-0.06 * flap);
+      logoCtx.fillStyle = LOGO_COLORS.birdGrey;
+      logoCtx.beginPath();
+      logoCtx.moveTo(10, -40);
+      logoCtx.bezierCurveTo(32, -36, 40, -8, 60, 4);
+      logoCtx.bezierCurveTo(44, 14, 30, -4, 10, -40);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.fillStyle = LOGO_COLORS.birdRedDeep;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-4, 14);
+      logoCtx.bezierCurveTo(14, 36, 42, 24, 66, 2);
+      logoCtx.bezierCurveTo(86, -14, 108, -16, 122, -10);
+      logoCtx.bezierCurveTo(100, -10, 82, 4, 62, 22);
+      logoCtx.bezierCurveTo(34, 46, 6, 36, -4, 14);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.rotate(0.08 * flap);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-24, -36);
+      logoCtx.bezierCurveTo(4, -44, 24, -6, 56, 4);
+      logoCtx.bezierCurveTo(68, 7, 80, 4, 90, -2);
+      logoCtx.bezierCurveTo(72, 12, 46, 16, 26, 2);
+      logoCtx.bezierCurveTo(8, -12, -4, -34, -24, -36);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.restore();
+    }
+
+    function drawLogoOutroScene(cx, cy, w, h, norm) {
+      const baseScale = Math.min(w / 360, h / 640) * 0.92;
+      drawLogoBg(w, h, norm);
+
+      let photoT = 0;
+      if (norm >= 0.18 && norm < 0.42) {
+        photoT = (norm - 0.18) / 0.24;
+      } else if (norm >= 0.42 && norm < 0.86) {
+        photoT = 1;
+      } else if (norm >= 0.86) {
+        photoT = 1 - (norm - 0.86) / 0.14;
+      }
+
+      const scene1Scale = baseScale * 0.42;
+      const badgeScale = baseScale * 0.92;
+      const p = easeInOutL(photoT);
+
+      logoCtx.save();
+      logoCtx.translate(cx, cy);
+      logoCtx.scale(scene1Scale, scene1Scale);
+
+      const mintSpin = norm * Math.PI * 11;
+      logoCtx.strokeStyle = LOGO_COLORS.mint;
+      logoCtx.lineWidth = 14;
+      logoCtx.lineCap = 'round';
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
+      logoCtx.stroke();
+
+      const peachSpin = norm * Math.PI * 9;
+      logoCtx.strokeStyle = LOGO_COLORS.peach;
+      logoCtx.lineWidth = 16;
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
+      logoCtx.stroke();
+
+      const coralWave = Math.sin(norm * Math.PI * 12) * lerpL(24, 14, p);
+      const coralSwing = Math.cos(norm * Math.PI * 10) * lerpL(14, 10, p);
+      logoCtx.strokeStyle = LOGO_COLORS.coral;
+      logoCtx.lineWidth = 10;
+      logoCtx.beginPath();
+      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
+      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
+      logoCtx.stroke();
+      logoCtx.restore();
+
+      if (photoT > 0.01) {
+        const r = lerpL(42, 112, p);
+        logoCtx.save();
+        logoCtx.translate(cx, cy);
+        logoCtx.scale(scene1Scale * lerpL(0.55, 1, p), scene1Scale * lerpL(0.55, 1, p));
+        logoCtx.globalAlpha *= clampL(p * 1.25);
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.fillStyle = '#1e1b4b';
+        logoCtx.fill();
+
+        logoCtx.save();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.clip();
+        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+        logoCtx.restore();
+
+        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+        logoCtx.lineWidth = 6.5;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.stroke();
+        logoCtx.restore();
+      }
+
+      drawLogoBirdsFlock(cx, cy, w, baseScale, norm);
+
+      const badgeAlpha = 1 - clampL(photoT * 1.8);
+      if (badgeAlpha > 0.01) {
+        const circleR = 34;
+        const barHeight = 44;
+        const fontSize = 18.5;
+
+        logoCtx.save();
+        logoCtx.translate(cx, cy);
+        logoCtx.scale(badgeScale, badgeScale);
+        logoCtx.globalAlpha *= badgeAlpha;
+        logoCtx.translate(0, -photoT * 26);
+        logoCtx.scale(lerpL(1, 0.72, photoT), lerpL(1, 0.72, photoT));
+
+        logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
+        const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
+        const fullBarWidth = circleR * 0.85 + textWidth + 34;
+        const totalWidth = circleR * 2 + (fullBarWidth - circleR * 0.35);
+        const circleCenterX = -totalWidth / 2 + circleR;
+        const barLeftX = circleCenterX;
+
+        const badgeGrad = logoCtx.createLinearGradient(circleCenterX - circleR, 0, circleCenterX + fullBarWidth, 0);
+        badgeGrad.addColorStop(0, LOGO_COLORS.fbBlue);
+        badgeGrad.addColorStop(0.55, LOGO_COLORS.fbBlueMid);
+        badgeGrad.addColorStop(1, LOGO_COLORS.fbBlueDark);
+
+        logoCtx.fillStyle = badgeGrad;
+        logoCtx.fillRect(barLeftX, -barHeight / 2, fullBarWidth, barHeight);
+
+        logoCtx.fillStyle = LOGO_COLORS.ink;
+        logoCtx.textAlign = 'left';
+        logoCtx.textBaseline = 'middle';
+        logoCtx.fillText(BADGE_USERNAME, circleCenterX + circleR + 14, 1);
+
+        logoCtx.save();
+        logoCtx.translate(circleCenterX, 0);
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+        logoCtx.fillStyle = LOGO_COLORS.fbBlue;
+        logoCtx.fill();
+
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+        logoCtx.clip();
+        drawFacebookIcon(circleR);
+        logoCtx.restore();
+
+        logoCtx.restore();
+      }
+    }
+
+    // ==================== টাইটেল ও ক্যাপশন ====================
     let currentSceneIdx = 0;
     let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration || 10.0;
+    let currentSceneDuration = SCENES[0].duration;
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1002,7 +1378,7 @@
     let voChunks = [];
     let currentChunkIdx = -1;
     let chunkTimer = 0;
-    const CHUNK_DURATION = 1.1;
+    const CHUNK_DURATION = 1.15;
 
     function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
@@ -1010,9 +1386,7 @@
       for (let i = 0; i < words.length; i += 2) {
         voChunks.push(words.slice(i, i + 2));
       }
-      if (!voChunks.length) {
-        voChunks = [[]];
-      }
+      if (!voChunks.length) voChunks = [[]];
       currentChunkIdx = 0;
       chunkTimer = 0;
       showVoiceoverChunk(voChunks[0]);
@@ -1053,6 +1427,7 @@
       };
     }
 
+    // ==================== Three.js 3D জরিপ সিন ====================
     const initSize = getStageSize();
     const scene = new THREE.Scene();
 
@@ -1068,9 +1443,7 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
 
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
-    scene.add(ambientLight);
-
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
     directionalLight.position.set(6, 11, 7);
     scene.add(directionalLight);
@@ -1115,7 +1488,6 @@
 
     function createModernSvgCameraUnit(scale = 1) {
       const camUnit = new THREE.Group();
-
       const bodyGeo = new THREE.BoxGeometry(0.4 * scale, 0.32 * scale, 0.3 * scale);
       const sleekDarkMat = new THREE.MeshStandardMaterial({
         color: 0x111827,
@@ -1148,7 +1520,6 @@
 
     function createSmoothDroneFan(radius = 0.2) {
       const fanGroup = new THREE.Group();
-
       const hub = new THREE.Mesh(
         new THREE.CylinderGeometry(0.032, 0.032, 0.03, 16),
         new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.25, metalness: 0.6 })
@@ -1160,18 +1531,8 @@
         roughness: 0.3,
         metalness: 0.55
       });
-
-      const blade1 = new THREE.Mesh(
-        new THREE.BoxGeometry(radius * 1.95, 0.008, 0.032),
-        bladeMat
-      );
-      fanGroup.add(blade1);
-
-      const blade2 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.032, 0.008, radius * 1.95),
-        bladeMat
-      );
-      fanGroup.add(blade2);
+      fanGroup.add(new THREE.Mesh(new THREE.BoxGeometry(radius * 1.95, 0.008, 0.032), bladeMat));
+      fanGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, radius * 1.95), bladeMat));
 
       const guardRing = new THREE.Mesh(
         new THREE.RingGeometry(radius * 0.92, radius, 28),
@@ -1217,7 +1578,6 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(String(num), x + cw / 2, y + ch / 2 + 2);
-
           num += 1;
         }
       }
@@ -1271,17 +1631,8 @@
       transparent: true,
       opacity: 0.94
     });
-    const nanoHaloMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.34
-    });
 
-    const fullSpanW = 36.0;
-    const fullSpanD = 36.0;
-    const gridCols = 28;
-    const gridRows = 28;
-    const fullPlotField = createFullScreenPlotGridMesh(fullSpanW, fullSpanD, gridCols, gridRows, 120);
+    const fullPlotField = createFullScreenPlotGridMesh(36.0, 36.0, 28, 28, 120);
     fullPlotField.position.y = 0;
     siteGroup.add(fullPlotField);
 
@@ -1294,10 +1645,7 @@
 
     const nanoPulses = [];
     [-2.2, 0, 2.2].forEach((zPos, idx) => {
-      const pulse = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.012, 0.04),
-        nanoCoreMat
-      );
+      const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.04), nanoCoreMat);
       pulse.position.set(-3.0, 0.015, zPos);
       siteGroup.add(pulse);
       nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
@@ -1337,11 +1685,10 @@
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0.8, 2.45, 0.6);
 
-    const droneBody = new THREE.Mesh(
+    droneGroup.add(new THREE.Mesh(
       new THREE.BoxGeometry(0.54, 0.13, 0.34),
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.7 })
-    );
-    droneGroup.add(droneBody);
+    ));
 
     const droneTopPlate = new THREE.Mesh(
       new THREE.BoxGeometry(0.34, 0.025, 0.2),
@@ -1350,10 +1697,7 @@
     droneTopPlate.position.set(0, 0.072, 0);
     droneGroup.add(droneTopPlate);
 
-    const droneTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(0.56, 0.02, 0.05),
-      nanoCoreMat
-    );
+    const droneTrim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.02, 0.05), nanoCoreMat);
     droneTrim.position.set(0, 0.02, 0.16);
     droneGroup.add(droneTrim);
 
@@ -1416,6 +1760,7 @@
 
     siteGroup.add(scannerGroup);
 
+    // 3D সিনগুলোর সিঙ্গেল কলআউট
     const calloutEls = {};
     SCENES.forEach((sc, idx) => {
       if (!sc.partKey) return;
@@ -1432,7 +1777,7 @@
       `;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
-        setScene(idx);
+        setScene(idx, true);
       });
       calloutLayer.appendChild(el);
       calloutEls[sc.partKey] = el;
@@ -1442,14 +1787,19 @@
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
-    function syncGeoMapCanvasSize() {
-      const stageW = mapPngZStage.clientWidth || window.innerWidth * 1.24;
-      const stageH = mapPngZStage.clientHeight || window.innerHeight * 1.24;
+    function syncAllCanvasSizes() {
+      const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const stageW = mapPngZStage.clientWidth || width * 1.24;
+      const stageH = mapPngZStage.clientHeight || height * 1.24;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
-      const ctx = geoMapCanvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      logoCanvas.width = Math.max(1, Math.floor(width * dpr));
+      logoCanvas.height = Math.max(1, Math.floor(height * dpr));
+      logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function triggerStageBounce() {
@@ -1458,7 +1808,7 @@
       stage.classList.add('bounce-switch');
     }
 
-    function setScene(idx, withBounce = false) {
+    function setScene(idx, withBounce = true) {
       currentSceneIdx = idx;
       sceneTimer = 0;
       const sc = SCENES[idx];
@@ -1467,7 +1817,9 @@
         triggerStageBounce();
       }
 
-      currentSceneDuration = sc.duration || 4.4;
+      triggerSmoothWhoosh(sc.type === 'logo' ? 'logo' : 'move', 0.45, 0.9);
+
+      currentSceneDuration = sc.duration;
       desiredCamPos.set(...sc.camPos);
       desiredTarget.set(...sc.target);
       currentLerpSpeed = sc.lerpSpeed || 0.055;
@@ -1478,33 +1830,44 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
-      const isMapPng = sc.type === 'map_png';
-      const isLogoScene = sc.type === 'logo';
+      const isMapGeo = sc.type === 'map_geo';
+      const isLogo = sc.type === 'logo';
 
-      mapPngScene.classList.toggle('active', isMapPng);
-      logoScene.classList.toggle('active', isLogoScene);
+      mapPngScene.classList.toggle('active', isMapGeo);
+      logoCanvas.classList.toggle('active', isLogo);
 
-      container.style.opacity = (!isMapPng && !isLogoScene) ? '1' : '0';
-      container.classList.toggle('hidden-scene', isMapPng || isLogoScene);
+      container.style.opacity = (!isMapGeo && !isLogo) ? '1' : '0';
+      container.classList.toggle('hidden-scene', isMapGeo || isLogo);
 
-      if (!isMapPng) {
-        geoCalloutChandina.classList.remove('visible');
-        geoCalloutBazar.classList.remove('visible');
+      if (isLogo) {
+        fullBgEl.style.background = 'linear-gradient(135deg, #8b2cf5 0%, #8b2cf5 52%, #006b76 100%)';
       } else {
-        syncGeoMapCanvasSize();
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%)';
+      }
+
+      if (!isMapGeo) {
+        setGeoSingleCalloutMode('none');
+      } else {
+        lastGeoCalloutMode = '';
       }
 
       Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', !isMapPng && !isLogoScene && key === sc.partKey);
+        calloutEls[key].classList.toggle('visible', !isMapGeo && !isLogo && key === sc.partKey);
       });
+
+      syncAllCanvasSizes();
     }
 
     const tempVec = new THREE.Vector3();
     function updateCallouts() {
       const { width, height } = getStageSize();
+      const activeKey = SCENES[currentSceneIdx].partKey;
       Object.keys(anchors).forEach((key) => {
         const el = calloutEls[key];
-        if (!el || !el.classList.contains('visible')) return;
+        if (!el) return;
+        const shouldShow = (key === activeKey) && SCENES[currentSceneIdx].type === '3d';
+        el.classList.toggle('visible', shouldShow);
+        if (!shouldShow) return;
         anchors[key].getWorldPosition(tempVec);
         tempVec.project(camera);
         const x = (tempVec.x * 0.5 + 0.5) * width;
@@ -1519,7 +1882,7 @@
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      syncGeoMapCanvasSize();
+      syncAllCanvasSizes();
     }
 
     window.addEventListener('resize', handleResize);
@@ -1588,11 +1951,10 @@
         const nextIdx = typeof activeScene.nextSceneIdx === 'number'
           ? activeScene.nextSceneIdx
           : (currentSceneIdx + 1) % SCENES.length;
-        const shouldBounce = activeScene.id === 'map_png_z_anim';
-        setScene(nextIdx, shouldBounce);
+        setScene(nextIdx, true);
       }
 
-      if (activeScene.type === 'map_png') {
+      if (activeScene.type === 'map_geo') {
         const stageW = mapPngZStage.clientWidth || window.innerWidth * 1.24;
         const stageH = mapPngZStage.clientHeight || window.innerHeight * 1.24;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1604,37 +1966,40 @@
         let translateYpx = 0;
         let zAxisPx = 0;
 
-        if (sceneTimer <= 2.0) {
-          const p = easeInOutCubic(Math.min(sceneTimer / 2.0, 1));
-          scaleVal = 0.88 + p * 0.22;
-          translateYpx = 42 - p * 68;
-          zAxisPx = p * 28;
-        } else if (sceneTimer <= 5.0) {
-          const p = easeInOutCubic(Math.min((sceneTimer - 2.0) / 3.0, 1));
-          scaleVal = 1.10 + p * 0.14;
-          translateYpx = -26 - p * 18;
-          zAxisPx = 28 + p * 22;
+        if (sceneTimer <= 4.2) {
+          const p = easeInOutCubic(Math.min(sceneTimer / 2.6, 1));
+          scaleVal = 0.90 + p * 0.18;
+          translateYpx = 34 - p * 52;
+          zAxisPx = p * 22;
+        } else if (sceneTimer <= 14.4) {
+          const p = easeInOutCubic(Math.min((sceneTimer - 4.2) / 3.8, 1));
+          scaleVal = 1.08 + p * 0.14;
+          translateYpx = -18 - p * 14;
+          zAxisPx = 22 + p * 20;
         } else {
-          const p = easeInOutCubic(Math.min((sceneTimer - 5.0) / 5.0, 1));
-          scaleVal = 1.24 - p * 0.46;
-          translateYpx = -44 + p * 64;
-          zAxisPx = 50 - p * 65;
+          const p = easeInOutCubic(Math.min((sceneTimer - 14.4) / 2.6, 1));
+          scaleVal = 1.22 - p * 0.42;
+          translateYpx = -32 + p * 52;
+          zAxisPx = 42 - p * 55;
         }
 
         const tiltAngleDeg = 10;
-        const gentleSpinDeg = Math.sin(sceneTimer * 0.75) * 4.5 + (sceneTimer / 10) * 6.0;
+        const gentleSpinDeg = Math.sin(sceneTimer * 0.6) * 3.8 + (sceneTimer / 17) * 5.0;
 
         mapPngZStage.style.transform =
           `translate3d(0px, ${translateYpx.toFixed(1)}px, ${zAxisPx.toFixed(1)}px) ` +
           `rotateX(${tiltAngleDeg}deg) rotateY(${tiltAngleDeg * 0.65}deg) rotateZ(${gentleSpinDeg.toFixed(2)}deg) ` +
           `scale(${scaleVal.toFixed(4)})`;
+      } else if (activeScene.type === 'logo') {
+        const { width: w, height: h } = getStageSize();
+        const logoNorm = clampL(sceneTimer / currentSceneDuration, 0, 1);
+        drawLogoOutroScene(w * 0.5, h * 0.5, w, h, logoNorm);
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
       const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
 
-      nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
         p.mesh.position.x = ((t * p.speed + p.offset) % 6.4) - 3.2;
       });
@@ -1651,15 +2016,17 @@
       scannerSvgCamera.rotation.y += delta * 1.8;
       pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
 
-      camera.position.lerp(desiredCamPos, currentLerpSpeed);
-      controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
-      controls.update();
-      updateCallouts();
-      renderer.render(scene, camera);
+      if (activeScene.type === '3d') {
+        camera.position.lerp(desiredCamPos, currentLerpSpeed);
+        controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
+        controls.update();
+        updateCallouts();
+        renderer.render(scene, camera);
+      }
     }
 
-    syncGeoMapCanvasSize();
-    setScene(0);
+    syncAllCanvasSizes();
+    setScene(0, false);
     animate();
   </script>
 </body>
