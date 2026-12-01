@@ -140,14 +140,14 @@
       pointer-events: none;
     }
 
-    /* সিন ১ ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
+    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
     #map-png-scene {
       position: absolute;
       inset: 0;
       z-index: 5;
       opacity: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, #0e2442 0%, #060a12 82%);
+      background: #060a12;
       overflow: hidden;
       perspective: 1100px;
       transition: opacity 0.25s ease;
@@ -160,9 +160,9 @@
 
     #map-png-z-stage {
       position: absolute;
-      inset: -45%;
-      width: 190%;
-      height: 190%;
+      inset: -55%;
+      width: 210%;
+      height: 210%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -172,12 +172,12 @@
     }
 
     #map-png-img {
-      width: 64%;
-      height: 64%;
-      object-fit: contain;
-      border-radius: 10px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), 0 0 26px rgba(0, 240, 255, 0.22);
-      border: 1.5px solid rgba(0, 240, 255, 0.42);
+      width: 56%;
+      height: 56%;
+      object-fit: cover;
+      border-radius: 0;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      border: none;
       display: block;
     }
 
@@ -188,10 +188,10 @@
       pointer-events: none;
       background: linear-gradient(
         to bottom,
-        rgba(6, 10, 18, 0.78) 0%,
-        rgba(6, 10, 18, 0.06) 25%,
-        rgba(6, 10, 18, 0.06) 75%,
-        rgba(6, 10, 18, 0.82) 100%
+        rgba(6, 10, 18, 0.52) 0%,
+        rgba(6, 10, 18, 0.04) 24%,
+        rgba(6, 10, 18, 0.04) 76%,
+        rgba(6, 10, 18, 0.58) 100%
       );
     }
 
@@ -492,7 +492,7 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/5</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">6.5s</span>
+      <span id="hud-time-label" class="hud-time">7.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
@@ -513,14 +513,13 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // সরাসরি map.jpg সোর্স সেট করা হয়েছে
     const MAP_IMAGE_SRC = './map.jpg';
 
     const SCENES = [
       {
         id: 'map_png_z_anim',
         shortName: 'map.jpg',
-        duration: 6.5,
+        duration: 7.0,
         nextSceneIdx: 1,
         type: 'map_png',
         partKey: null,
@@ -623,7 +622,7 @@
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration || 6.5;
+    let currentSceneDuration = SCENES[0].duration || 7.0;
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1110,7 +1109,7 @@
       mapPngScene.classList.toggle('active', isMapPng);
 
       if (isMapPng) {
-        mapPngZStage.style.transform = 'translateZ(0) scale(1.0) rotateZ(0deg)';
+        mapPngZStage.style.transform = 'translateZ(0) scale(1.15) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1204,11 +1203,12 @@
         setScene(nextIdx);
       }
 
-      // সিন ১ (map.jpg): জেড মোড রোটেশন (rotateZ) + জুম ইন-আউট (scale)
+      // সিন ১ (7.0s): পুরো স্ক্রিনজুড়ে স্মুথ জুম ইন-আউট + জেড-অক্ষের রোটেশন
       if (activeScene.type === 'map_png') {
-        const zoomWave = (Math.sin(sceneTimer * 1.45) + 1) * 0.5;
-        const scaleVal = 0.88 + zoomWave * 0.62;
-        const zRotDeg = Math.sin(sceneTimer * 0.9) * 26.0;
+        const progress = Math.min(sceneTimer / currentSceneDuration, 1);
+        const eased = 0.5 - 0.5 * Math.cos(progress * Math.PI * 2);
+        const scaleVal = 1.12 + eased * 0.34;
+        const zRotDeg = Math.sin(progress * Math.PI * 2) * 14.0;
         mapPngZStage.style.transform = `translateZ(0) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
       }
 
