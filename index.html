@@ -143,12 +143,12 @@
       pointer-events: auto;
     }
 
-    /* রোটেশন ও জুম-ইন করার সময় কোণা যাতে ফাঁকা না হয় তাই কিছুটা বড় র‍্যাপার */
+    /* হালকা Z-রোটেশন ও উপরের দিকে জুমের জন্য প্রশস্ত র‍্যাপার */
     #geo-map-rotator {
       position: absolute;
-      inset: -14%;
-      width: 128%;
-      height: 128%;
+      inset: -18%;
+      width: 136%;
+      height: 136%;
       transform-origin: 50% 50%;
       will-change: transform;
     }
@@ -159,13 +159,39 @@
       filter: contrast(1.06) brightness(0.92);
     }
 
-    /* নিয়ন জিও বাউন্ডারি লাইন গ্লো ইফেক্ট */
+    /* নিয়ন জিও বাউন্ডারি লাইন ও ডেটা পালস গ্লো */
     .neon-geo-outer {
       filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 18px rgba(0, 240, 255, 0.85));
     }
 
-    .neon-geo-core {
-      filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px #00f0ff);
+    .neon-geo-pulse {
+      filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 14px #00f0ff);
+    }
+
+    /* কাদুটি ম্যাপ পিন লেবেল */
+    .kaduti-map-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.9);
+      border: 1.5px solid var(--highlight-yellow);
+      color: #f8fafc;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(255, 210, 76, 0.45), 0 4px 14px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+    }
+
+    .kaduti-pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--highlight-yellow);
+      box-shadow: 0 0 10px var(--highlight-yellow);
     }
 
     /* জিও ম্যাপ সিনের ওপর টপ ও বটম ভিনিয়েট */
@@ -502,9 +528,9 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- আলাদা জিও ম্যাপ সিন (আলতো রোটেশন + জুম ইন + উজ্জ্বল নিয়ন জিও লাইন) -->
+    <!-- আলাদা জিও ম্যাপ সিন (বর্ডার ডেটা পালস + হালকা Z-রোটেশন + উপরের দিকে জুম + কাদুটি শো) -->
     <div id="geo-map-scene">
-      <div class="geo-badge-card">চান্দিনা উপজেলা • GeoCode: 21927</div>
+      <div class="geo-badge-card">চান্দিনা উপজেলা • GeoCode: 21927 • কাদুটি</div>
       <div id="geo-map-rotator">
         <div id="leaflet-map"></div>
       </div>
@@ -678,7 +704,7 @@
       {
         id: 'chandina_geo_map',
         shortName: 'জিও ম্যাপ',
-        duration: 5.2,
+        duration: 7.0,
         type: 'geomap',
         partKey: null,
         camPos: [3.6, 4.4, 3.8],
@@ -686,7 +712,7 @@
         lerpSpeed: 0.12,
         calloutLabel: '',
         headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'সম্পূর্ণ জিও ম্যাপ ও প্রশাসনিক সীমানা চিহ্নিত'
+        voiceover: 'কাদুটি ও চান্দিনা সীমানায় ডেটা পালস ও প্রশাসনিক ম্যাপ'
       },
       {
         id: 'scanner_3d',
@@ -726,7 +752,7 @@
     const geoMapScene = document.getElementById('geo-map-scene');
     const geoMapRotator = document.getElementById('geo-map-rotator');
 
-    // আলাদা জিও ম্যাপ (Leaflet + নিয়ন জিও বাউন্ডারি লাইন) সেটআপ
+    // আলাদা জিও ম্যাপ (Leaflet + চান্দিনা বর্ডার ডেটা পালস + কাদুটি শো) সেটআপ
     const leafletMap = L.map('leaflet-map', {
       zoomControl: false,
       attributionControl: false
@@ -736,28 +762,28 @@
       maxZoom: 19
     }).addTo(leafletMap);
 
-    // বাইরের নিয়ম গ্লো আউটার লেয়ার
+    // বর্ডারের নিয়ম গ্লো লাইন
     const chandinaNeonOuterLayer = L.geoJSON(chandinaGeojson, {
       style: {
         color: '#00f0ff',
-        weight: 8,
-        opacity: 0.42,
+        weight: 6,
+        opacity: 0.45,
         fillColor: '#00f0ff',
         fillOpacity: 0.14,
         className: 'neon-geo-outer'
       }
     }).addTo(leafletMap);
 
-    // ভেতরের উজ্জ্বল নিয়ম কোর লাইন (যেটি খুব স্লো হয়ে ঘুরবে)
-    const chandinaNeonCoreLayer = L.geoJSON(chandinaGeojson, {
+    // বর্ডার লাইনের ওপর চলমান ডেটা পালস লেয়ার
+    const chandinaDataPulseLayer = L.geoJSON(chandinaGeojson, {
       style: {
-        color: '#e0f2fe',
-        weight: 2.6,
+        color: '#ffffff',
+        weight: 3.2,
         opacity: 0.98,
-        dashArray: '16 8',
+        dashArray: '14 26',
         dashOffset: '0',
         fillOpacity: 0,
-        className: 'neon-geo-core'
+        className: 'neon-geo-pulse'
       },
       onEachFeature: (feature, layer) => {
         const p = feature.properties;
@@ -768,6 +794,15 @@
         );
       }
     }).addTo(leafletMap);
+
+    // কাদুটি লোকেশন পিন/লেবেল শো
+    const kadutiIcon = L.divIcon({
+      className: '',
+      html: `<div class="kaduti-map-pin"><span class="kaduti-pin-dot"></span><span>কাদুটি</span></div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
+    });
+    L.marker([23.443272719875775, 90.950593536012093], { icon: kadutiIcon }).addTo(leafletMap);
 
     leafletMap.fitBounds(chandinaNeonOuterLayer.getBounds(), { padding: [55, 55] });
 
@@ -1245,7 +1280,7 @@
     let sceneTimer = 0;
     let currentSceneDuration = SCENES[0].duration || 4.4;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
-    let neonDashOffset = 0;
+    let dataPulseOffset = 0;
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
@@ -1269,7 +1304,7 @@
       container.classList.toggle('hidden-scene', isGeoMap);
 
       if (isGeoMap) {
-        geoMapRotator.style.transform = 'scale(1.0) rotate(0deg)';
+        geoMapRotator.style.transform = 'translateY(0%) scale(1.0) rotate(0deg)';
         setTimeout(() => {
           leafletMap.invalidateSize();
           leafletMap.fitBounds(chandinaNeonOuterLayer.getBounds(), { padding: [55, 55] });
@@ -1335,21 +1370,22 @@
 
       const activeScene = SCENES[currentSceneIdx];
 
-      // জিও ম্যাপ সিনের আলতো রোটেশন + জুম ইন + উজ্জ্বল নিয়ন জিও লাইন অ্যানিমেশন
+      // জিও ম্যাপ সিন: বর্ডার ডেটা পালস + হালকা Z-রোটেশন + উপরের দিকে জুম
       if (activeScene.type === 'geomap') {
         const progress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const zoomScale = 1.0 + progress * 0.14;
-        const slowAngle = Math.sin(progress * Math.PI) * 3.2 + progress * 2.4;
-        geoMapRotator.style.transform = `scale(${zoomScale.toFixed(4)}) rotate(${slowAngle.toFixed(2)}deg)`;
+        const zoomScale = 1.0 + progress * 0.16;
+        const moveUpPercent = -(progress * 4.5);
+        const zAngle = Math.sin(progress * Math.PI) * 2.4 + progress * 1.8;
+        geoMapRotator.style.transform = `translateY(${moveUpPercent.toFixed(2)}%) scale(${zoomScale.toFixed(4)}) rotate(${zAngle.toFixed(2)}deg)`;
 
-        neonDashOffset -= delta * 14;
-        const glowPulse = 0.35 + Math.sin(t * 3.2) * 0.18;
+        dataPulseOffset -= delta * 34;
+        const glowPulse = 0.36 + Math.sin(t * 3.5) * 0.18;
         chandinaNeonOuterLayer.setStyle({
           opacity: glowPulse,
-          weight: 8 + Math.sin(t * 3.2) * 2
+          weight: 6 + Math.sin(t * 3.5) * 1.8
         });
-        chandinaNeonCoreLayer.setStyle({
-          dashOffset: String(neonDashOffset.toFixed(1))
+        chandinaDataPulseLayer.setStyle({
+          dashOffset: String(dataPulseOffset.toFixed(1))
         });
       }
 
