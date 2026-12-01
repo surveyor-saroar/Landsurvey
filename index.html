@@ -7,6 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS (আলাদা জিও ম্যাপ সিনের জন্য) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
   <style>
     :root {
       --bg-dark: #060a12;
@@ -68,10 +77,75 @@
       inset: 0;
       z-index: 1;
       cursor: grab;
+      opacity: 1;
+      transition: opacity 0.65s ease;
     }
 
     #canvas-container:active {
       cursor: grabbing;
+    }
+
+    #canvas-container.hidden-scene {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* আলাদা জিও ম্যাপ সিন লেয়ার */
+    #geo-map-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #0b1322;
+    }
+
+    #geo-map-scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #leaflet-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* জিও ম্যাপ সিনের ওপর টাইটেল ও ক্যাপশন স্পষ্ট রাখার জন্য হালকা টপ/বটম ভিনিয়েট */
+    #geo-map-scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 500;
+      background: linear-gradient(
+        to bottom,
+        rgba(6, 10, 18, 0.82) 0%,
+        rgba(6, 10, 18, 0.15) 26%,
+        rgba(6, 10, 18, 0.12) 74%,
+        rgba(6, 10, 18, 0.85) 100%
+      );
+    }
+
+    /* জিও ম্যাপ ব্যাজ/কলআউট */
+    .geo-badge-card {
+      position: absolute;
+      top: calc(1in + 62px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 600;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     /* উপর থেকে 1in নিচে রিল ফ্রেমের সেন্টারে ডাইনামিক বাংলা টাইটেল */
@@ -97,6 +171,7 @@
       letter-spacing: 0.2px;
       opacity: 0;
       transform: translateY(8px);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
     }
 
     .scene-headline.animate-in {
@@ -131,6 +206,7 @@
       z-index: 1;
       color: #f8fafc;
       vertical-align: middle;
+      text-shadow: none;
     }
 
     .hl-words::before {
@@ -201,6 +277,7 @@
       padding: 3px 2px;
       opacity: 0;
       transform: translateX(-12px) translateY(5px);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
       animation: voLeftSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -362,9 +439,23 @@
   <div id="reel-stage">
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
+
+    <!-- আলাদা জিও ম্যাপ সিন (সম্পূর্ণ লাইভ ম্যাপ + চান্দিনা বাউন্ডারি লাইন) -->
+    <div id="geo-map-scene">
+      <div class="geo-badge-card">চান্দিনা উপজেলা • GeoCode: 21927</div>
+      <div id="leaflet-map"></div>
+    </div>
+
     <div id="callout-layer"></div>
     <div id="voiceover-caption-wrap"></div>
   </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -496,6 +587,7 @@
     const SCENES = [
       {
         id: 'aerial_imagery',
+        type: '3d',
         partKey: 'uav',
         camPos: [9.4, 7.6, 9.4],
         target: [0, 0.4, 0],
@@ -506,6 +598,7 @@
       },
       {
         id: 'kaduti_mouza_zoom',
+        type: '3d',
         partKey: 'mouza',
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
@@ -515,17 +608,19 @@
         voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
       },
       {
-        id: 'chandina_geocode_21927',
-        partKey: 'geocode',
-        camPos: [3.2, 4.8, 3.4],
-        target: [0, 0.1, 0],
-        lerpSpeed: 0.14,
-        calloutLabel: 'GeoCode : 21927',
-        headline: 'চান্দিনা উপজেলা প্রশাসনিক বাউন্ডারি 21927',
-        voiceover: 'কুমিল্লার চান্দিনা উপজেলার নির্ধারিত জিওকোড সীমানা চিহ্নিত'
+        id: 'chandina_geo_map',
+        type: 'geomap',
+        partKey: null,
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.12,
+        calloutLabel: '',
+        headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
+        voiceover: 'সম্পূর্ণ জিও ম্যাপ ও প্রশাসনিক সীমানা চিহ্নিত'
       },
       {
         id: 'scanner_3d',
+        type: '3d',
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
@@ -536,6 +631,7 @@
       },
       {
         id: 'site_data_3d',
+        type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
         target: [0, 0.3, 0],
@@ -551,6 +647,36 @@
     const calloutLayer = document.getElementById('callout-layer');
     const stage = document.getElementById('reel-stage');
     const container = document.getElementById('canvas-container');
+    const geoMapScene = document.getElementById('geo-map-scene');
+
+    // আলাদা জিও ম্যাপ (Leaflet + চান্দিনা বাউন্ডারি লাইন) সেটআপ
+    const leafletMap = L.map('leaflet-map', {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([23.443272719875775, 90.950593536012093], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19
+    }).addTo(leafletMap);
+
+    const chandinaGeoLayer = L.geoJSON(chandinaGeojson, {
+      style: {
+        color: '#1a73e8',
+        weight: 3,
+        fillColor: '#4285f4',
+        fillOpacity: 0.24
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties;
+        layer.bindPopup(
+          `<strong>${p['name:en']}</strong> (${p.name})<br>` +
+          `District: ${p.DIST_NAME} | Division: ${p.DIV_NAME}<br>` +
+          `Geocode: ${p.GEOCODE}`
+        );
+      }
+    }).addTo(leafletMap);
+
+    leafletMap.fitBounds(chandinaGeoLayer.getBounds());
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -841,91 +967,6 @@
       return { mesh: plane, material: mat };
     }
 
-    function createChandinaGeoBoundaryGroup(geojson, boxW, boxD) {
-      const group = new THREE.Group();
-      const feat = geojson && geojson.features && geojson.features[0];
-      if (!feat || !feat.geometry || !feat.geometry.coordinates) {
-        return { group, fillMaterial: null, pinHead: null, anchor: null };
-      }
-
-      const bbox = feat.bbox || geojson.bbox || [90.851189, 23.341261, 91.0718931, 23.5082532];
-      const [minLon, minLat, maxLon, maxLat] = bbox;
-      const spanLon = Math.max(maxLon - minLon, 1e-6);
-      const spanLat = Math.max(maxLat - minLat, 1e-6);
-      const scale = Math.min(boxW / spanLon, boxD / spanLat) * 0.88;
-
-      const centerLon = feat.properties && typeof feat.properties.lon === 'number'
-        ? feat.properties.lon
-        : (minLon + maxLon) * 0.5;
-      const centerLat = feat.properties && typeof feat.properties.lat === 'number'
-        ? feat.properties.lat
-        : (minLat + maxLat) * 0.5;
-
-      function projectCoord(lon, lat) {
-        const x = (lon - centerLon) * scale;
-        const z = -(lat - centerLat) * scale;
-        return { x, z };
-      }
-
-      let fillMaterial = null;
-      const rings = feat.geometry.coordinates;
-      rings.forEach((ring) => {
-        if (!Array.isArray(ring) || ring.length < 3) return;
-
-        const pts3d = ring.map(([lon, lat]) => {
-          const p = projectCoord(lon, lat);
-          return new THREE.Vector3(p.x, 0.026, p.z);
-        });
-
-        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts3d);
-        const lineMat = new THREE.LineBasicMaterial({
-          color: 0xffd24c,
-          transparent: true,
-          opacity: 0.92
-        });
-        group.add(new THREE.Line(lineGeo, lineMat));
-
-        const shape = new THREE.Shape();
-        ring.forEach(([lon, lat], idx) => {
-          const p = projectCoord(lon, lat);
-          if (idx === 0) shape.moveTo(p.x, p.z);
-          else shape.lineTo(p.x, p.z);
-        });
-        shape.closePath();
-
-        const fillGeo = new THREE.ShapeGeometry(shape);
-        fillGeo.rotateX(Math.PI / 2);
-        fillMaterial = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          transparent: true,
-          opacity: 0.14,
-          side: THREE.DoubleSide,
-          depthWrite: false
-        });
-        group.add(new THREE.Mesh(fillGeo, fillMaterial));
-      });
-
-      const pinHead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xffd24c })
-      );
-      pinHead.position.set(0, 0.14, 0);
-      group.add(pinHead);
-
-      const pinStem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
-      pinStem.position.set(0, 0.07, 0);
-      group.add(pinStem);
-
-      const anchor = new THREE.Object3D();
-      anchor.position.set(0, 0.2, 0);
-      group.add(anchor);
-
-      return { group, fillMaterial, pinHead, anchor };
-    }
-
     const siteGroup = new THREE.Group();
     scene.add(siteGroup);
 
@@ -955,9 +996,6 @@
     zoneFrame.position.y = 0.012;
     siteGroup.add(zoneFrame);
 
-    const chandinaGeo = createChandinaGeoBoundaryGroup(chandinaGeojson, 6.2, 5.2);
-    siteGroup.add(chandinaGeo.group);
-
     const nanoPulses = [];
     [-2.2, 0, 2.2].forEach((zPos, idx) => {
       const pulse = new THREE.Mesh(
@@ -970,12 +1008,9 @@
     });
 
     const anchors = {};
-    if (chandinaGeo.anchor) {
-      anchors.geocode = chandinaGeo.anchor;
-    }
 
     const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
-    mouzaOverlay.mesh.position.set(0, 0.022, 0);
+    mouzaOverlay.mesh.position.set(0, 0.018, 0);
     siteGroup.add(mouzaOverlay.mesh);
 
     const mouzaAnchor = new THREE.Object3D();
@@ -1131,8 +1166,19 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
+      const isGeoMap = sc.type === 'geomap';
+      geoMapScene.classList.toggle('active', isGeoMap);
+      container.classList.toggle('hidden-scene', isGeoMap);
+
+      if (isGeoMap) {
+        setTimeout(() => {
+          leafletMap.invalidateSize();
+          leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [36, 36] });
+        }, 120);
+      }
+
       Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', key === sc.partKey);
+        calloutEls[key].classList.toggle('visible', !isGeoMap && key === sc.partKey);
       });
     }
 
@@ -1156,6 +1202,7 @@
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      leafletMap.invalidateSize();
     }
 
     window.addEventListener('resize', handleResize);
@@ -1184,21 +1231,9 @@
         setScene((currentSceneIdx + 1) % SCENES.length);
       }
 
-      const activeSceneId = SCENES[currentSceneIdx].id;
-      const isMouzaScene = activeSceneId === 'kaduti_mouza_zoom';
-      const isGeocodeScene = activeSceneId === 'chandina_geocode_21927';
-
-      const targetOpacity = isMouzaScene ? 1.0 : (isGeocodeScene ? 0.35 : 0.72);
+      const isMouzaScene = SCENES[currentSceneIdx].id === 'kaduti_mouza_zoom';
+      const targetOpacity = isMouzaScene ? 1.0 : 0.72;
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
-
-      if (chandinaGeo.fillMaterial) {
-        const targetFill = isGeocodeScene ? 0.28 : 0.14;
-        chandinaGeo.fillMaterial.opacity += (targetFill - chandinaGeo.fillMaterial.opacity) * 0.12;
-      }
-      if (chandinaGeo.pinHead) {
-        const pinScale = isGeocodeScene ? 1.25 + Math.sin(t * 6.0) * 0.12 : 1.0;
-        chandinaGeo.pinHead.scale.setScalar(pinScale);
-      }
 
       nanoHaloMat.opacity = 0.22 + Math.sin(t * 5.0) * 0.14;
       nanoPulses.forEach((p) => {
