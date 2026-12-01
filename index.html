@@ -133,9 +133,9 @@
       z-index: 2;
       opacity: 0;
       pointer-events: none;
-      background: #070d19;
+      background: #0e0b08;
       overflow: hidden;
-      transition: opacity 0.7s ease;
+      transition: opacity 0.55s ease;
     }
 
     #geo-map-scene.active {
@@ -143,12 +143,12 @@
       pointer-events: auto;
     }
 
-    /* হালকা Z-রোটেশন ও উপরের দিকে জুমের জন্য প্রশস্ত র‍্যাপার */
+    /* জুম ও Z-রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
     #geo-map-rotator {
       position: absolute;
-      inset: -18%;
-      width: 136%;
-      height: 136%;
+      inset: -24%;
+      width: 148%;
+      height: 148%;
       transform-origin: 50% 50%;
       will-change: transform;
     }
@@ -156,16 +156,20 @@
     #leaflet-map {
       width: 100%;
       height: 100%;
-      filter: contrast(1.06) brightness(0.92);
+      filter: sepia(0.26) contrast(1.05) brightness(0.92) saturate(0.92);
     }
 
-    /* নিয়ন জিও বাউন্ডারি লাইন ও ডেটা পালস গ্লো */
-    .neon-geo-outer {
-      filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 18px rgba(0, 240, 255, 0.85));
-    }
-
-    .neon-geo-pulse {
-      filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 14px #00f0ff);
+    /* জিও ম্যাপের ওপর ভিনটেজ লাইট ইফেক্ট */
+    #geo-vintage-light {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 480;
+      background:
+        radial-gradient(ellipse at 24% 20%, rgba(255, 214, 145, 0.24) 0%, rgba(255, 184, 92, 0.08) 38%, transparent 68%),
+        linear-gradient(135deg, rgba(255, 224, 163, 0.14) 0%, rgba(180, 125, 65, 0.06) 45%, rgba(12, 10, 16, 0.28) 100%),
+        inset 0 0 85px rgba(18, 12, 6, 0.55);
+      mix-blend-mode: screen;
     }
 
     /* কাদুটি ম্যাপ পিন লেবেল */
@@ -182,7 +186,7 @@
       font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 0 14px rgba(255, 210, 76, 0.45), 0 4px 14px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
       transform: translate(-50%, -50%);
     }
 
@@ -191,7 +195,6 @@
       height: 8px;
       border-radius: 50%;
       background: var(--highlight-yellow);
-      box-shadow: 0 0 10px var(--highlight-yellow);
     }
 
     /* জিও ম্যাপ সিনের ওপর টপ ও বটম ভিনিয়েট */
@@ -217,8 +220,8 @@
       transform: translateX(-50%);
       z-index: 600;
       background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(0, 240, 255, 0.65);
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 214, 145, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       color: #f8fafc;
       padding: 6px 14px;
       border-radius: 8px;
@@ -528,12 +531,13 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- আলাদা জিও ম্যাপ সিন (বর্ডার ডেটা পালস + হালকা Z-রোটেশন + উপরের দিকে জুম + কাদুটি শো) -->
+    <!-- আলাদা জিও ম্যাপ সিন (ভিনটেজ লাইট ইফেক্ট + ৭s জুম/আনজুম + Z-রোটেশন + কাদুটি শো) -->
     <div id="geo-map-scene">
       <div class="geo-badge-card">চান্দিনা উপজেলা • GeoCode: 21927 • কাদুটি</div>
       <div id="geo-map-rotator">
         <div id="leaflet-map"></div>
       </div>
+      <div id="geo-vintage-light"></div>
     </div>
 
     <div id="callout-layer"></div>
@@ -679,6 +683,7 @@
         id: 'aerial_imagery',
         shortName: 'UAV',
         duration: 5.0,
+        nextSceneIdx: 1,
         type: '3d',
         partKey: 'uav',
         camPos: [9.4, 7.6, 9.4],
@@ -692,6 +697,7 @@
         id: 'kaduti_mouza_zoom',
         shortName: 'কাদুটি মৌজা',
         duration: 4.4,
+        nextSceneIdx: 2,
         type: '3d',
         partKey: 'mouza',
         camPos: [3.6, 4.4, 3.8],
@@ -705,6 +711,7 @@
         id: 'chandina_geo_map',
         shortName: 'জিও ম্যাপ',
         duration: 7.0,
+        nextSceneIdx: 1,
         type: 'geomap',
         partKey: null,
         camPos: [3.6, 4.4, 3.8],
@@ -712,12 +719,13 @@
         lerpSpeed: 0.12,
         calloutLabel: '',
         headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'কাদুটি ও চান্দিনা সীমানায় ডেটা পালস ও প্রশাসনিক ম্যাপ'
+        voiceover: 'কাদুটি ও চান্দিনা সীমানার প্রশাসনিক জিও ম্যাপ'
       },
       {
         id: 'scanner_3d',
         shortName: '3D স্ক্যানার',
         duration: 4.4,
+        nextSceneIdx: 4,
         type: '3d',
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
@@ -731,6 +739,7 @@
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
         duration: 4.4,
+        nextSceneIdx: 0,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
@@ -752,7 +761,7 @@
     const geoMapScene = document.getElementById('geo-map-scene');
     const geoMapRotator = document.getElementById('geo-map-rotator');
 
-    // আলাদা জিও ম্যাপ (Leaflet + চান্দিনা বর্ডার ডেটা পালস + কাদুটি শো) সেটআপ
+    // আলাদা জিও ম্যাপ (সাধারণ পরিচ্ছন্ন বাউন্ডারি লাইন + কাদুটি শো + ভিনটেজ লাইট ইফেক্ট)
     const leafletMap = L.map('leaflet-map', {
       zoomControl: false,
       attributionControl: false
@@ -762,28 +771,12 @@
       maxZoom: 19
     }).addTo(leafletMap);
 
-    // বর্ডারের নিয়ম গ্লো লাইন
-    const chandinaNeonOuterLayer = L.geoJSON(chandinaGeojson, {
+    const chandinaGeoLayer = L.geoJSON(chandinaGeojson, {
       style: {
-        color: '#00f0ff',
-        weight: 6,
-        opacity: 0.45,
-        fillColor: '#00f0ff',
-        fillOpacity: 0.14,
-        className: 'neon-geo-outer'
-      }
-    }).addTo(leafletMap);
-
-    // বর্ডার লাইনের ওপর চলমান ডেটা পালস লেয়ার
-    const chandinaDataPulseLayer = L.geoJSON(chandinaGeojson, {
-      style: {
-        color: '#ffffff',
-        weight: 3.2,
-        opacity: 0.98,
-        dashArray: '14 26',
-        dashOffset: '0',
-        fillOpacity: 0,
-        className: 'neon-geo-pulse'
+        color: '#1a73e8',
+        weight: 3,
+        fillColor: '#4285f4',
+        fillOpacity: 0.22
       },
       onEachFeature: (feature, layer) => {
         const p = feature.properties;
@@ -795,7 +788,6 @@
       }
     }).addTo(leafletMap);
 
-    // কাদুটি লোকেশন পিন/লেবেল শো
     const kadutiIcon = L.divIcon({
       className: '',
       html: `<div class="kaduti-map-pin"><span class="kaduti-pin-dot"></span><span>কাদুটি</span></div>`,
@@ -804,7 +796,7 @@
     });
     L.marker([23.443272719875775, 90.950593536012093], { icon: kadutiIcon }).addTo(leafletMap);
 
-    leafletMap.fitBounds(chandinaNeonOuterLayer.getBounds(), { padding: [55, 55] });
+    leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1280,7 +1272,6 @@
     let sceneTimer = 0;
     let currentSceneDuration = SCENES[0].duration || 4.4;
     let currentLerpSpeed = SCENES[0].lerpSpeed;
-    let dataPulseOffset = 0;
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
 
@@ -1307,8 +1298,8 @@
         geoMapRotator.style.transform = 'translateY(0%) scale(1.0) rotate(0deg)';
         setTimeout(() => {
           leafletMap.invalidateSize();
-          leafletMap.fitBounds(chandinaNeonOuterLayer.getBounds(), { padding: [55, 55] });
-        }, 100);
+          leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
+        }, 80);
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1365,28 +1356,35 @@
       }
 
       if (sceneTimer >= currentSceneDuration) {
-        setScene((currentSceneIdx + 1) % SCENES.length);
+        const nextIdx = typeof SCENES[currentSceneIdx].nextSceneIdx === 'number'
+          ? SCENES[currentSceneIdx].nextSceneIdx
+          : (currentSceneIdx + 1) % SCENES.length;
+        setScene(nextIdx);
       }
 
       const activeScene = SCENES[currentSceneIdx];
 
-      // জিও ম্যাপ সিন: বর্ডার ডেটা পালস + হালকা Z-রোটেশন + উপরের দিকে জুম
+      // জিও ম্যাপ সিন (৭s): ০-২s জুম হয়ে উপরে বড় + Z-রোটেশন, ২-৭s ধীরে ধীরে আনজুম
       if (activeScene.type === 'geomap') {
-        const progress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const zoomScale = 1.0 + progress * 0.16;
-        const moveUpPercent = -(progress * 4.5);
-        const zAngle = Math.sin(progress * Math.PI) * 2.4 + progress * 1.8;
-        geoMapRotator.style.transform = `translateY(${moveUpPercent.toFixed(2)}%) scale(${zoomScale.toFixed(4)}) rotate(${zAngle.toFixed(2)}deg)`;
+        const zoomInPhaseEnd = 2.0;
+        let zoomFactor = 0;
+        let moveUpPercent = 0;
 
-        dataPulseOffset -= delta * 34;
-        const glowPulse = 0.36 + Math.sin(t * 3.5) * 0.18;
-        chandinaNeonOuterLayer.setStyle({
-          opacity: glowPulse,
-          weight: 6 + Math.sin(t * 3.5) * 1.8
-        });
-        chandinaDataPulseLayer.setStyle({
-          dashOffset: String(dataPulseOffset.toFixed(1))
-        });
+        if (sceneTimer <= zoomInPhaseEnd) {
+          const pIn = Math.min(sceneTimer / zoomInPhaseEnd, 1);
+          const easeOut = 1 - Math.pow(1 - pIn, 2);
+          zoomFactor = easeOut * 0.28;
+          moveUpPercent = -(easeOut * 8.0);
+        } else {
+          const pOut = Math.min((sceneTimer - zoomInPhaseEnd) / Math.max(currentSceneDuration - zoomInPhaseEnd, 0.1), 1);
+          const easeInOut = pOut < 0.5 ? 2 * pOut * pOut : 1 - Math.pow(-2 * pOut + 2, 2) / 2;
+          zoomFactor = (1 - easeInOut) * 0.28;
+          moveUpPercent = -((1 - easeInOut) * 8.0);
+        }
+
+        const zAngle = Math.sin((sceneTimer / currentSceneDuration) * Math.PI) * 3.5;
+        const scaleVal = 1.0 + zoomFactor;
+        geoMapRotator.style.transform = `translateY(${moveUpPercent.toFixed(2)}%) scale(${scaleVal.toFixed(4)}) rotate(${zAngle.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
