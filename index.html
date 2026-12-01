@@ -143,12 +143,12 @@
       pointer-events: auto;
     }
 
-    /* জুম ও স্মুথ রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
+    /* বড় জুম ও বর্ধিত রোটেশনের সময় কোণা ফাঁকা না রাখার জন্য প্রশস্ত র‍্যাপার */
     #geo-map-rotator {
       position: absolute;
-      inset: -45%;
-      width: 190%;
-      height: 190%;
+      inset: -52%;
+      width: 204%;
+      height: 204%;
       transform-origin: 50% 50%;
       will-change: transform;
     }
@@ -467,7 +467,7 @@
     <!-- উপরে ছোট সিন ও টাইম ইন্ডিকেটর -->
     <div id="scene-hud">
       <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/5</span>
+      <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
       <span id="hud-time-label" class="hud-time">10.0s</span>
     </div>
@@ -475,7 +475,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- আলাদা জিও ম্যাপ সিন (হঠাৎ জুম-ইন + স্মুথ রোটেশন + শেষে বাউন্স করে পরের সিনে গমন) -->
+    <!-- আলাদা জিও ম্যাপ সিন (বর্ধিত রোটেশন + স্কিপ টগ জুম সিন) -->
     <div id="geo-map-scene">
       <div id="geo-map-rotator">
         <div id="leaflet-map"></div>
@@ -661,7 +661,7 @@
         lerpSpeed: 0.12,
         calloutLabel: '',
         headline: 'চান্দিনা উপজেলা জিও ম্যাপ বাউন্ডারি',
-        voiceover: 'হঠাৎ জুম-ইন, স্মুথ রোটেশন ও বাউন্স ট্রানজিশন'
+        voiceover: 'হঠাৎ জুম-ইন, বর্ধিত রোটেশন ও বাউন্স ট্রানজিশন'
       },
       {
         id: 'scanner_3d',
@@ -681,7 +681,7 @@
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
         duration: 4.4,
-        nextSceneIdx: 0,
+        nextSceneIdx: 5,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [9.0, 8.2, 9.0],
@@ -690,6 +690,20 @@
         calloutLabel: '3D সাইট ডেটা',
         headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
         voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
+      },
+      {
+        id: 'geo_map_skip_tug_zoom',
+        shortName: 'টগ জুম ম্যাপ',
+        duration: 5.2,
+        nextSceneIdx: 0,
+        type: 'geomap_tug',
+        partKey: null,
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.12,
+        calloutLabel: '',
+        headline: 'জিও ম্যাপ স্কিপ টগ জুম',
+        voiceover: 'দ্রুত স্কিপ এন্ট্রি ও ধাপে ধাপে টগ জুম মোশন'
       }
     ];
 
@@ -1216,13 +1230,15 @@
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
 
-      const isGeoMap = sc.type === 'geomap';
+      const isGeoMap = sc.type === 'geomap' || sc.type === 'geomap_tug';
       container.style.opacity = isGeoMap ? '0' : '1';
       geoMapScene.classList.toggle('active', isGeoMap);
       container.classList.toggle('hidden-scene', isGeoMap);
 
       if (isGeoMap) {
-        geoMapRotator.style.transform = 'scale(1.45) rotate(0deg)';
+        geoMapRotator.style.transform = sc.type === 'geomap_tug'
+          ? 'scale(1.65) rotate(0deg)'
+          : 'scale(1.45) rotate(-14deg)';
         setTimeout(() => {
           leafletMap.invalidateSize();
           leafletMap.fitBounds(chandinaGeoLayer.getBounds(), { padding: [55, 55] });
@@ -1284,7 +1300,6 @@
 
       const activeScene = SCENES[currentSceneIdx];
 
-      // প্রথম সিন (1) এবং সিন 2, 4, 5-এ প্রথম সিনের মতো স্মুথ ক্যামেরা মোভমেন্ট
       if (activeScene.id === 'aerial_imagery') {
         const smoothOrbit = t * 0.36;
         desiredCamPos.set(
@@ -1322,16 +1337,17 @@
         setScene(nextIdx);
       }
 
-      // জিও ম্যাপ সিন: হঠাৎ জুম-ইন -> স্মুথ জিও ম্যাপ রোটেশন -> শেষে বাউন্স হয়ে পরের সিনে গমন
+      // জিও ম্যাপ সিন (৩): হঠাৎ জুম-ইন -> বর্ধিত স্মুথ রোটেশন -> শেষে বাউন্স হয়ে পরের সিনে গমন
       if (activeScene.type === 'geomap') {
-        const suddenZoomDuration = 0.22;
+        const suddenZoomDuration = 0.2;
         const bounceOutStart = Math.max(currentSceneDuration - 0.65, suddenZoomDuration + 0.5);
 
         const suddenProgress = Math.min(sceneTimer / suddenZoomDuration, 1);
         const snapEase = 1 - Math.pow(1 - suddenProgress, 4);
         let scaleVal = 1.0 + snapEase * 0.45;
 
-        const rotAngle = (sceneTimer / currentSceneDuration) * 18.0;
+        const rotProgress = Math.min(sceneTimer / currentSceneDuration, 1);
+        const rotAngle = -14.0 + rotProgress * 38.0;
 
         if (sceneTimer >= bounceOutStart) {
           const bProg = Math.min((sceneTimer - bounceOutStart) / (currentSceneDuration - bounceOutStart), 1);
@@ -1341,6 +1357,17 @@
         }
 
         geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${rotAngle.toFixed(2)}deg)`;
+      }
+
+      // নতুন জিও ম্যাপ সিন (৬): স্কিপ এন্ট্রি + টগ জুম (Tug Zoom — ধাপে ধাপে টানা-জুম ও পুল-ব্যাক)
+      if (activeScene.type === 'geomap_tug') {
+        const skipSnap = Math.min(sceneTimer / 0.14, 1);
+        const baseZoom = 1.65 - skipSnap * 0.45;
+        const tugPull = Math.sin(sceneTimer * 4.4) * 0.16 * Math.exp(-sceneTimer * 0.22);
+        const progressiveZoom = (sceneTimer / currentSceneDuration) * 0.22;
+        const scaleVal = Math.max(0.95, baseZoom + tugPull + progressiveZoom);
+        const tugRot = Math.sin(sceneTimer * 2.8) * 9.0;
+        geoMapRotator.style.transform = `scale(${scaleVal.toFixed(4)}) rotate(${tugRot.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
