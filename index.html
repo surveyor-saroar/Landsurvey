@@ -175,6 +175,8 @@
     }
 
     #map-png-img {
+      position: relative;
+      z-index: 1;
       width: 64%;
       height: 56%;
       object-fit: cover;
@@ -182,50 +184,55 @@
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
       border: none;
       display: block;
+      transform: translateZ(0px);
     }
 
-    /* ম্যাপের সেন্টারে ছোট ও হালকা স্মুথ রেডিয়াল ওয়েভ */
-    #map-center-radial-wave {
+    /* ম্যাপ জেপিজি - জেড এক্সিস - এর ওপর ছোট ও হালকা স্মুথ রেডিয়াল/রেডিও ওয়েভ */
+    #map-z-radial-wave {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 14px;
-      height: 14px;
-      margin-left: -7px;
-      margin-top: -7px;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      margin-top: -11px;
       pointer-events: none;
-      z-index: 2;
+      z-index: 6;
+      transform: translateZ(26px);
+      transform-style: preserve-3d;
     }
 
-    .map-wave-ring {
+    .map-z-wave-ring {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1.5px solid rgba(0, 240, 255, 0.45);
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
-      transform: scale(0.35);
+      border: 1.5px solid rgba(0, 240, 255, 0.62);
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(0, 240, 255, 0) 70%);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35), inset 0 0 6px rgba(0, 240, 255, 0.2);
+      transform: translateZ(2px) scale(0.3);
       opacity: 0;
-      animation: mapSubtleWave 2.8s cubic-bezier(0.22, 0.8, 0.36, 1) infinite;
+      will-change: transform, opacity;
+      animation: mapZAxisWave 2.6s cubic-bezier(0.22, 0.78, 0.36, 1) infinite;
     }
 
-    .map-wave-ring:nth-child(2) {
-      animation-delay: 0.93s;
+    .map-z-wave-ring:nth-child(2) {
+      animation-delay: 0.86s;
     }
 
-    .map-wave-ring:nth-child(3) {
-      animation-delay: 1.86s;
+    .map-z-wave-ring:nth-child(3) {
+      animation-delay: 1.72s;
     }
 
-    @keyframes mapSubtleWave {
+    @keyframes mapZAxisWave {
       0% {
-        transform: scale(0.35);
-        opacity: 0.45;
+        transform: translateZ(2px) scale(0.3);
+        opacity: 0.68;
       }
-      70% {
-        opacity: 0.16;
+      65% {
+        opacity: 0.25;
       }
       100% {
-        transform: scale(5.2);
+        transform: translateZ(18px) scale(5.4);
         opacity: 0;
       }
     }
@@ -234,6 +241,7 @@
       content: '';
       position: absolute;
       inset: 0;
+      z-index: 4;
       pointer-events: none;
       background: linear-gradient(
         to bottom,
@@ -547,14 +555,14 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: map.jpg (ডানে-বামে প্রশস্ত + সেন্টারে রোটেটেড স্কেল আনজুম + সেন্টারে হালকা রেডিয়াল ওয়েভ + রোটেটেড জাম্প) -->
+    <!-- সিন ১: map.jpg (ডানে-বামে প্রশস্ত + সেন্টারে রোটেটেড স্কেল আনজুম + জেড এক্সিস রেডিয়াল ওয়েভ + রোটেটেড জাম্প) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
-        <div id="map-center-radial-wave" aria-hidden="true">
-          <span class="map-wave-ring"></span>
-          <span class="map-wave-ring"></span>
-          <span class="map-wave-ring"></span>
+        <div id="map-z-radial-wave" aria-hidden="true">
+          <span class="map-z-wave-ring"></span>
+          <span class="map-z-wave-ring"></span>
+          <span class="map-z-wave-ring"></span>
         </div>
       </div>
     </div>
@@ -1171,7 +1179,7 @@
       mapPngScene.classList.toggle('active', isMapPng);
 
       if (isMapPng) {
-        mapPngZStage.style.transform = 'translateZ(0) scale(1.22) rotateZ(0deg)';
+        mapPngZStage.style.transform = 'translateZ(0px) scale(1.22) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1273,26 +1281,30 @@
       if (activeScene.type === 'map_png') {
         let scaleVal = 1.22;
         let zRotDeg = 0;
+        let zAxisPx = 0;
 
         if (sceneTimer < 5.5) {
           const p1 = sceneTimer / 5.5;
           const wave = 0.5 - 0.5 * Math.cos(p1 * Math.PI * 2);
           scaleVal = 1.2 + wave * 0.26;
           zRotDeg = Math.sin(p1 * Math.PI * 2) * 14.0;
+          zAxisPx = wave * 28;
         } else if (sceneTimer < 8.8) {
           const p2 = (sceneTimer - 5.5) / 3.3;
           const easeInOut = 0.5 - 0.5 * Math.cos(p2 * Math.PI);
           scaleVal = 1.3 - easeInOut * 0.24;
           zRotDeg = 11.0 + Math.sin(p2 * Math.PI) * 5.0;
+          zAxisPx = (1 - easeInOut) * 18;
         } else {
           const p3 = (sceneTimer - 8.8) / 1.2;
           const jumpSnap = p3 < 0.25 ? (p3 / 0.25) : 1.0;
           scaleVal = 1.06 + jumpSnap * 0.32;
           zRotDeg = 11.0 + jumpSnap * 13.0;
+          zAxisPx = jumpSnap * 36;
         }
 
         mapPngZStage.style.transform =
-          `translateZ(0) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
+          `translateZ(${zAxisPx.toFixed(1)}px) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
