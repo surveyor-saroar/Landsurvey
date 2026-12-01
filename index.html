@@ -119,7 +119,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (১৭ সেকেন্ড) */
+    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (২০ সেকেন্ড) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -461,13 +461,13 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">17.0s</span>
+      <span id="hud-time-label" class="hud-time">20.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (১৭ সেকেন্ড) -->
+    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (২০ সেকেন্ড) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
@@ -485,12 +485,11 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== whoosh.mp3.wav স্মুথ মুভমেন্ট অডিও ====================
+    // ==================== whoosh.mp3.wav স্মুথ মুভমেন্ট ও ট্রানজিশন অডিও ====================
     let audioCtx = null;
     const whooshAudio = new Audio('whoosh.mp3.wav');
     whooshAudio.preload = 'auto';
     let whooshAvailable = true;
-    let lastWhooshTime = -10;
 
     whooshAudio.addEventListener('error', () => {
       whooshAvailable = false;
@@ -547,11 +546,8 @@
       } catch (e) {}
     }
 
-    function triggerSmoothWhoosh(kind = 'move', minGapSec = 1.4, volume = 0.85) {
-      const nowSec = performance.now() * 0.001;
-      if (nowSec - lastWhooshTime < minGapSec) return;
-      lastWhooshTime = nowSec;
-
+    // নির্দিষ্ট স্মুথ মুভমেন্ট বা সিন ট্রানজিশনে whoosh.mp3.wav প্লে করার ফাংশন
+    function playWhooshForEvent(eventKey, kind = 'move', volume = 0.9) {
       if (whooshAvailable) {
         try {
           const clip = whooshAudio.cloneNode();
@@ -570,7 +566,6 @@
 
     window.addEventListener('pointerdown', () => {
       ensureAudio();
-      triggerSmoothWhoosh('move', 0.2, 0.75);
     }, { passive: true });
 
     // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
@@ -603,12 +598,12 @@
       lat: 23.4060625
     };
 
-    // ==================== সিন তালিকা (প্রথম সিন ১৭s, জরিপ সিন, শেষ সিন ৫s) ====================
+    // ==================== সিন তালিকা (প্রথম সিন ২০s, জরিপ সিন, শেষ সিন ৫s) ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
         shortName: 'চান্দিনা ও কাদুটি বাজার',
-        duration: 17.0,
+        duration: 20.0,
         nextSceneIdx: 1,
         type: 'map_geo',
         partKey: null,
@@ -705,7 +700,7 @@
     const logoCanvas = document.getElementById('logo-outro-canvas');
     const logoCtx = logoCanvas.getContext('2d');
 
-    // সিন ১-এর সিঙ্গেল ডাইনামিক কলআউট (একবারে শুধু একটি দেখাবে)
+    // সিন ১-এর সিঙ্গেল ডাইনামিক কলআউট (চান্দিনা সেন্টারে লক -> কাদুটি বাজারের ওয়েভ সেন্টারে লক)
     const geoSingleCallout = document.createElement('div');
     geoSingleCallout.className = 'callout-item';
     geoSingleCallout.innerHTML = `
@@ -727,11 +722,9 @@
       if (mode === 'chandina') {
         geoSingleCalloutTitle.textContent = 'চান্দিনা উপজেলা';
         geoSingleCallout.classList.add('visible');
-        triggerSmoothWhoosh('move', 0.8, 0.72);
       } else if (mode === 'kaduti') {
         geoSingleCalloutTitle.textContent = KADUTI_BAZAR_TARGET.titleBn;
         geoSingleCallout.classList.add('visible');
-        triggerSmoothWhoosh('move', 0.8, 0.78);
       } else {
         geoSingleCallout.classList.remove('visible');
       }
@@ -742,7 +735,7 @@
       el.style.top = `${Math.min(Math.max(py, 175), height - 120)}px`;
     }
 
-    // ==================== জিও টাইল ও ১৭ সেকেন্ডের ম্যাপ অ্যানিমেশন ====================
+    // ==================== জিও টাইল ও ২০ সেকেন্ডের ম্যাপ অ্যানিমেশন ====================
     const tileCache = new Map();
     function lonLatToTileXY(lon, lat, z) {
       const n = Math.pow(2, z);
@@ -778,15 +771,25 @@
       return { lon: sumLon / len, lat: sumLat / len };
     }
 
-    let trackingWhooshFired = false;
-    let descentWhooshFired = false;
+    // ২০ সেকেন্ডের সিনের নির্দিষ্ট স্মুথ মুভমেন্ট ফ্ল্যাগসমূহ:
+    // 1) 0.0s - 3.6s: শুরুর স্মুথ জুম-ইন (চান্দিনা সেন্টারে কলআউট লক থাকে)
+    // 2) 5.5s - 9.8s: চান্দিনা থেকে কাদুটি বাজার স্মুথ প্যান ও জুম-ইন
+    // 3) 15.8s - 20.0s: শেষের দিকে বর্ধিত স্মুথ আনজুম/জুম-আউট (কলআউট কাদুটি বাজারের ওয়েভ সেন্টারে লক থাকে)
+    let moveZoomInWhooshPlayed = false;
+    let movePanTrackWhooshPlayed = false;
+    let moveUnzoomWhooshPlayed = false;
+
+    function resetScene1MovementAudioFlags() {
+      moveZoomInWhooshPlayed = false;
+      movePanTrackWhooshPlayed = false;
+      moveUnzoomWhooshPlayed = false;
+    }
 
     function drawGeoGoogleMapScene(ctx, width, height, sceneElapsed, globalTime) {
       ctx.clearRect(0, 0, width, height);
 
-      if (sceneElapsed < 0.3) {
-        trackingWhooshFired = false;
-        descentWhooshFired = false;
+      if (sceneElapsed < 0.15) {
+        resetScene1MovementAudioFlags();
       }
 
       const props = CHANDINA_GEOJSON_FEATURE.properties;
@@ -804,33 +807,41 @@
       let focusLat = chandinaLat;
       let zoomLevel = 11.4;
 
-      if (sceneElapsed <= 4.2) {
-        const p = easeInOutCubic(Math.min(sceneElapsed / 2.6, 1));
-        zoomLevel = 10.4 + p * 1.25;
+      if (sceneElapsed <= 5.5) {
+        // মুভমেন্ট ১: 0.0s - 3.6s স্মুথ জুম-ইন, তারপর 5.5s পর্যন্ত চান্দিনা সেন্টারে স্থির
+        if (!moveZoomInWhooshPlayed && sceneElapsed >= 0.05) {
+          moveZoomInWhooshPlayed = true;
+          playWhooshForEvent('s1_zoom_in', 'move', 0.85);
+        }
+        const p = easeInOutCubic(Math.min(sceneElapsed / 3.6, 1));
+        zoomLevel = 10.3 + p * 1.45;
         focusLon = chandinaLon;
         focusLat = chandinaLat;
-      } else if (sceneElapsed <= 8.0) {
-        if (!trackingWhooshFired) {
-          trackingWhooshFired = true;
-          triggerSmoothWhoosh('move', 0.5, 0.9);
+      } else if (sceneElapsed <= 9.8) {
+        // মুভমেন্ট ২: 5.5s - 9.8s চান্দিনা থেকে কাদুটি বাজার স্মুথ মুভমেন্ট ও জুম-ইন
+        if (!movePanTrackWhooshPlayed) {
+          movePanTrackWhooshPlayed = true;
+          playWhooshForEvent('s1_pan_track', 'move', 0.92);
         }
-        const p = easeInOutCubic(Math.min((sceneElapsed - 4.2) / 3.8, 1));
+        const p = easeInOutCubic(Math.min((sceneElapsed - 5.5) / 4.3, 1));
         focusLon = chandinaLon + (targetLon - chandinaLon) * p;
         focusLat = chandinaLat + (targetLat - chandinaLat) * p;
-        zoomLevel = 11.65 + p * 2.75;
-      } else if (sceneElapsed <= 14.4) {
+        zoomLevel = 11.75 + p * 2.65;
+      } else if (sceneElapsed <= 15.8) {
+        // 9.8s - 15.8s: কাদুটি বাজারের ওয়েভ সেন্টারে ফোকাস ও লক
         focusLon = targetLon;
         focusLat = targetLat;
         zoomLevel = 14.4;
       } else {
-        if (!descentWhooshFired) {
-          descentWhooshFired = true;
-          triggerSmoothWhoosh('move', 0.5, 0.85);
+        // মুভমেন্ট ৩: 15.8s - 20.0s বর্ধিত স্মুথ আনজুম (জুম-আউট)
+        if (!moveUnzoomWhooshPlayed) {
+          moveUnzoomWhooshPlayed = true;
+          playWhooshForEvent('s1_unzoom', 'move', 0.9);
         }
-        const p = easeInOutCubic(Math.min((sceneElapsed - 14.4) / 2.6, 1));
-        focusLon = targetLon + (chandinaLon - targetLon) * (p * 0.55);
-        focusLat = targetLat + (chandinaLat - targetLat) * (p * 0.55);
-        zoomLevel = 14.4 - p * 3.2;
+        const p = easeInOutCubic(Math.min((sceneElapsed - 15.8) / 4.2, 1));
+        focusLon = targetLon + (chandinaLon - targetLon) * (p * 0.45);
+        focusLat = targetLat + (chandinaLat - targetLat) * (p * 0.45);
+        zoomLevel = 14.4 - p * 3.1;
       }
 
       const intZoom = Math.floor(zoomLevel);
@@ -897,7 +908,7 @@
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        const trimGrow = Math.min(sceneElapsed / 2.2, 1);
+        const trimGrow = Math.min(sceneElapsed / 2.4, 1);
         const dashLen = Math.max(85, totalLen * 0.42 * trimGrow);
         const gapLen = Math.max(45, totalLen * 0.18);
         ctx.setLineDash([dashLen, gapLen]);
@@ -914,22 +925,20 @@
       const baseChandinaPt = projectLonLat(chandinaLon, chandinaLat);
       const baseBazarPt = projectLonLat(targetLon, targetLat);
 
-      const chandinaMoveX = Math.cos(globalTime * 1.9) * 5.5;
-      const chandinaMoveY = Math.sin(globalTime * 2.3) * 4.2;
+      // চান্দিনা উপজেলা সেন্টার পয়েন্ট (0s - 5.5s লক)
       const chandinaLockedPt = {
-        x: baseChandinaPt.x + chandinaMoveX,
-        y: baseChandinaPt.y + chandinaMoveY
+        x: baseChandinaPt.x,
+        y: baseChandinaPt.y
       };
 
-      const bazarMoveX = Math.cos(globalTime * 1.8) * 2.8;
-      const bazarMoveY = Math.sin(globalTime * 2.2) * 2.4;
-      const bazarLockedPt = {
-        x: baseBazarPt.x + bazarMoveX,
-        y: baseBazarPt.y + bazarMoveY
+      // কাদুটি বাজারের ওয়েভ সেন্টার পয়েন্ট (5.5s থেকে শেষ পর্যন্ত লক)
+      const bazarWaveCenterPt = {
+        x: baseBazarPt.x,
+        y: baseBazarPt.y
       };
 
       // চান্দিনা উপজেলার সেন্টার বরাবর ছোট একটি বৃত্ত
-      if (sceneElapsed <= 4.6) {
+      if (sceneElapsed <= 5.6) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(chandinaLockedPt.x, chandinaLockedPt.y, 7.5, 0, Math.PI * 2);
@@ -946,11 +955,11 @@
         ctx.restore();
       }
 
-      // চান্দিনা থেকে কাদুটি বাজার ট্র্যাকিং লাইন (4.2s - 8.0s)
-      if (sceneElapsed > 4.2 && sceneElapsed < 8.2) {
-        const trackP = easeInOutCubic(Math.min((sceneElapsed - 4.2) / 3.8, 1));
-        const curX = chandinaLockedPt.x + (bazarLockedPt.x - chandinaLockedPt.x) * trackP;
-        const curY = chandinaLockedPt.y + (bazarLockedPt.y - chandinaLockedPt.y) * trackP;
+      // চান্দিনা থেকে কাদুটি বাজার ট্র্যাকিং লাইন (5.5s - 9.8s)
+      if (sceneElapsed > 5.5 && sceneElapsed < 9.9) {
+        const trackP = easeInOutCubic(Math.min((sceneElapsed - 5.5) / 4.3, 1));
+        const curX = chandinaLockedPt.x + (bazarWaveCenterPt.x - chandinaLockedPt.x) * trackP;
+        const curY = chandinaLockedPt.y + (bazarWaveCenterPt.y - chandinaLockedPt.y) * trackP;
 
         ctx.save();
         ctx.setLineDash([6, 6]);
@@ -969,8 +978,8 @@
         ctx.restore();
       }
 
-      // কাদুটি বাজারে সার্কেল ওয়েভ (7.9s থেকে) ও ঠিক সেন্টারে লক বৃত্ত
-      if (sceneElapsed >= 7.9) {
+      // কাদুটি বাজারে সার্কেল ওয়েভ (5.5s থেকে শেষ পর্যন্ত) ও ঠিক ওয়েভ সেন্টারে লক বৃত্ত
+      if (sceneElapsed >= 5.5) {
         for (let rIdx = 0; rIdx < 3; rIdx++) {
           const wavePhase = ((globalTime * 0.58 + rIdx * 0.33) % 1);
           const radius = 7 + wavePhase * 52;
@@ -978,7 +987,7 @@
 
           ctx.save();
           ctx.beginPath();
-          ctx.arc(bazarLockedPt.x, bazarLockedPt.y, radius, 0, Math.PI * 2);
+          ctx.arc(bazarWaveCenterPt.x, bazarWaveCenterPt.y, radius, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 1.8;
           ctx.stroke();
@@ -987,7 +996,7 @@
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(bazarLockedPt.x, bazarLockedPt.y, 7, 0, Math.PI * 2);
+        ctx.arc(bazarWaveCenterPt.x, bazarWaveCenterPt.y, 7, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
         ctx.fill();
         ctx.lineWidth = 2.2;
@@ -995,20 +1004,19 @@
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(bazarLockedPt.x, bazarLockedPt.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(bazarWaveCenterPt.x, bazarWaveCenterPt.y, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = '#00f0ff';
         ctx.fill();
         ctx.restore();
       }
 
-      if (sceneElapsed >= 0.4 && sceneElapsed <= 4.15) {
+      // কলআউট লক: প্রথমে চান্দিনা উপজেলা সেন্টারে লক, তারপর কাদুটি বাজারের ওয়েভ সেন্টারে লক হয়ে শেষ পর্যন্ত থাকবে
+      if (sceneElapsed <= 5.5) {
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutAtScreen(geoSingleCallout, chandinaLockedPt.x, chandinaLockedPt.y, width, height);
-      } else if (sceneElapsed >= 8.0 && sceneElapsed <= 14.4) {
-        setGeoSingleCalloutMode('kaduti');
-        positionGeoCalloutAtScreen(geoSingleCallout, bazarLockedPt.x, bazarLockedPt.y, width, height);
       } else {
-        setGeoSingleCalloutMode('none');
+        setGeoSingleCalloutMode('kaduti');
+        positionGeoCalloutAtScreen(geoSingleCallout, bazarWaveCenterPt.x, bazarWaveCenterPt.y, width, height);
       }
     }
 
@@ -1817,7 +1825,12 @@
         triggerStageBounce();
       }
 
-      triggerSmoothWhoosh(sc.type === 'logo' ? 'logo' : 'move', 0.45, 0.9);
+      if (sc.type === 'map_geo') {
+        resetScene1MovementAudioFlags();
+      }
+
+      // সিন ট্রানজিশনে whoosh.mp3.wav প্লে
+      playWhooshForEvent(`scene_transition_${idx}`, sc.type === 'logo' ? 'logo' : 'move', 0.9);
 
       currentSceneDuration = sc.duration;
       desiredCamPos.set(...sc.camPos);
@@ -1962,29 +1975,31 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, t);
 
+        // ২০ সেকেন্ডের মধ্যে বর্ধিত জুম-ইন ও আনজুম টাইমিং
         let scaleVal = 1.0;
         let translateYpx = 0;
         let zAxisPx = 0;
 
-        if (sceneTimer <= 4.2) {
-          const p = easeInOutCubic(Math.min(sceneTimer / 2.6, 1));
-          scaleVal = 0.90 + p * 0.18;
-          translateYpx = 34 - p * 52;
-          zAxisPx = p * 22;
-        } else if (sceneTimer <= 14.4) {
-          const p = easeInOutCubic(Math.min((sceneTimer - 4.2) / 3.8, 1));
-          scaleVal = 1.08 + p * 0.14;
+        if (sceneTimer <= 5.5) {
+          const p = easeInOutCubic(Math.min(sceneTimer / 3.6, 1));
+          scaleVal = 0.88 + p * 0.22;
+          translateYpx = 36 - p * 54;
+          zAxisPx = p * 26;
+        } else if (sceneTimer <= 15.8) {
+          const p = easeInOutCubic(Math.min((sceneTimer - 5.5) / 4.3, 1));
+          scaleVal = 1.10 + p * 0.14;
           translateYpx = -18 - p * 14;
-          zAxisPx = 22 + p * 20;
+          zAxisPx = 26 + p * 20;
         } else {
-          const p = easeInOutCubic(Math.min((sceneTimer - 14.4) / 2.6, 1));
-          scaleVal = 1.22 - p * 0.42;
-          translateYpx = -32 + p * 52;
-          zAxisPx = 42 - p * 55;
+          // 15.8s - 20.0s: বাড়ানো আনজুম/জুম-আউট সময়
+          const p = easeInOutCubic(Math.min((sceneTimer - 15.8) / 4.2, 1));
+          scaleVal = 1.24 - p * 0.44;
+          translateYpx = -32 + p * 54;
+          zAxisPx = 46 - p * 60;
         }
 
         const tiltAngleDeg = 10;
-        const gentleSpinDeg = Math.sin(sceneTimer * 0.6) * 3.8 + (sceneTimer / 17) * 5.0;
+        const gentleSpinDeg = Math.sin(sceneTimer * 0.6) * 3.8 + (sceneTimer / 20) * 5.0;
 
         mapPngZStage.style.transform =
           `translate3d(0px, ${translateYpx.toFixed(1)}px, ${zAxisPx.toFixed(1)}px) ` +
