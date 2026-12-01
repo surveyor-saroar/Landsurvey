@@ -140,7 +140,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট) */
+    /* সিন ১ ফুল-স্ক্রিন ম্যাপ লেয়ার (জেড মোড রোটেশন + জুম ইন-আউট + নিচে আনজুম + রোটেটেড জাম্প) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -150,7 +150,7 @@
       background: #060a12;
       overflow: hidden;
       perspective: 1100px;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     #map-png-scene.active {
@@ -160,9 +160,9 @@
 
     #map-png-z-stage {
       position: absolute;
-      inset: -55%;
-      width: 210%;
-      height: 210%;
+      inset: -60%;
+      width: 220%;
+      height: 220%;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -492,13 +492,13 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/5</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">7.0s</span>
+      <span id="hud-time-label" class="hud-time">10.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: map.jpg (জেড মোড রোটেশন + জুম ইন-আউট) -->
+    <!-- সিন ১: map.jpg (জেড মোড রোটেশন + জুম ইন-আউট + নিচে আনজুম + রোটেটেড জাম্প) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <img id="map-png-img" src="./map.jpg" alt="মৌজা ম্যাপ" />
@@ -519,7 +519,7 @@
       {
         id: 'map_png_z_anim',
         shortName: 'map.jpg',
-        duration: 7.0,
+        duration: 10.0,
         nextSceneIdx: 1,
         type: 'map_png',
         partKey: null,
@@ -528,7 +528,7 @@
         lerpSpeed: 0.08,
         calloutLabel: '',
         headline: 'ম্যাপ জেড মোড অ্যানিমেশন',
-        voiceover: 'জেড অক্ষ বরাবর রোটেশন ও জুম ইন-আউট'
+        voiceover: 'জুম রোটেশনের পর নিচে আনজুম ও জাম্প'
       },
       {
         id: 'aerial_imagery',
@@ -622,7 +622,7 @@
 
     let currentSceneIdx = 0;
     let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration || 7.0;
+    let currentSceneDuration = SCENES[0].duration || 10.0;
 
     function renderSceneHeadline(text) {
       if (!text) {
@@ -1109,7 +1109,7 @@
       mapPngScene.classList.toggle('active', isMapPng);
 
       if (isMapPng) {
-        mapPngZStage.style.transform = 'translateZ(0) scale(1.15) rotateZ(0deg)';
+        mapPngZStage.style.transform = 'translateZ(0) translateY(0px) scale(1.22) rotateZ(0deg)';
       }
 
       Object.keys(calloutEls).forEach((key) => {
@@ -1203,13 +1203,37 @@
         setScene(nextIdx);
       }
 
-      // সিন ১ (7.0s): পুরো স্ক্রিনজুড়ে স্মুথ জুম ইন-আউট + জেড-অক্ষের রোটেশন
+      // সিন ১ (10.0s):
+      // ধাপ ১ (0s - 6.2s): স্মুথ জুম ইন-আউট + Z-রোটেশন
+      // ধাপ ২ (6.2s - 8.8s): নিচের অংশ দেখিয়ে আনজুম ও নিচে নামানো
+      // ধাপ ৩ (8.8s - 10.0s): স্কিপ করে রোটেটেড স্কেলে ট্রানজিশন জাম্প -> এরপর ২য় সিনে গমন
       if (activeScene.type === 'map_png') {
-        const progress = Math.min(sceneTimer / currentSceneDuration, 1);
-        const eased = 0.5 - 0.5 * Math.cos(progress * Math.PI * 2);
-        const scaleVal = 1.12 + eased * 0.34;
-        const zRotDeg = Math.sin(progress * Math.PI * 2) * 14.0;
-        mapPngZStage.style.transform = `translateZ(0) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
+        let scaleVal = 1.22;
+        let zRotDeg = 0;
+        let yOffsetPx = 0;
+
+        if (sceneTimer < 6.2) {
+          const p1 = sceneTimer / 6.2;
+          const wave = 0.5 - 0.5 * Math.cos(p1 * Math.PI * 2);
+          scaleVal = 1.18 + wave * 0.32;
+          zRotDeg = Math.sin(p1 * Math.PI * 2) * 14.0;
+          yOffsetPx = 0;
+        } else if (sceneTimer < 8.8) {
+          const p2 = (sceneTimer - 6.2) / 2.6;
+          const easeOut = 1 - Math.pow(1 - p2, 3);
+          scaleVal = 1.34 - easeOut * 0.42;
+          zRotDeg = 0;
+          yOffsetPx = easeOut * 115;
+        } else {
+          const p3 = (sceneTimer - 8.8) / 1.2;
+          const jumpSnap = p3 < 0.25 ? (p3 / 0.25) : 1.0;
+          scaleVal = 0.92 + jumpSnap * 0.48;
+          zRotDeg = jumpSnap * 24.0;
+          yOffsetPx = 115 * (1 - jumpSnap * 0.65);
+        }
+
+        mapPngZStage.style.transform =
+          `translateZ(0) translateY(${yOffsetPx.toFixed(1)}px) scale(${scaleVal.toFixed(4)}) rotateZ(${zRotDeg.toFixed(2)}deg)`;
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
