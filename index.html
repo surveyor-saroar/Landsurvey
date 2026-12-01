@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chandina Upazila — Land Survey Presentation</title>
+  <title>Chandina Upazila — Auto Multi-Scene Survey</title>
 
-  <!-- Leaflet CSS (কোনো API Key ছাড়াই লাইভ ম্যাপ দেখানোর জন্য) -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -21,10 +20,10 @@
     }
 
     html, body {
-      height: 100%;
       width: 100%;
+      height: 100%;
       overflow: hidden;
-      background: #0f172a;
+      background: #090d16;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
@@ -32,8 +31,9 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      perspective: 1400px;
       overflow: hidden;
-      background: #0f172a;
+      background: radial-gradient(circle at top, #172238 0%, #090d16 75%);
     }
 
     .scene {
@@ -41,32 +41,34 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* সিন ১: RoadDrone.mp4 মূল ইন্ট্রো সিন */
-    #scene-1 {
-      z-index: 2;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0f172a;
+    }
+
+    .scene.active {
       opacity: 1;
-      transform: scale(1);
+      visibility: visible;
+      z-index: 2;
     }
 
-    #scene-1 video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+    /* সিন ১: ম্যাপ Z-মোডে কাত হয়ে বাউন্সিং */
+    #scene-1 {
+      transform-style: preserve-3d;
     }
 
-    /* সিন ২: চান্দিনা উপজেলার ইন্টারঅ্যাক্টিভ GeoJSON ম্যাপ */
-    #scene-2 {
-      z-index: 1;
-      opacity: 0;
-      transform: scale(1.03);
-      pointer-events: none;
+    .map-z-bounce {
+      width: 88vw;
+      height: 78vh;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(96, 165, 250, 0.45);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+      animation: zModeTiltBounce 5.5s ease-in-out forwards;
+      transform-origin: center center;
     }
 
     #map {
@@ -74,64 +76,205 @@
       height: 100%;
     }
 
-    /* ট্রানজিশন সক্রিয় হলে সিন ১ সরে যাবে এবং সিন ২ সামনে আসবে */
-    .stage.show-scene-2 #scene-1 {
-      opacity: 0;
-      transform: scale(0.97);
-      pointer-events: none;
+    @keyframes zModeTiltBounce {
+      0% {
+        transform: translate3d(-10vw, -12vh, 0) rotateX(34deg) rotateZ(-8deg) scale(0.92);
+      }
+      25% {
+        transform: translate3d(10vw, -4vh, 40px) rotateX(38deg) rotateZ(7deg) scale(1.03);
+      }
+      50% {
+        transform: translate3d(-9vw, 5vh, 20px) rotateX(32deg) rotateZ(-6deg) scale(0.97);
+      }
+      75% {
+        transform: translate3d(9vw, 11vh, 50px) rotateX(36deg) rotateZ(6deg) scale(1.04);
+      }
+      100% {
+        transform: translate3d(0vw, 0vh, 0px) rotateX(0deg) rotateZ(0deg) scale(1);
+      }
     }
 
-    .stage.show-scene-2 #scene-2 {
-      z-index: 3;
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
+    /* সিন ২: চান্দিনা উপজেলা সার্ভে সামারি কার্ড */
+    #scene-2 {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 24px;
     }
 
-    .nav-btns {
+    .info-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      animation: cardBounceIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .info-card h1 {
+      font-size: 26px;
+      margin-bottom: 8px;
+      color: #93c5fd;
+    }
+
+    .info-card p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .meta-box {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .meta-box span {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .meta-box strong {
+      font-size: 15px;
+      color: #f8fafc;
+    }
+
+    /* সিন ৩: ফাইনাল ওভারভিউ ও রিপ্লে */
+    #scene-3 {
+      background: linear-gradient(160deg, #090d16 0%, #172554 100%);
+      color: #f8fafc;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #scene-3 h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      animation: cardBounceIn 0.8s ease;
+    }
+
+    #scene-3 p {
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    .replay-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .replay-btn:hover {
+      background: #1d4ed8;
+    }
+
+    @keyframes cardBounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.95);
+      }
+      70% {
+        transform: translateY(-6px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* সিন ইন্ডিকেটর বার */
+    .scene-dots {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 1000;
       display: flex;
       gap: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .nav-btns button {
-      background: rgba(15, 23, 42, 0.88);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.45);
     }
 
-    .nav-btns button:hover {
-      background: #1e293b;
+    .dot.active {
+      background: #60a5fa;
+      transform: scale(1.2);
     }
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <!-- প্রথম সিন: RoadDrone.mp4 -->
-    <section class="scene" id="scene-1">
-      <video id="droneVideo" src="RoadDrone.mp4" autoplay muted playsinline></video>
+  <div class="stage">
+    <!-- সিন ১: Z-মোডে কাত হয়ে বাউন্সিং ম্যাপ -->
+    <section class="scene active" id="scene-1">
+      <div class="map-z-bounce" id="mapBox">
+        <div id="map"></div>
+      </div>
     </section>
 
-    <!-- দ্বিতীয় সিন: চান্দিনা উপজেলা বাউন্ডারি ম্যাপ -->
+    <!-- সিন ২: চান্দিনা উপজেলা সার্ভে ও জিওকোড তথ্য -->
     <section class="scene" id="scene-2">
-      <div id="map"></div>
+      <div class="info-card">
+        <h1>চান্দিনা উপজেলা (Chandina Upazila)</h1>
+        <p>জিওকোড বাউন্ডারি এবং সার্ভে লোকেশন ডেটা সফলভাবে লোড হয়েছে। স্বয়ংক্রিয়ভাবে পরবর্তী সিনে যাওয়া হচ্ছে।</p>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span>District</span>
+            <strong>Comilla</strong>
+          </div>
+          <div class="meta-box">
+            <span>Division</span>
+            <strong>Chittagong Division</strong>
+          </div>
+          <div class="meta-box">
+            <span>Geocode</span>
+            <strong>21927</strong>
+          </div>
+          <div class="meta-box">
+            <span>Center (Lat, Lon)</span>
+            <strong>23.4433, 90.9506</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- সিন ৩: সমাপ্তি ও পুনরায় চালানোর সিন -->
+    <section class="scene" id="scene-3">
+      <h2>Land Survey Presentation</h2>
+      <p>সকল সিন অটোমেটিক সম্পন্ন হয়েছে। আবার শুরু থেকে দেখতে নিচের বাটনে চাপুন।</p>
+      <button class="replay-btn" type="button" onclick="startAutoSequence()">আবার অটো-সিন চালু করুন</button>
     </section>
   </div>
 
-  <div class="nav-btns">
-    <button type="button" onclick="goScene2()">সিন ২: ম্যাপ দেখুন</button>
-    <button type="button" onclick="replayScene1()">সিন ১: ড্রোন রিপ্লে</button>
+  <div class="scene-dots">
+    <span class="dot active" id="dot-1"></span>
+    <span class="dot" id="dot-2"></span>
+    <span class="dot" id="dot-3"></span>
   </div>
 
-  <!-- Leaflet JS -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -262,10 +405,6 @@
       ]
     };
 
-    const stage = document.getElementById("stage");
-    const video = document.getElementById("droneVideo");
-
-    // Leaflet ম্যাপ ইনিশিয়ালাইজ (কোনো API Key লাগবে না)
     const map = L.map("map").setView([23.443272719875775, 90.950593536012093], 12);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -278,7 +417,7 @@
         color: "#1a73e8",
         weight: 2.5,
         fillColor: "#4285f4",
-        fillOpacity: 0.22
+        fillOpacity: 0.24
       },
       onEachFeature: (feature, layer) => {
         const p = feature.properties;
@@ -292,22 +431,52 @@
 
     map.fitBounds(geoLayer.getBounds());
 
-    function goScene2() {
-      stage.classList.add("show-scene-2");
-      setTimeout(() => {
-        map.invalidateSize();
-        map.fitBounds(geoLayer.getBounds());
-      }, 200);
+    const scenes = [
+      document.getElementById("scene-1"),
+      document.getElementById("scene-2"),
+      document.getElementById("scene-3")
+    ];
+    const dots = [
+      document.getElementById("dot-1"),
+      document.getElementById("dot-2"),
+      document.getElementById("dot-3")
+    ];
+    const mapBox = document.getElementById("mapBox");
+
+    let timers = [];
+
+    function clearAllTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
     }
 
-    function replayScene1() {
-      stage.classList.remove("show-scene-2");
-      video.currentTime = 0;
-      video.play().catch(() => {});
+    function showScene(index) {
+      scenes.forEach((sc, i) => sc.classList.toggle("active", i === index));
+      dots.forEach((dt, i) => dt.classList.toggle("active", i === index));
+
+      if (index === 0) {
+        mapBox.style.animation = "none";
+        void mapBox.offsetWidth;
+        mapBox.style.animation = "zModeTiltBounce 5.5s ease-in-out forwards";
+        setTimeout(() => {
+          map.invalidateSize();
+          map.fitBounds(geoLayer.getBounds());
+        }, 120);
+      }
     }
 
-    video.addEventListener("ended", goScene2);
-    video.addEventListener("error", goScene2);
+    function startAutoSequence() {
+      clearAllTimers();
+      showScene(0);
+
+      // সিন ১ (~৫.৮ সেকেন্ড পর) -> সিন ২
+      timers.push(setTimeout(() => showScene(1), 5800));
+
+      // সিন ২ (~৪.৫ সেকেন্ড পর) -> সিন ৩
+      timers.push(setTimeout(() => showScene(2), 10300));
+    }
+
+    startAutoSequence();
   </script>
 </body>
 </html>
