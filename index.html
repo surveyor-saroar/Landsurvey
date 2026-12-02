@@ -1222,7 +1222,6 @@
         ctx.restore();
       }
 
-      // কাদুটি ওয়েভ (৫ সেকেন্ড ট্র্যাকিং শুরুর পর থেকে জুম-ইন ওয়েভ সক্রিয় হবে)
       if (sceneElapsed >= tTrackStart && sceneElapsed < tZoomOutStart + 0.8) {
         for (let rIdx = 0; rIdx < 3; rIdx++) {
           const wavePhase = ((globalTime * 0.56 + rIdx * 0.33) % 1);
@@ -1659,7 +1658,6 @@
       const unseenAlpha = 1 - unseenProgress;
       const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
 
-      // ১) ছবিটি ২০% ছোট হয়ে ওপেন হবে এবং সাথে ৭৫% কমানো সাউন্ডে (~0.22) pop-3.mp3 বাজবে
       const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
       if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
         photoPop3Played = true;
@@ -1744,7 +1742,6 @@
 
       drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
 
-      // ২) ছবি ওপেন হওয়ার 1.25 সেকেন্ড পর ফেসবুক ব্যাজ ওপেন হবে এবং ৫০% কমানো সাউন্ডে (~0.44) pop-3.mp3 বাজবে
       const badgeHalfHeightPx = 25 * badgeScale;
       const photoBottomY = photoCenterY + photoRadiusPx;
       const fbCenterY = photoBottomY + quarterInchPx + badgeHalfHeightPx;
@@ -1771,7 +1768,6 @@
         });
       }
 
-      // ৩) ফেসবুক ওপেন হওয়ার 1.5 সেকেন্ড পর টুইটার ব্যাজ ওপেন হবে এবং ৩০% কমানো সাউন্ডে (~0.62) pop-3.mp3 বাজবে
       const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
 
       if (elapsedSec >= LOGO_TW_START_SEC) {
@@ -2425,7 +2421,6 @@
         const tZoomInDone = 7.2;
         const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 12.0s
 
-        // পুরো স্ক্রিনজুড়ে রাখার জন্য পর্যাপ্ত স্কেল ও সুরক্ষিত অফসেট
         let scaleVal = 0.88;
         let translateXpx = 0;
         let translateYpx = 52;
@@ -2435,7 +2430,6 @@
         let rotZDeg = Math.sin(sceneTimer * 0.65) * 6.5 + sceneTimer * 2.4;
 
         if (sceneTimer < tLowPhaseEnd) {
-          // ০ থেকে ৫ সেকেন্ড: নিচে ছোট হয়ে রোটেড থাকবে
           const lowWave = Math.sin(sceneTimer * 0.85);
           scaleVal = 0.84 + lowWave * 0.025;
           translateXpx = Math.cos(sceneTimer * 0.55) * 14;
@@ -2445,7 +2439,6 @@
           rotYDeg = 5.0;
           rotZDeg = sceneTimer * 9.5;
         } else if (sceneTimer < tZoomOutStart) {
-          // ৫ সেকেন্ড পর ট্র্যাকিং শুরুর সাথে সাথে জুম-ইন হয়ে উপরে আসবে ও হালকা রোটেড চলতে থাকবে
           const upP = easeInOutQuint(Math.min((sceneTimer - tLowPhaseEnd) / Math.max(0.2, tZoomInDone - tLowPhaseEnd), 1));
           const gentleFloat = Math.sin((sceneTimer - tLowPhaseEnd) * 0.9);
           scaleVal = lerpL(0.86, 1.18, upP) + gentleFloat * 0.015;
@@ -2456,7 +2449,6 @@
           rotYDeg = lerpL(5.0, -4.0, upP);
           rotZDeg = 47.5 + (sceneTimer - tLowPhaseEnd) * 4.2 + gentleFloat * 2.5;
         } else {
-          // ১২ সেকেন্ড পর জুম-আউট হয়ে নিচে নামবে এবং ১৫ সেকেন্ড পর্যন্ত রোটেড হবে
           const outP = easeInOutQuint(Math.min((sceneTimer - tZoomOutStart) / Math.max(0.2, dur - tZoomOutStart), 1));
           scaleVal = lerpL(1.18, 0.86, outP);
           translateXpx = lerpL(-14, 12, outP);
