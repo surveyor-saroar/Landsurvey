@@ -143,10 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -18vw;
-      top: -18vh;
-      width: 136vw;
-      height: 136vh;
+      left: -24vw;
+      top: -24vh;
+      width: 148vw;
+      height: 148vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -622,7 +622,7 @@
       });
     }
 
-    // প্রথম সিনের ট্র্যাকিংয়ে কম আওয়াজে (gain ~ 0.025) স্মুথ ওপস সাউন্ড
+    // প্রথম সিনের ট্র্যাকিং শুরুতে কম আওয়াজে (gain ~ 0.025) স্মুথ ওপস সাউন্ড
     let firstSceneTrackingOpsPlayed = false;
     function playLowOpsSound() {
       if (isPaused) return;
@@ -733,7 +733,6 @@
       } catch (e) {}
     }
 
-    // শেষ সিনের সাউন্ড: 75% কমানো (~0.22), 50% কমানো (~0.44), 30% কমানো (~0.62)
     function playBadgePop3Sound(vol = 0.44) {
       playAudioFile(pop3Audio, vol);
     }
@@ -768,19 +767,23 @@
       lat: 23.4060625
     };
 
-    // ==================== সিন তালিকা ====================
-    // শেষ সিন: ছবি 20% ছোট হয়ে ওপেন হওয়ার 1.25s পর ফেসবুক -> 1.5s পর টুইটার -> 5.0s পর বাউন্স করে আনসিন হয়ে প্রথম সিনে যাবে
+    // ==================== সিন তালিকা ও টাইমিং ====================
+    const FIRST_SCENE_DURATION_SEC = 15.0;
+    const FIRST_SCENE_LOW_ROT_END_SEC = 5.0;
+    const FIRST_SCENE_ZOOM_OUT_START_SEC = 12.0;
+
+    // শেষ সিন: মোট 7.0 সেকেন্ড; ছবি (20% ছোট) -> 1.25s পর ফেসবুক -> 1.5s পর টুইটার -> বাউন্স করে আনসিন হয়ে প্রথম সিনে যাবে
+    const LOGO_SCENE_DURATION_SEC = 7.0;
     const LOGO_PHOTO_START_SEC = 0.08;
     const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 1.25;
     const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 1.5;
-    const LOGO_UNSEEN_START_SEC = LOGO_TW_START_SEC + 5.0;
-    const LOGO_SCENE_DURATION_SEC = LOGO_UNSEEN_START_SEC + 0.55;
+    const LOGO_UNSEEN_START_SEC = LOGO_SCENE_DURATION_SEC - 0.52;
 
     const SCENES = [
       {
         id: 'map_geo_scene',
         shortName: 'চান্দিনা ও কাদুটি বাজার',
-        duration: 15.0,
+        duration: FIRST_SCENE_DURATION_SEC,
         nextSceneIdx: 1,
         type: 'map_geo',
         partKey: null,
@@ -1051,34 +1054,37 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      const tZoomInEnd = sceneDuration * 0.20;
-      const tLockEnd = sceneDuration * 0.26;
-      const tPanEnd = sceneDuration * 0.4833;
-      const trackingDurationSec = Math.max(0.2, tPanEnd - tLockEnd);
+      const tTrackStart = FIRST_SCENE_LOW_ROT_END_SEC; // 5.0s
+      const tTrackEnd = 9.2;
+      const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 12.0s
+      const trackingDurationSec = Math.max(0.2, tTrackEnd - tTrackStart);
 
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
 
       let desiredLon = chandinaLon;
       let desiredLat = chandinaLat;
-      let desiredZoom = 11.75;
+      let desiredZoom = 10.6;
 
-      if (sceneElapsed <= tLockEnd) {
-        const p = easeInOutQuint(Math.min(sceneElapsed / Math.max(0.05, tZoomInEnd), 1));
-        desiredZoom = 10.15 + p * 1.6;
+      if (sceneElapsed < tTrackStart) {
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
-      } else if (sceneElapsed < tPanEnd) {
+        desiredZoom = 10.6;
+      } else if (sceneElapsed < tTrackEnd) {
         triggerFirstSceneTrackingOpsSound();
-
-        const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / trackingDurationSec, 1));
+        const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
-        desiredZoom = 11.75 + p * 2.65;
-      } else {
+        desiredZoom = 10.6 + p * 3.85;
+      } else if (sceneElapsed < tZoomOutStart) {
         desiredLon = targetLon;
         desiredLat = targetLat;
-        desiredZoom = 14.4;
+        desiredZoom = 14.45;
+      } else {
+        const outP = easeInOutQuint(Math.min((sceneElapsed - tZoomOutStart) / Math.max(0.2, sceneDuration - tZoomOutStart), 1));
+        desiredLon = targetLon + (chandinaLon - targetLon) * outP;
+        desiredLat = targetLat + (chandinaLat - targetLat) * outP;
+        desiredZoom = 14.45 - outP * 3.85;
       }
 
       if (smoothFocusLon === null || sceneElapsed < 0.08) {
@@ -1098,7 +1104,7 @@
 
       const intZoom = Math.floor(zoomLevel);
       const zoomFraction = zoomLevel - intZoom;
-      const baseSpan = Math.max(width, height) / 2.0;
+      const baseSpan = Math.max(width, height) / 1.85;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
       const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
 
@@ -1125,7 +1131,7 @@
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
             ctx.globalAlpha = 1.0;
-            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 1.0, scalePxPerTile + 1.0);
+            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 1.2, scalePxPerTile + 1.2);
             ctx.restore();
           }
 
@@ -1144,8 +1150,8 @@
       if (ring.length > 0) {
         const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
 
-        const inFirstWindow = sceneElapsed <= sceneDuration * 0.333;
-        const inLastWindow = sceneElapsed >= sceneDuration * 0.667;
+        const inFirstWindow = sceneElapsed <= tTrackStart;
+        const inLastWindow = sceneElapsed >= tZoomOutStart;
         const isFlashingWindow = inFirstWindow || inLastWindow;
         const smoothFlashWave = isFlashingWindow
           ? (0.5 + 0.5 * Math.sin(globalTime * Math.PI * 3.2))
@@ -1177,7 +1183,7 @@
       const chandinaCenterCanvasPt = projectLonLat(chandinaLon, chandinaLat);
       const bazarRadioCenterCanvasPt = projectLonLat(targetLon, targetLat);
 
-      if (sceneElapsed <= tLockEnd) {
+      if (sceneElapsed < tTrackStart || sceneElapsed >= tZoomOutStart) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
@@ -1194,8 +1200,8 @@
         ctx.restore();
       }
 
-      if (sceneElapsed > tLockEnd && sceneElapsed < tPanEnd + 0.08) {
-        const trackP = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / trackingDurationSec, 1));
+      if (sceneElapsed >= tTrackStart && sceneElapsed < tTrackEnd + 0.08) {
+        const trackP = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
         const curX = chandinaCenterCanvasPt.x + (bazarRadioCenterCanvasPt.x - chandinaCenterCanvasPt.x) * trackP;
         const curY = chandinaCenterCanvasPt.y + (bazarRadioCenterCanvasPt.y - chandinaCenterCanvasPt.y) * trackP;
 
@@ -1216,11 +1222,12 @@
         ctx.restore();
       }
 
-      if (sceneElapsed >= tLockEnd) {
+      // কাদুটি ওয়েভ (৫ সেকেন্ড ট্র্যাকিং শুরুর পর থেকে জুম-ইন ওয়েভ সক্রিয় হবে)
+      if (sceneElapsed >= tTrackStart && sceneElapsed < tZoomOutStart + 0.8) {
         for (let rIdx = 0; rIdx < 3; rIdx++) {
-          const wavePhase = ((globalTime * 0.52 + rIdx * 0.33) % 1);
-          const radius = 7 + wavePhase * 54;
-          const alpha = (1 - wavePhase) * 0.65;
+          const wavePhase = ((globalTime * 0.56 + rIdx * 0.33) % 1);
+          const radius = 8 + wavePhase * 62;
+          const alpha = (1 - wavePhase) * 0.72;
           const ringColor = MULTI_PALETTE[(rIdx + Math.floor(globalTime)) % 4];
 
           ctx.save();
@@ -1228,28 +1235,28 @@
           ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, radius, 0, Math.PI * 2);
           ctx.strokeStyle = ringColor;
           ctx.globalAlpha = alpha;
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 2.0;
           ctx.stroke();
           ctx.restore();
         }
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 7, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(232, 121, 249, 0.32)';
+        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(232, 121, 249, 0.35)';
         ctx.fill();
         ctx.lineWidth = 2.0;
         ctx.strokeStyle = '#ffd24c';
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 3.0, 0, Math.PI * 2);
         ctx.fillStyle = '#00f0ff';
         ctx.fill();
         ctx.restore();
       }
 
-      if (sceneElapsed <= tLockEnd) {
+      if (sceneElapsed < tTrackStart || sceneElapsed >= tZoomOutStart) {
         setGeoSingleCalloutMode('chandina');
         const exactScreenChandina = projectTransformedPointToScreen(
           chandinaCenterCanvasPt.x,
@@ -1556,7 +1563,7 @@
 
     function drawLogoBirdsFlock(cx, cy, w, baseScale, elapsedSec, unseenProgress) {
       if (elapsedSec < LOGO_FB_START_SEC || unseenProgress >= 1) return;
-      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.6, 0, 1);
+      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.2, 0, 1);
       const easeTravel = lerpL(travel, easeOutSinL(travel), 0.35);
       const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, easeTravel);
       const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, easeTravel) + Math.sin(travel * Math.PI * 7) * 6 * baseScale;
@@ -1648,7 +1655,6 @@
 
       drawLogoBg(w, h, norm);
 
-      // টুইটার ওপেন হওয়ার 5 সেকেন্ড পর বাউন্স করে আনসিন হয়ে প্রথম সিনে চলে যাবে
       const unseenProgress = clampL((elapsedSec - LOGO_UNSEEN_START_SEC) / 0.45, 0, 1);
       const unseenAlpha = 1 - unseenProgress;
       const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
@@ -1660,7 +1666,7 @@
         playBadgePop3Sound(0.22);
       }
 
-      const scene1Scale = baseScale * 0.56 * 0.8; // ২০% ছোট
+      const scene1Scale = baseScale * 0.56 * 0.8;
       const badgeScale = baseScale * 0.92;
       const p = easeOutFastL(photoZoomT);
 
@@ -1673,7 +1679,6 @@
       const photoCenterX = cx;
       const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
 
-      // ছবির চারপাশের ডেকোরেটিভ রিং
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
       logoCtx.scale(scene1Scale * lerpL(1.0, 0.35, bounceOutEase), scene1Scale * lerpL(1.0, 0.35, bounceOutEase));
@@ -1708,7 +1713,6 @@
       logoCtx.stroke();
       logoCtx.restore();
 
-      // সার্কেল ছবি
       if (photoZoomT > 0.005 && unseenAlpha > 0.01) {
         const r = lerpL(22, 112, p);
         logoCtx.save();
@@ -2239,8 +2243,8 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const stageW = width * 1.36;
-      const stageH = height * 1.36;
+      const stageW = width * 1.48;
+      const stageH = height * 1.48;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2410,55 +2414,57 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
-        const stageW = width * 1.36;
-        const stageH = height * 1.36;
+        const stageW = width * 1.48;
+        const stageH = height * 1.48;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const dur = currentSceneDuration;
-        const tZoomInEnd = dur * 0.20;
-        const tLockEnd = dur * 0.26;
-        const tPanEnd = dur * 0.4833;
-        const tRadioFocusEnd = dur * 0.6667;
-        const tDropStart = dur - 1.0;
+        const dur = currentSceneDuration; // 15.0s
+        const tLowPhaseEnd = FIRST_SCENE_LOW_ROT_END_SEC; // 5.0s
+        const tZoomInDone = 7.2;
+        const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 12.0s
 
-        // জুম/আনজুম ও ট্রান্সফর্মের সময় যেন কোনো প্রান্তে ফাঁকা না থাকে সেজন্য পর্যাপ্ত স্কেল ও সুরক্ষিত অফসেট
-        let scaleVal = 1.04;
+        // পুরো স্ক্রিনজুড়ে রাখার জন্য পর্যাপ্ত স্কেল ও সুরক্ষিত অফসেট
+        let scaleVal = 0.88;
         let translateXpx = 0;
-        let translateYpx = 0;
-        let zAxisPx = 0;
-        let tiltAngleDeg = 6.5;
-        let rotYDeg = 6.5 * 0.55;
-        let rotZDeg = Math.sin(sceneTimer * 0.42) * 2.2 + (sceneTimer / dur) * 2.5;
+        let translateYpx = 52;
+        let zAxisPx = -12;
+        let tiltAngleDeg = 7.0;
+        let rotYDeg = 4.5;
+        let rotZDeg = Math.sin(sceneTimer * 0.65) * 6.5 + sceneTimer * 2.4;
 
-        if (sceneTimer <= tLockEnd) {
-          const p = easeInOutQuint(Math.min(sceneTimer / Math.max(0.05, tZoomInEnd), 1));
-          scaleVal = 1.02 + p * 0.12;
-          translateYpx = 14 - p * 22;
-          zAxisPx = p * 14;
-        } else if (sceneTimer <= tRadioFocusEnd) {
-          const p = easeInOutQuint(Math.min((sceneTimer - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
-          scaleVal = 1.14 + p * 0.12;
-          translateYpx = -8 - p * 8;
-          zAxisPx = 14 + p * 12;
+        if (sceneTimer < tLowPhaseEnd) {
+          // ০ থেকে ৫ সেকেন্ড: নিচে ছোট হয়ে রোটেড থাকবে
+          const lowWave = Math.sin(sceneTimer * 0.85);
+          scaleVal = 0.84 + lowWave * 0.025;
+          translateXpx = Math.cos(sceneTimer * 0.55) * 14;
+          translateYpx = 58 + lowWave * 8;
+          zAxisPx = -16;
+          tiltAngleDeg = 7.5;
+          rotYDeg = 5.0;
+          rotZDeg = sceneTimer * 9.5;
+        } else if (sceneTimer < tZoomOutStart) {
+          // ৫ সেকেন্ড পর ট্র্যাকিং শুরুর সাথে সাথে জুম-ইন হয়ে উপরে আসবে ও হালকা রোটেড চলতে থাকবে
+          const upP = easeInOutQuint(Math.min((sceneTimer - tLowPhaseEnd) / Math.max(0.2, tZoomInDone - tLowPhaseEnd), 1));
+          const gentleFloat = Math.sin((sceneTimer - tLowPhaseEnd) * 0.9);
+          scaleVal = lerpL(0.86, 1.18, upP) + gentleFloat * 0.015;
+          translateXpx = lerpL(0, -14, upP) + Math.cos(sceneTimer * 0.5) * 8;
+          translateYpx = lerpL(58, -36, upP) + gentleFloat * 6;
+          zAxisPx = lerpL(-16, 26, upP);
+          tiltAngleDeg = lerpL(7.5, 5.5, upP);
+          rotYDeg = lerpL(5.0, -4.0, upP);
+          rotZDeg = 47.5 + (sceneTimer - tLowPhaseEnd) * 4.2 + gentleFloat * 2.5;
         } else {
-          const last5P = easeInOutQuint(Math.min((sceneTimer - tRadioFocusEnd) / 4.0, 1));
-          scaleVal = 1.26 + last5P * 0.10;
-          translateXpx = last5P * 20;
-          translateYpx = -14 - last5P * 8;
-          zAxisPx = 26 + last5P * 48;
-          rotYDeg = 6.5 * last5P;
-          tiltAngleDeg = 6.5 + last5P * 1.5;
-          rotZDeg = rotZDeg + last5P * 1.4;
-
-          if (sceneTimer > tDropStart) {
-            const dropP = easeInOutQuint(Math.min((sceneTimer - tDropStart) / 1.0, 1));
-            translateYpx += dropP * 65;
-            zAxisPx -= dropP * 45;
-            scaleVal = Math.max(1.02, scaleVal - dropP * 0.14);
-            tiltAngleDeg += dropP * 4.0;
-          }
+          // ১২ সেকেন্ড পর জুম-আউট হয়ে নিচে নামবে এবং ১৫ সেকেন্ড পর্যন্ত রোটেড হবে
+          const outP = easeInOutQuint(Math.min((sceneTimer - tZoomOutStart) / Math.max(0.2, dur - tZoomOutStart), 1));
+          scaleVal = lerpL(1.18, 0.86, outP);
+          translateXpx = lerpL(-14, 12, outP);
+          translateYpx = lerpL(-36, 56, outP);
+          zAxisPx = lerpL(26, -14, outP);
+          tiltAngleDeg = lerpL(5.5, 7.5, outP);
+          rotYDeg = lerpL(-4.0, 5.0, outP);
+          rotZDeg = 76.9 + (sceneTimer - tZoomOutStart) * 9.0;
         }
 
         const transformParams = {
@@ -2478,9 +2484,8 @@
 
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
 
-        // কলআউট পজিশনিং মূল ভিউপোর্ট স্থানাঙ্কে রূপান্তর
-        const stageOffsetX = -width * 0.18;
-        const stageOffsetY = -height * 0.18;
+        const stageOffsetX = -width * 0.24;
+        const stageOffsetY = -height * 0.24;
         const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
         const rawTop = parseFloat(geoSingleCallout.style.top || '0');
         geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
