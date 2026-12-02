@@ -143,10 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -45vw;
-      top: -45vh;
-      width: 190vw;
-      height: 190vh;
+      left: -50vw;
+      top: -50vh;
+      width: 200vw;
+      height: 200vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -625,13 +625,11 @@
       });
     }
 
-    // ট্র্যাকিং শুরু ও শেষ হওয়ার সময় speedrulling.mp3 সর্বোচ্চ 1 সেকেন্ড পর্যন্ত চলবে
+    // ট্র্যাকিং শুরু হওয়ার পর মাত্র 1 সেকেন্ড speedrulling.mp3 চলবে (কাদুটি পৌঁছার আগপর্যন্ত), এরপর আর বাজবে না
     let trackingStartSpeedSoundPlayed = false;
-    let trackingEndSpeedSoundPlayed = false;
 
     function resetTrackingSoundFlags() {
       trackingStartSpeedSoundPlayed = false;
-      trackingEndSpeedSoundPlayed = false;
     }
 
     function playSpeedRulling1Sec() {
@@ -735,15 +733,14 @@
     };
 
     // ==================== সিন তালিকা ও টাইমিং ====================
-    // প্রথম সিন: 0.0s স্কেল 0 থেকে শুরু, 5.0s হালকা জুম-ইন হয়ে সেন্টার ঠিক রেখে উপরে আসে,
-    // 10.0s হালকা 25° অ্যাঙ্গেলে ডানে-বামে মুভ, তারপর ট্র্যাকিং (speedrulling.mp3 শুরু ও শেষে 1s),
-    // এরপর দুই দফায় নিচে স্কেল আনজুম ও হালকা রোটেশন
+    // প্রথম সিন: মোট 20.0s
+    // শুরুতে 50% ছোট স্কেল থেকে আসে, Z পজিশনে 25° ডানে-বামে হালকা রোটেড হয় (টিল্ট ছাড়া),
+    // ট্র্যাকিং শুরু হওয়ার পর মাত্র 1 সেকেন্ড speedrulling.mp3 চলে (কাদুটি পৌঁছার আগপর্যন্ত),
+    // হালকা জুম-ইন করে কাদুটি দেখায় সাথে হালকা Z রোটেড, 15-20s নিচে আনজুম হয়ে 2য় সিনে যায়
     const FIRST_SCENE_DURATION_SEC = 20.0;
-    const FIRST_SCENE_UP_END_SEC = 5.0;
-    const FIRST_SCENE_SWAY_SEC = 10.0;
-    const FIRST_SCENE_TRACK_START_SEC = 10.5;
-    const FIRST_SCENE_TRACK_END_SEC = 14.5;
-    const FIRST_SCENE_UNZOOM_1_END_SEC = 17.25;
+    const FIRST_SCENE_TRACK_START_SEC = 7.0;
+    const FIRST_SCENE_TRACK_END_SEC = 10.5;
+    const FIRST_SCENE_UNZOOM_START_SEC = 15.0;
 
     // শেষ সিন: মোট 7.0 সেকেন্ড
     const LOGO_SCENE_DURATION_SEC = 7.0;
@@ -937,7 +934,6 @@
 
       let x = localX - cx;
       let y = localY - cy;
-      let z = 0;
 
       x *= transformParams.scale;
       y *= transformParams.scale;
@@ -950,32 +946,12 @@
       x = x1;
       y = y1;
 
-      const radY = (transformParams.rotY * Math.PI) / 180;
-      const cosY = Math.cos(radY);
-      const sinY = Math.sin(radY);
-      const x2 = x * cosY + z * sinY;
-      const z2 = -x * sinY + z * cosY;
-      x = x2;
-      z = z2;
-
-      const radX = (transformParams.rotX * Math.PI) / 180;
-      const cosX = Math.cos(radX);
-      const sinX = Math.sin(radX);
-      const y3 = y * cosX - z * sinX;
-      const z3 = y * sinX + z * cosX;
-      y = y3;
-      z = z3;
-
       x += transformParams.tx;
       y += transformParams.ty;
-      z += transformParams.tz;
-
-      const perspective = 1400;
-      const pFactor = perspective / Math.max(250, perspective - z);
 
       return {
-        x: cx + x * pFactor,
-        y: cy + y * pFactor
+        x: cx + x,
+        y: cy + y
       };
     }
 
@@ -1037,9 +1013,9 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      const tTrackStart = FIRST_SCENE_TRACK_START_SEC;
-      const tTrackEnd = FIRST_SCENE_TRACK_END_SEC;
-      const tUnzoom1End = FIRST_SCENE_UNZOOM_1_END_SEC;
+      const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 7.0s
+      const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 10.5s
+      const tUnzoomStart = FIRST_SCENE_UNZOOM_START_SEC; // 15.0s
       const trackingDurationSec = Math.max(0.2, tTrackEnd - tTrackStart);
 
       ctx.fillStyle = '#071122';
@@ -1062,12 +1038,15 @@
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = 10.6 + p * 3.85;
+      } else if (sceneElapsed < tUnzoomStart) {
+        // কাদুটি পৌঁছার পর হালকা জুম-ইন করে কাদুটি দেখাবে
+        const holdZoomWave = Math.sin(((sceneElapsed - tTrackEnd) / Math.max(0.2, tUnzoomStart - tTrackEnd)) * Math.PI);
+        desiredLon = targetLon;
+        desiredLat = targetLat;
+        desiredZoom = 14.45 + holdZoomWave * 0.45;
       } else {
-        if (!trackingEndSpeedSoundPlayed) {
-          trackingEndSpeedSoundPlayed = true;
-          playSpeedRulling1Sec();
-        }
-        const outP = easeInOutQuint(Math.min((sceneElapsed - tTrackEnd) / Math.max(0.4, sceneDuration - tTrackEnd), 1));
+        // 15s - 20s: নিচে আনজুম হয়ে 2য় সিনে যাবে
+        const outP = easeInOutQuint(Math.min((sceneElapsed - tUnzoomStart) / Math.max(0.2, sceneDuration - tUnzoomStart), 1));
         desiredLon = targetLon + (chandinaLon - targetLon) * outP;
         desiredLat = targetLat + (chandinaLat - targetLat) * outP;
         desiredZoom = 14.45 - outP * 3.85;
@@ -1139,7 +1118,7 @@
         const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
 
         const inFirstWindow = sceneElapsed <= tTrackStart;
-        const inLastWindow = sceneElapsed >= tUnzoom1End;
+        const inLastWindow = sceneElapsed >= tUnzoomStart;
         const isFlashingWindow = inFirstWindow || inLastWindow;
         const smoothFlashWave = isFlashingWindow
           ? (0.5 + 0.5 * Math.sin(globalTime * Math.PI * 3.2))
@@ -1171,7 +1150,7 @@
       const chandinaCenterCanvasPt = projectLonLat(chandinaLon, chandinaLat);
       const bazarRadioCenterCanvasPt = projectLonLat(targetLon, targetLat);
 
-      if (sceneElapsed < tTrackStart || sceneElapsed >= tUnzoom1End) {
+      if (sceneElapsed < tTrackStart || sceneElapsed >= tUnzoomStart) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
@@ -1210,7 +1189,7 @@
         ctx.restore();
       }
 
-      if (sceneElapsed >= tTrackStart && sceneElapsed < tUnzoom1End + 0.8) {
+      if (sceneElapsed >= tTrackStart && sceneElapsed < tUnzoomStart + 0.6) {
         for (let rIdx = 0; rIdx < 3; rIdx++) {
           const wavePhase = ((globalTime * 0.56 + rIdx * 0.33) % 1);
           const radius = 8 + wavePhase * 62;
@@ -1243,7 +1222,7 @@
         ctx.restore();
       }
 
-      if (sceneElapsed < tTrackStart || sceneElapsed >= tUnzoom1End) {
+      if (sceneElapsed < tTrackStart || sceneElapsed >= tUnzoomStart) {
         setGeoSingleCalloutMode('chandina');
         const exactScreenChandina = projectTransformedPointToScreen(
           chandinaCenterCanvasPt.x,
@@ -2226,8 +2205,8 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const stageW = width * 1.9;
-      const stageH = height * 1.9;
+      const stageW = width * 2.0;
+      const stageH = height * 2.0;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2398,89 +2377,71 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
-        const stageW = width * 1.9;
-        const stageH = height * 1.9;
+        const stageW = width * 2.0;
+        const stageH = height * 2.0;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const dur = currentSceneDuration; // 20.0s
-        const tUpEnd = FIRST_SCENE_UP_END_SEC; // 5.0s
-        const tSwayEnd = FIRST_SCENE_SWAY_SEC; // 10.0s
-        const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 14.5s
-        const tUnzoom1End = FIRST_SCENE_UNZOOM_1_END_SEC; // 17.25s
+        const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 7.0s
+        const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 10.5s
+        const tUnzoomStart = FIRST_SCENE_UNZOOM_START_SEC; // 15.0s
 
-        // শুরুতে 0 স্কেল থেকে শুরু হয়ে 5s পর্যন্ত হালকা জুম-ইন হয়ে সেন্টার ঠিক রেখে উপরে আসে,
-        // 10s হালকা 25° অ্যাঙ্গেলে ডানে ও বামে মুভ, তারপর ট্র্যাকিং, এরপর দুই দফায় নিচে স্কেল আনজুম ও হালকা রোটেশন
-        let scaleVal = 1.05;
+        // শুরুতে 50% ছোট (0.50) স্কেল থেকে আসে, Z পজিশনে 25° ডানে-বামে হালকা রোটেড হয় (টিল্ট ছাড়া),
+        // হালকা জুম-ইন করে কাদুটি দেখায় সাথে হালকা Z রোটেড, 15-20s নিচে আনজুম হয়ে 2য় সিনে যায়
+        let scaleVal = 0.50;
         let translateXpx = 0;
         let translateYpx = 0;
-        let zAxisPx = 0;
         let rotZDeg = 0;
-        let rotYDeg = 0;
 
-        if (sceneTimer < 0.35) {
-          const initP = easeOutFastL(clampL(sceneTimer / 0.35, 0, 1));
-          scaleVal = lerpL(0.0, 1.02, initP);
-          translateYpx = lerpL(24, 0, initP);
-        } else if (sceneTimer < tUpEnd) {
-          // 0.35s - 5.0s: হালকা জুম-ইন হয়ে সেন্টার ঠিক রেখে উপরে আসে
-          const p = easeInOutQuint(clampL((sceneTimer - 0.35) / Math.max(0.2, tUpEnd - 0.35), 0, 1));
-          scaleVal = lerpL(1.02, 1.12, p);
-          translateXpx = 0;
-          translateYpx = lerpL(0, -34, p);
-          zAxisPx = lerpL(0, 16, p);
-        } else if (sceneTimer < tSwayEnd) {
-          // 5.0s - 10.0s: হালকা 25° অ্যাঙ্গেলে ডানে ও বামে মুভ
-          const p = clampL((sceneTimer - tUpEnd) / (tSwayEnd - tUpEnd), 0, 1);
-          const wave = Math.sin(p * Math.PI * 2);
-          scaleVal = 1.12;
-          translateXpx = wave * 34;
-          translateYpx = lerpL(-34, -18, p);
-          rotYDeg = wave * 25;
-          rotZDeg = wave * 3.5;
+        if (sceneTimer < 1.2) {
+          // 0.0s - 1.2s: 50% ছোট স্কেল (0.50) থেকে স্ক্রিন কভার করে এমন স্কেলে আসে ও হালকা Z রোটেশন শুরু হয়
+          const p = easeInOutQuint(clampL(sceneTimer / 1.2, 0, 1));
+          scaleVal = lerpL(0.50, 0.88, p);
+          rotZDeg = Math.sin(p * Math.PI) * 14;
+        } else if (sceneTimer < tTrackStart) {
+          // 1.2s - 7.0s: Z পজিশনে 25° ডানে-বামে হালকা রোটেশন (টিল্ট ছাড়া)
+          const p = clampL((sceneTimer - 1.2) / (tTrackStart - 1.2), 0, 1);
+          const sway = Math.sin(p * Math.PI * 2);
+          scaleVal = lerpL(0.88, 0.94, p);
+          translateXpx = sway * 26;
+          rotZDeg = sway * 25;
         } else if (sceneTimer < tTrackEnd) {
-          // 10.0s - 14.5s: ট্র্যাকিং চলাকালীন জুম-ইন ও হালকা রোটেশন
-          const p = easeInOutQuint(clampL((sceneTimer - tSwayEnd) / (tTrackEnd - tSwayEnd), 0, 1));
-          scaleVal = lerpL(1.12, 1.26, p);
-          translateXpx = lerpL(0, 12, Math.sin(p * Math.PI));
-          translateYpx = lerpL(-18, -8, p);
-          rotZDeg = Math.sin(p * Math.PI * 2) * 3.2;
-        } else if (sceneTimer < tUnzoom1End) {
-          // প্রথম দফায় নিচের দিকে স্কেল আনজুম ও হালকা রোটেশন
-          const p1 = easeInOutQuint(clampL((sceneTimer - tTrackEnd) / (tUnzoom1End - tTrackEnd), 0, 1));
-          scaleVal = lerpL(1.26, 1.12, p1);
-          translateYpx = lerpL(-8, 22, p1);
-          zAxisPx = lerpL(16, -6, p1);
-          rotZDeg = lerpL(0, -4.5, p1);
+          // 7.0s - 10.5s: ট্র্যাকিং শুরু ও হালকা জুম-ইন ও Z রোটেশন
+          const p = easeInOutQuint(clampL((sceneTimer - tTrackStart) / (tTrackEnd - tTrackStart), 0, 1));
+          scaleVal = lerpL(0.94, 1.06, p);
+          translateXpx = Math.sin(p * Math.PI) * 14;
+          rotZDeg = Math.sin(p * Math.PI * 2) * 12;
+        } else if (sceneTimer < tUnzoomStart) {
+          // 10.5s - 15.0s: হালকা জুম-ইন করে কাদুটি দেখাবে সাথে হালকা Z পজিশনে রোটেড হবে
+          const p = clampL((sceneTimer - tTrackEnd) / (tUnzoomStart - tTrackEnd), 0, 1);
+          scaleVal = 1.06 + Math.sin(p * Math.PI) * 0.05;
+          rotZDeg = Math.sin(p * Math.PI * 2) * 8;
         } else {
-          // দ্বিতীয় দফায় নিচের দিকে স্কেল আনজুম ও হালকা রোটেশন (কোনো অংশ খালি থাকবে না)
-          const p2 = easeInOutQuint(clampL((sceneTimer - tUnzoom1End) / Math.max(0.2, dur - tUnzoom1End), 0, 1));
-          scaleVal = lerpL(1.12, 1.02, p2);
-          translateYpx = lerpL(22, 46, p2);
-          zAxisPx = lerpL(-6, -18, p2);
-          rotZDeg = lerpL(-4.5, 3.8, Math.sin(p2 * Math.PI));
+          // 15.0s - 20.0s: নিচে আনজুম হয়ে 2য় সিনে যাবে (কোনো অংশ ফাঁকা থাকবে না)
+          const outP = easeInOutQuint(clampL((sceneTimer - tUnzoomStart) / Math.max(0.2, dur - tUnzoomStart), 0, 1));
+          scaleVal = lerpL(1.06, 0.84, outP);
+          translateYpx = lerpL(0, 44, outP);
+          rotZDeg = lerpL(0, -6, outP);
         }
 
         const transformParams = {
           tx: translateXpx,
           ty: translateYpx,
-          tz: zAxisPx,
-          rotX: 0,
-          rotY: rotYDeg,
           rotZ: rotZDeg,
           scale: scaleVal
         };
 
         mapPngZStage.style.transform =
-          `translate3d(${translateXpx.toFixed(2)}px, ${translateYpx.toFixed(2)}px, ${zAxisPx.toFixed(2)}px) ` +
-          `rotateY(${rotYDeg.toFixed(2)}deg) rotateZ(${rotZDeg.toFixed(2)}deg) ` +
+          `translate3d(${translateXpx.toFixed(2)}px, ${translateYpx.toFixed(2)}px, 0px) ` +
+          `rotateZ(${rotZDeg.toFixed(2)}deg) ` +
           `scale(${scaleVal.toFixed(4)})`;
 
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
 
-        const stageOffsetX = -width * 0.45;
-        const stageOffsetY = -height * 0.45;
+        const stageOffsetX = -width * 0.5;
+        const stageOffsetY = -height * 0.5;
         const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
         const rawTop = parseFloat(geoSingleCallout.style.top || '0');
         geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
