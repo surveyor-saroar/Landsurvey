@@ -52,6 +52,7 @@
       background: transparent;
       overflow: hidden;
       z-index: 1;
+      cursor: pointer;
     }
 
     #reel-stage.bounce-switch {
@@ -94,6 +95,11 @@
       box-shadow: 0 0 8px var(--nano-cyan);
     }
 
+    #scene-hud.paused .hud-dot {
+      background: #fb7185;
+      box-shadow: 0 0 8px #fb7185;
+    }
+
     #scene-hud .hud-time {
       color: var(--highlight-yellow);
       font-variant-numeric: tabular-nums;
@@ -105,13 +111,9 @@
       width: 100vw;
       height: 100vh;
       z-index: 1;
-      cursor: grab;
+      cursor: pointer;
       opacity: 1;
       transition: opacity 0.3s ease;
-    }
-
-    #canvas-container:active {
-      cursor: grabbing;
     }
 
     #canvas-container.hidden-scene {
@@ -119,7 +121,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (৫০% কমিয়ে ১৫.০ সেকেন্ড) */
+    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -469,6 +471,18 @@
       color: #f8fafc;
       letter-spacing: 0.3px;
     }
+
+    body.is-paused .scene-headline.animate-in,
+    body.is-paused .scene-headline.animate-in .hl-words,
+    body.is-paused .scene-headline.animate-in .hl-words::before,
+    body.is-paused .vo-word-left,
+    body.is-paused .vo-word-right,
+    body.is-paused .vo-word-right::before,
+    body.is-paused .anchor-square::after,
+    body.is-paused .callout-box::before,
+    body.is-paused .callout-box::after {
+      animation-play-state: paused !important;
+    }
   </style>
 </head>
 <body>
@@ -485,7 +499,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (৫০% কমিয়ে ১৫.০ সেকেন্ড) -->
+    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
@@ -503,99 +517,106 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== whoosh.mp3.wav অডিও (1.40625x) ====================
+    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, softweep.mp3, sequencesound.mp3 ====================
     let audioCtx = null;
-    const whooshAudio = new Audio('whoosh.mp3.wav');
-    whooshAudio.preload = 'auto';
-    let whooshAvailable = true;
+    let isPaused = false;
 
-    whooshAudio.addEventListener('error', () => {
-      whooshAvailable = false;
-    });
+    const bgMusicAudio = new Audio('backgroundmusic.mp3');
+    bgMusicAudio.loop = true;
+    bgMusicAudio.preload = 'auto';
+    bgMusicAudio.volume = 0.22;
+
+    const softSweepAudio = new Audio('softweep.mp3');
+    softSweepAudio.preload = 'auto';
+
+    const sequenceSoundAudio = new Audio('sequencesound.mp3');
+    sequenceSoundAudio.preload = 'auto';
+
+    const activeSoundClips = new Set();
+    let bgMusicStarted = false;
 
     function ensureAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
+      if (audioCtx && audioCtx.state === 'suspended' && !isPaused) {
         audioCtx.resume().catch(() => {});
       }
     }
 
-    function playFallbackWhoosh(kind = 'move') {
+    function startBackgroundMusic() {
+      if (isPaused) return;
+      if (bgMusicStarted && !bgMusicAudio.paused) return;
       try {
         ensureAudio();
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
-
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(160, now);
-        lp.frequency.exponentialRampToValueAtTime(kind === 'logo' ? 920 : 660, now + 0.35);
-        lp.frequency.exponentialRampToValueAtTime(180, now + 0.95);
-        lp.Q.value = 1.1;
-
-        const master = audioCtx.createGain();
-        master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.1265625, now + 0.25);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
-
-        lp.connect(master);
-        master.connect(audioCtx.destination);
-
-        [180, 270].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq + idx * 25, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.45);
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.85, now + 0.95);
-
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.35625, now + 0.22);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-
-          osc.connect(g);
-          g.connect(lp);
-          osc.start(now);
-          osc.stop(now + 0.98);
-        });
+        const playPromise = bgMusicAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            bgMusicStarted = true;
+          }).catch(() => {});
+        } else {
+          bgMusicStarted = true;
+        }
       } catch (e) {}
     }
 
-    function playWhooshForEvent(eventKey, kind = 'move') {
-      if (whooshAvailable) {
-        try {
-          ensureAudio();
-          const clip = whooshAudio.cloneNode();
-          clip.volume = 0.7;
-
-          if (audioCtx && audioCtx.state === 'running') {
-            try {
-              const source = audioCtx.createMediaElementSource(clip);
-              const gainNode = audioCtx.createGain();
-              gainNode.gain.value = 1.40625;
-              source.connect(gainNode);
-              gainNode.connect(audioCtx.destination);
-            } catch (err) {}
-          }
-
-          const p = clip.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-              playFallbackWhoosh(kind);
-            });
-          }
-          return;
-        } catch (e) {}
-      }
-      playFallbackWhoosh(kind);
+    function playAudioFile(templateAudio, volume = 0.85) {
+      if (isPaused) return;
+      try {
+        ensureAudio();
+        const clip = templateAudio.cloneNode();
+        clip.volume = volume;
+        activeSoundClips.add(clip);
+        clip.addEventListener('ended', () => {
+          activeSoundClips.delete(clip);
+        });
+        const p = clip.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            activeSoundClips.delete(clip);
+          });
+        }
+      } catch (e) {}
     }
 
-    window.addEventListener('pointerdown', () => {
-      ensureAudio();
-    }, { passive: true });
+    function pauseAllAudio() {
+      try {
+        if (!bgMusicAudio.paused) {
+          bgMusicAudio.pause();
+        }
+      } catch (e) {}
+      activeSoundClips.forEach((clip) => {
+        try {
+          if (!clip.paused) clip.pause();
+        } catch (e) {}
+      });
+    }
+
+    function resumeAllAudio() {
+      try {
+        if (bgMusicStarted && bgMusicAudio.paused) {
+          bgMusicAudio.play().catch(() => {});
+        } else if (!bgMusicStarted) {
+          startBackgroundMusic();
+        }
+      } catch (e) {}
+      activeSoundClips.forEach((clip) => {
+        try {
+          if (clip.paused && !clip.ended) {
+            clip.play().catch(() => {});
+          }
+        } catch (e) {}
+      });
+    }
+
+    function playMoveSweepSound() {
+      playAudioFile(softSweepAudio, 0.85);
+    }
+
+    function playLastSceneSequenceSound() {
+      playAudioFile(sequenceSoundAudio, 0.95);
+    }
 
     // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
     const CHANDINA_GEOJSON_FEATURE = {
@@ -627,7 +648,7 @@
       lat: 23.4060625
     };
 
-    // ==================== সিন তালিকা (প্রথম সিন ৫০% কমিয়ে ১৫.০s, শেষ সিন ১০s) ====================
+    // ==================== সিন তালিকা ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
@@ -715,6 +736,7 @@
       }
     ];
 
+    const hudEl = document.getElementById('scene-hud');
     const hudSceneLabel = document.getElementById('hud-scene-label');
     const hudTimeLabel = document.getElementById('hud-time-label');
     const sceneTitleWrap = document.getElementById('scene-title-wrap');
@@ -728,6 +750,44 @@
     const geoMapCanvas = document.getElementById('geo-google-map-canvas');
     const logoCanvas = document.getElementById('logo-outro-canvas');
     const logoCtx = logoCanvas.getContext('2d');
+
+    const clock = new THREE.Clock();
+
+    function updateHudTimeText() {
+      const remaining = Math.max(0, currentSceneDuration - sceneTimer);
+      hudTimeLabel.textContent = isPaused ? `${remaining.toFixed(1)}s • PAUSED` : `${remaining.toFixed(1)}s`;
+    }
+
+    function setPausedState(nextPaused) {
+      if (isPaused === nextPaused) return;
+      isPaused = nextPaused;
+      document.body.classList.toggle('is-paused', isPaused);
+      hudEl.classList.toggle('paused', isPaused);
+
+      if (isPaused) {
+        clock.stop();
+        pauseAllAudio();
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        }
+      } else {
+        clock.start();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        resumeAllAudio();
+      }
+      updateHudTimeText();
+    }
+
+    function togglePlayPauseOnClick(e) {
+      if (e.target.closest('.callout-item')) return;
+      startBackgroundMusic();
+      setPausedState(!isPaused);
+    }
+
+    stage.addEventListener('click', togglePlayPauseOnClick);
+    logoCanvas.addEventListener('click', togglePlayPauseOnClick);
 
     const geoSingleCallout = document.createElement('div');
     geoSingleCallout.className = 'callout-item';
@@ -847,12 +907,12 @@
       return { lon: sumLon / len, lat: sumLat / len };
     }
 
-    let moveZoomInWhooshPlayed = false;
-    let movePanTrackWhooshPlayed = false;
+    let moveZoomInSweepPlayed = false;
+    let movePanTrackSweepPlayed = false;
 
     function resetScene1MovementAudioFlags() {
-      moveZoomInWhooshPlayed = false;
-      movePanTrackWhooshPlayed = false;
+      moveZoomInSweepPlayed = false;
+      movePanTrackSweepPlayed = false;
     }
 
     let smoothFocusLon = null;
@@ -876,17 +936,9 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      // ৩০s টাইমলাইনের ৫০% (15.0s স্কেল):
-      // 0.0s - 3.0s: স্মুথ জুম-ইন
-      // 0.0s - 3.9s: চান্দিনা সেন্টার মার্কার ও কলআউট লক
-      // 3.9s - 7.25s: চান্দিনা থেকে কাদুটি বাজার প্যান ও জুম-ইন
-      // 3.9s - 15.0s: রেডিওওয়েভ ও কাদুটি সেন্টারে কলআউট লক
-      // 7.25s - 11.5s: কাদুটি রেডিওওয়েভ ফোকাস
-      // 11.5s - 15.0s: রেডিও ফোকাস ঠিক রেখে শেষ পর্যন্ত অবিচল থাকা
       const tZoomInEnd = sceneDuration * 0.20;
       const tLockEnd = sceneDuration * 0.26;
       const tPanEnd = sceneDuration * 0.4833;
-      const tRadioFocusEnd = sceneDuration * 0.7667;
 
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
@@ -896,25 +948,24 @@
       let desiredZoom = 11.75;
 
       if (sceneElapsed <= tLockEnd) {
-        if (!moveZoomInWhooshPlayed && sceneElapsed >= 0.04) {
-          moveZoomInWhooshPlayed = true;
-          playWhooshForEvent('s1_zoom_in', 'move');
+        if (!moveZoomInSweepPlayed && sceneElapsed >= 0.04) {
+          moveZoomInSweepPlayed = true;
+          playMoveSweepSound();
         }
         const p = easeInOutQuint(Math.min(sceneElapsed / Math.max(0.05, tZoomInEnd), 1));
         desiredZoom = 10.15 + p * 1.6;
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
       } else if (sceneElapsed <= tPanEnd) {
-        if (!movePanTrackWhooshPlayed) {
-          movePanTrackWhooshPlayed = true;
-          playWhooshForEvent('s1_pan_track', 'move');
+        if (!movePanTrackSweepPlayed) {
+          movePanTrackSweepPlayed = true;
+          playMoveSweepSound();
         }
         const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = 11.75 + p * 2.65;
       } else {
-        // 7.25s থেকে 15.0s পর্যন্ত রেডিও ফোকাস ঠিক রেখে লক
         desiredLon = targetLon;
         desiredLat = targetLat;
         desiredZoom = 14.4;
@@ -980,13 +1031,9 @@
         }
       }
 
-      // চান্দিনা উপজেলার বর্ডার লাইন: আরও চিকন + ভেতরের কালির ভরাট ৫০% কমানো + স্মুথ ফ্লাশিং
+      // চান্দিনা উপজেলার বর্ডার লাইন: ট্রিম বন্ধ করে পরিচ্ছন্ন ড্যাশ লাইন
       if (ring.length > 0) {
         const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
-        let totalLen = 0;
-        for (let i = 1; i < pts.length; i++) {
-          totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-        }
 
         const inFirstWindow = sceneElapsed <= sceneDuration * 0.333;
         const inLastWindow = sceneElapsed >= sceneDuration * 0.667;
@@ -1005,28 +1052,15 @@
         });
         ctx.closePath();
 
-        // বর্ডারের ভেতরে কালির ভরাট ৫০% কমানো হয়েছে
         ctx.fillStyle = `rgba(0, 240, 255, ${(0.04 + smoothFlashWave * 0.04).toFixed(3)})`;
         ctx.fill();
 
-        // আরও চিকন বেস বর্ডার স্ট্রোক
-        ctx.strokeStyle = isFlashingWindow
-          ? `rgba(255, 210, 76, ${(0.35 + smoothFlashWave * 0.55).toFixed(3)})`
-          : 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 0.85;
-        ctx.stroke();
-
-        // আরও চিকন অ্যানিমেটেড ট্রিম ও স্মুথ ফ্লাশিং স্ট্রোক
-        const trimGrow = Math.min(sceneElapsed / 1.5, 1);
-        const dashLen = Math.max(85, totalLen * 0.42 * trimGrow);
-        const gapLen = Math.max(45, totalLen * 0.18);
-        ctx.setLineDash([dashLen, gapLen]);
-        ctx.lineDashOffset = -globalTime * 120;
-
-        ctx.shadowColor = isFlashingWindow ? activeColor : 'rgba(0, 240, 255, 0.8)';
-        ctx.shadowBlur = isFlashingWindow ? (5 + smoothFlashWave * 11) : 5;
-        ctx.strokeStyle = isFlashingWindow ? activeColor : '#ffffff';
-        ctx.lineWidth = isFlashingWindow ? (1.05 + smoothFlashWave * 0.5) : 1.05;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -(globalTime * 18) % 14;
+        ctx.shadowColor = isFlashingWindow ? activeColor : 'rgba(0, 240, 255, 0.7)';
+        ctx.shadowBlur = isFlashingWindow ? (4 + smoothFlashWave * 8) : 4;
+        ctx.strokeStyle = isFlashingWindow ? activeColor : '#ffd24c';
+        ctx.lineWidth = isFlashingWindow ? (1.0 + smoothFlashWave * 0.45) : 0.95;
         ctx.stroke();
         ctx.restore();
       }
@@ -1896,6 +1930,7 @@
       `;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        setPausedState(false);
         setScene(idx, true);
       });
       calloutLayer.appendChild(el);
@@ -1930,6 +1965,8 @@
       sceneTimer = 0;
       const sc = SCENES[idx];
 
+      startBackgroundMusic();
+
       if (withBounce) {
         triggerStageBounce();
       }
@@ -1941,7 +1978,11 @@
         smoothZoomLevel = null;
       }
 
-      playWhooshForEvent(`scene_transition_${idx}`, sc.type === 'logo' ? 'logo' : 'move');
+      if (sc.type === 'logo') {
+        playLastSceneSequenceSound();
+      } else {
+        playMoveSweepSound();
+      }
 
       currentSceneDuration = sc.duration;
       desiredCamPos.set(...sc.camPos);
@@ -1949,7 +1990,7 @@
       currentLerpSpeed = sc.lerpSpeed || 0.055;
 
       hudSceneLabel.textContent = `SCENE ${idx + 1}/${SCENES.length} • ${sc.shortName}`;
-      hudTimeLabel.textContent = `${currentSceneDuration.toFixed(1)}s`;
+      updateHudTimeText();
 
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
@@ -2014,17 +2055,10 @@
       new ResizeObserver(handleResize).observe(stage);
     }
 
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
+    let simTime = 0;
 
-      sceneTimer += delta;
-      chunkTimer += delta;
-
-      const remaining = Math.max(0, currentSceneDuration - sceneTimer);
-      hudTimeLabel.textContent = `${remaining.toFixed(1)}s`;
+    function renderFrame(delta, elapsed) {
+      updateHudTimeText();
 
       if (chunkTimer >= CHUNK_DURATION) {
         chunkTimer = 0;
@@ -2037,7 +2071,7 @@
       const activeScene = SCENES[currentSceneIdx];
 
       if (activeScene.id === 'aerial_imagery') {
-        const smoothOrbit = t * 0.36;
+        const smoothOrbit = elapsed * 0.36;
         const entryProgress = Math.min(sceneTimer / 1.8, 1);
         const entryEase = 1 - Math.pow(1 - entryProgress, 3);
         const distRadius = 12.6 - entryEase * 2.8;
@@ -2045,28 +2079,28 @@
 
         desiredCamPos.set(
           Math.cos(smoothOrbit) * distRadius,
-          7.4 + bottomLift + Math.sin(t * 0.55) * 0.65,
+          7.4 + bottomLift + Math.sin(elapsed * 0.55) * 0.65,
           Math.sin(smoothOrbit) * distRadius
         );
       } else if (activeScene.id === 'kaduti_mouza_zoom') {
-        const orbit2 = t * 0.34 + 0.8;
+        const orbit2 = elapsed * 0.34 + 0.8;
         desiredCamPos.set(
           Math.cos(orbit2) * 5.2,
-          4.3 + Math.sin(t * 0.52) * 0.38,
+          4.3 + Math.sin(elapsed * 0.52) * 0.38,
           Math.sin(orbit2) * 5.2
         );
       } else if (activeScene.id === 'scanner_3d') {
-        const orbit4 = t * 0.35 + 2.1;
+        const orbit4 = elapsed * 0.35 + 2.1;
         desiredCamPos.set(
           -1.45 + Math.cos(orbit4) * 4.5,
-          3.1 + Math.sin(t * 0.54) * 0.35,
+          3.1 + Math.sin(elapsed * 0.54) * 0.35,
           -1.1 + Math.sin(orbit4) * 4.5
         );
       } else if (activeScene.id === 'site_data_3d') {
-        const orbit5 = t * 0.36 + 3.4;
+        const orbit5 = elapsed * 0.36 + 3.4;
         desiredCamPos.set(
           Math.cos(orbit5) * 9.5,
-          7.8 + Math.sin(t * 0.55) * 0.6,
+          7.8 + Math.sin(elapsed * 0.55) * 0.6,
           Math.sin(orbit5) * 9.5
         );
       }
@@ -2105,7 +2139,6 @@
           translateYpx = -14 - p * 12;
           zAxisPx = 22 + p * 18;
         } else {
-          // রেডিও ফোকাস ঠিক রেখে শেষ পর্যন্ত স্থির জুম ও পজিশন বজায় রাখা হয়েছে
           scaleVal = 1.44;
           translateYpx = -26;
           zAxisPx = 40;
@@ -2129,7 +2162,7 @@
           `rotateX(${tiltAngleDeg}deg) rotateY(${(tiltAngleDeg * 0.65).toFixed(2)}deg) rotateZ(${gentleSpinDeg.toFixed(2)}deg) ` +
           `scale(${scaleVal.toFixed(4)})`;
 
-        drawGeoGoogleMapScene(ctx, width, height, sceneTimer, dur, t, transformParams, delta);
+        drawGeoGoogleMapScene(ctx, width, height, sceneTimer, dur, elapsed, transformParams, delta);
       } else if (activeScene.type === 'logo') {
         const { width: w, height: h } = getStageSize();
         const logoNorm = clampL(sceneTimer / currentSceneDuration, 0, 1);
@@ -2141,20 +2174,20 @@
       mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
 
       nanoPulses.forEach((p) => {
-        p.mesh.position.x = ((t * p.speed + p.offset) % 6.4) - 3.2;
+        p.mesh.position.x = ((elapsed * p.speed + p.offset) % 6.4) - 3.2;
       });
 
-      droneGroup.position.x = Math.cos(t * 0.85) * 1.45;
-      droneGroup.position.z = Math.sin(t * 0.85) * 1.15;
-      droneGroup.position.y = 2.45 + Math.sin(t * 2.4) * 0.1;
-      droneGroup.rotation.y = -Math.atan2(-Math.sin(t * 0.85), Math.cos(t * 0.85));
+      droneGroup.position.x = Math.cos(elapsed * 0.85) * 1.45;
+      droneGroup.position.z = Math.sin(elapsed * 0.85) * 1.15;
+      droneGroup.position.y = 2.45 + Math.sin(elapsed * 2.4) * 0.1;
+      droneGroup.rotation.y = -Math.atan2(-Math.sin(elapsed * 0.85), Math.cos(elapsed * 0.85));
 
       droneFans.forEach((f) => {
         f.mesh.rotation.y += delta * 28 * f.dir;
       });
 
       scannerSvgCamera.rotation.y += delta * 1.8;
-      pointCloud.rotation.y = Math.sin(t * 0.4) * 0.08;
+      pointCloud.rotation.y = Math.sin(elapsed * 0.4) * 0.08;
 
       if (activeScene.type === '3d') {
         camera.position.lerp(desiredCamPos, currentLerpSpeed);
@@ -2165,8 +2198,22 @@
       }
     }
 
+    function animate() {
+      requestAnimationFrame(animate);
+      if (isPaused) return;
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      simTime += delta;
+      sceneTimer += delta;
+      chunkTimer += delta;
+
+      renderFrame(delta, simTime);
+    }
+
+    startBackgroundMusic();
     syncAllCanvasSizes();
     setScene(0, false);
+    renderFrame(0.016, 0);
     animate();
   </script>
 </body>
