@@ -119,7 +119,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ */
+    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (৫০% কমিয়ে ১৫.০ সেকেন্ড) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -423,7 +423,6 @@
       white-space: nowrap;
     }
 
-    /* সায়ান কর্নার ব্র্যাকেট সার্বক্ষণিক ব্লিংকিং অ্যানিমেশন */
     .callout-box::before,
     .callout-box::after {
       content: '';
@@ -480,13 +479,13 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">25.5s</span>
+      <span id="hud-time-label" class="hud-time">15.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (১৫% কমানো: ২৫.৫ সেকেন্ড) -->
+    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার (৫০% কমিয়ে ১৫.০ সেকেন্ড) -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
@@ -504,7 +503,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== whoosh.mp3.wav অডিও (আগের চেয়ে ৫০% কমানো = 1.40625x) ====================
+    // ==================== whoosh.mp3.wav অডিও (1.40625x) ====================
     let audioCtx = null;
     const whooshAudio = new Audio('whoosh.mp3.wav');
     whooshAudio.preload = 'auto';
@@ -537,7 +536,6 @@
         lp.frequency.exponentialRampToValueAtTime(180, now + 0.95);
         lp.Q.value = 1.1;
 
-        // ভলিউম ৫০% কমানো হয়েছে (0.253125 * 0.5 = 0.1265625)
         const master = audioCtx.createGain();
         master.gain.setValueAtTime(0.0001, now);
         master.gain.linearRampToValueAtTime(0.1265625, now + 0.25);
@@ -577,7 +575,7 @@
             try {
               const source = audioCtx.createMediaElementSource(clip);
               const gainNode = audioCtx.createGain();
-              gainNode.gain.value = 1.40625; // 2.8125 * 0.5 (50% কমানো)
+              gainNode.gain.value = 1.40625;
               source.connect(gainNode);
               gainNode.connect(audioCtx.destination);
             } catch (err) {}
@@ -629,12 +627,12 @@
       lat: 23.4060625
     };
 
-    // ==================== সিন তালিকা (প্রথম সিন ১৫% কমিয়ে ২৫.৫s, শেষ সিন ১০s) ====================
+    // ==================== সিন তালিকা (প্রথম সিন ৫০% কমিয়ে ১৫.০s, শেষ সিন ১০s) ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
         shortName: 'চান্দিনা ও কাদুটি বাজার',
-        duration: 25.5,
+        duration: 15.0,
         nextSceneIdx: 1,
         type: 'map_geo',
         partKey: null,
@@ -813,7 +811,7 @@
       el.style.top = `${screenPt.y.toFixed(2)}px`;
     }
 
-    // ==================== জিও টাইল ও ম্যাপ অ্যানিমেশন (হাই কালার ও মাল্টি-কালার কম্বিনেশন) ====================
+    // ==================== জিও টাইল ও ম্যাপ অ্যানিমেশন ====================
     const tileCache = new Map();
     function lonLatToTileXY(lon, lat, z) {
       const n = Math.pow(2, z);
@@ -851,12 +849,10 @@
 
     let moveZoomInWhooshPlayed = false;
     let movePanTrackWhooshPlayed = false;
-    let moveUnzoomWhooshPlayed = false;
 
     function resetScene1MovementAudioFlags() {
       moveZoomInWhooshPlayed = false;
       movePanTrackWhooshPlayed = false;
-      moveUnzoomWhooshPlayed = false;
     }
 
     let smoothFocusLon = null;
@@ -868,7 +864,7 @@
     function drawGeoGoogleMapScene(ctx, width, height, sceneElapsed, sceneDuration, globalTime, transformParams, delta) {
       ctx.clearRect(0, 0, width, height);
 
-      if (sceneElapsed < 0.15) {
+      if (sceneElapsed < 0.12) {
         resetScene1MovementAudioFlags();
       }
 
@@ -880,25 +876,31 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      // আনুপাতিক টাইম পয়েন্ট (25.5s স্কেলে: 7.8/30 = 0.26, 14.5/30 = 0.4833, 23.0/30 = 0.7667)
-      const tLockEnd = sceneDuration * 0.26;
+      // ৩০s টাইমলাইনের ৫০% (15.0s স্কেল):
+      // 0.0s - 3.0s: স্মুথ জুম-ইন
+      // 0.0s - 3.9s: চান্দিনা সেন্টার মার্কার ও কলআউট লক
+      // 3.9s - 7.25s: চান্দিনা থেকে কাদুটি বাজার প্যান ও জুম-ইন
+      // 3.9s - 15.0s: রেডিওওয়েভ ও কাদুটি সেন্টারে কলআউট লক
+      // 7.25s - 11.5s: কাদুটি রেডিওওয়েভ ফোকাস
+      // 11.5s - 15.0s: রেডিও ফোকাস ঠিক রেখে শেষ পর্যন্ত অবিচল থাকা
       const tZoomInEnd = sceneDuration * 0.20;
+      const tLockEnd = sceneDuration * 0.26;
       const tPanEnd = sceneDuration * 0.4833;
-      const tUnzoomStart = sceneDuration * 0.7667;
+      const tRadioFocusEnd = sceneDuration * 0.7667;
 
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
 
       let desiredLon = chandinaLon;
       let desiredLat = chandinaLat;
-      let desiredZoom = 11.4;
+      let desiredZoom = 11.75;
 
       if (sceneElapsed <= tLockEnd) {
-        if (!moveZoomInWhooshPlayed && sceneElapsed >= 0.05) {
+        if (!moveZoomInWhooshPlayed && sceneElapsed >= 0.04) {
           moveZoomInWhooshPlayed = true;
           playWhooshForEvent('s1_zoom_in', 'move');
         }
-        const p = easeInOutQuint(Math.min(sceneElapsed / tZoomInEnd, 1));
+        const p = easeInOutQuint(Math.min(sceneElapsed / Math.max(0.05, tZoomInEnd), 1));
         desiredZoom = 10.15 + p * 1.6;
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
@@ -907,23 +909,15 @@
           movePanTrackWhooshPlayed = true;
           playWhooshForEvent('s1_pan_track', 'move');
         }
-        const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.1, tPanEnd - tLockEnd), 1));
+        const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = 11.75 + p * 2.65;
-      } else if (sceneElapsed <= tUnzoomStart) {
+      } else {
+        // 7.25s থেকে 15.0s পর্যন্ত রেডিও ফোকাস ঠিক রেখে লক
         desiredLon = targetLon;
         desiredLat = targetLat;
         desiredZoom = 14.4;
-      } else {
-        if (!moveUnzoomWhooshPlayed) {
-          moveUnzoomWhooshPlayed = true;
-          playWhooshForEvent('s1_unzoom', 'move');
-        }
-        const p = easeInOutQuint(Math.min((sceneElapsed - tUnzoomStart) / Math.max(0.1, sceneDuration - tUnzoomStart), 1));
-        desiredLon = targetLon + (chandinaLon - targetLon) * (p * 0.42);
-        desiredLat = targetLat + (chandinaLat - targetLat) * (p * 0.42);
-        desiredZoom = 14.4 - p * 3.1;
       }
 
       if (smoothFocusLon === null || sceneElapsed < 0.08) {
@@ -931,7 +925,7 @@
         smoothFocusLat = desiredLat;
         smoothZoomLevel = desiredZoom;
       } else {
-        const damp = 1 - Math.exp(-delta * 7.5);
+        const damp = 1 - Math.exp(-delta * 8.0);
         smoothFocusLon += (desiredLon - smoothFocusLon) * damp;
         smoothFocusLat += (desiredLat - smoothFocusLat) * damp;
         smoothZoomLevel += (desiredZoom - smoothZoomLevel) * damp;
@@ -967,7 +961,6 @@
           const drawY = height / 2 + (ty - centerTile.y) * scalePxPerTile;
           const tileImg = getGoogleSatelliteTile(intZoom, tx, ty);
 
-          // জুম ইন হলেও কালার যাতে কমে না যায়, তাই পূর্ণ অপাসিটি ও ভাইব্রেন্ট টিন্ট লেয়ার
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
             ctx.globalAlpha = 1.0;
@@ -987,7 +980,7 @@
         }
       }
 
-      // বর্ডার লাইন: চিকন স্ট্রোক থিকনেস + প্রথম ১০ সেকেন্ড ও শেষ ১০ সেকেন্ডে স্মুথ ফ্লাশিং + মাল্টি-কালার
+      // চান্দিনা উপজেলার বর্ডার লাইন: আরও চিকন + ভেতরের কালির ভরাট ৫০% কমানো + স্মুথ ফ্লাশিং
       if (ring.length > 0) {
         const pts = ring.map(([lon, lat]) => projectLonLat(lon, lat));
         let totalLen = 0;
@@ -995,9 +988,9 @@
           totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
         }
 
-        const inFirst10s = sceneElapsed <= 10.0;
-        const inLast10s = sceneElapsed >= Math.max(0, sceneDuration - 10.0);
-        const isFlashingWindow = inFirst10s || inLast10s;
+        const inFirstWindow = sceneElapsed <= sceneDuration * 0.333;
+        const inLastWindow = sceneElapsed >= sceneDuration * 0.667;
+        const isFlashingWindow = inFirstWindow || inLastWindow;
         const smoothFlashWave = isFlashingWindow
           ? (0.5 + 0.5 * Math.sin(globalTime * Math.PI * 3.2))
           : 0.25;
@@ -1012,27 +1005,28 @@
         });
         ctx.closePath();
 
-        ctx.fillStyle = `rgba(0, 240, 255, ${(0.08 + smoothFlashWave * 0.08).toFixed(3)})`;
+        // বর্ডারের ভেতরে কালির ভরাট ৫০% কমানো হয়েছে
+        ctx.fillStyle = `rgba(0, 240, 255, ${(0.04 + smoothFlashWave * 0.04).toFixed(3)})`;
         ctx.fill();
 
-        // চিকন বেস বর্ডার স্ট্রোক
+        // আরও চিকন বেস বর্ডার স্ট্রোক
         ctx.strokeStyle = isFlashingWindow
           ? `rgba(255, 210, 76, ${(0.35 + smoothFlashWave * 0.55).toFixed(3)})`
           : 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 0.85;
         ctx.stroke();
 
-        // চিকন অ্যানিমেটেড ট্রিম ও স্মুথ ফ্লাশিং স্ট্রোক
-        const trimGrow = Math.min(sceneElapsed / 2.5, 1);
+        // আরও চিকন অ্যানিমেটেড ট্রিম ও স্মুথ ফ্লাশিং স্ট্রোক
+        const trimGrow = Math.min(sceneElapsed / 1.5, 1);
         const dashLen = Math.max(85, totalLen * 0.42 * trimGrow);
         const gapLen = Math.max(45, totalLen * 0.18);
         ctx.setLineDash([dashLen, gapLen]);
         ctx.lineDashOffset = -globalTime * 120;
 
         ctx.shadowColor = isFlashingWindow ? activeColor : 'rgba(0, 240, 255, 0.8)';
-        ctx.shadowBlur = isFlashingWindow ? (6 + smoothFlashWave * 14) : 6;
+        ctx.shadowBlur = isFlashingWindow ? (5 + smoothFlashWave * 11) : 5;
         ctx.strokeStyle = isFlashingWindow ? activeColor : '#ffffff';
-        ctx.lineWidth = isFlashingWindow ? (1.4 + smoothFlashWave * 1.1) : 1.5;
+        ctx.lineWidth = isFlashingWindow ? (1.05 + smoothFlashWave * 0.5) : 1.05;
         ctx.stroke();
         ctx.restore();
       }
@@ -1057,8 +1051,8 @@
         ctx.restore();
       }
 
-      if (sceneElapsed > tLockEnd && sceneElapsed < tPanEnd + 0.1) {
-        const trackP = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.1, tPanEnd - tLockEnd), 1));
+      if (sceneElapsed > tLockEnd && sceneElapsed < tPanEnd + 0.08) {
+        const trackP = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
         const curX = chandinaCenterCanvasPt.x + (bazarRadioCenterCanvasPt.x - chandinaCenterCanvasPt.x) * trackP;
         const curY = chandinaCenterCanvasPt.y + (bazarRadioCenterCanvasPt.y - chandinaCenterCanvasPt.y) * trackP;
 
@@ -2091,30 +2085,30 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const dur = currentSceneDuration;
-        const tLockEnd = dur * 0.26;
         const tZoomInEnd = dur * 0.20;
+        const tLockEnd = dur * 0.26;
         const tPanEnd = dur * 0.4833;
-        const tUnzoomStart = dur * 0.7667;
+        const tRadioFocusEnd = dur * 0.7667;
 
         let scaleVal = 1.18;
         let translateYpx = 0;
         let zAxisPx = 0;
 
         if (sceneTimer <= tLockEnd) {
-          const p = easeInOutQuint(Math.min(sceneTimer / Math.max(0.1, tZoomInEnd), 1));
+          const p = easeInOutQuint(Math.min(sceneTimer / Math.max(0.05, tZoomInEnd), 1));
           scaleVal = 1.14 + p * 0.16;
           translateYpx = 28 - p * 42;
           zAxisPx = p * 22;
-        } else if (sceneTimer <= tUnzoomStart) {
-          const p = easeInOutQuint(Math.min((sceneTimer - tLockEnd) / Math.max(0.1, tPanEnd - tLockEnd), 1));
+        } else if (sceneTimer <= tRadioFocusEnd) {
+          const p = easeInOutQuint(Math.min((sceneTimer - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
           scaleVal = 1.30 + p * 0.14;
           translateYpx = -14 - p * 12;
           zAxisPx = 22 + p * 18;
         } else {
-          const p = easeInOutQuint(Math.min((sceneTimer - tUnzoomStart) / Math.max(0.1, dur - tUnzoomStart), 1));
-          scaleVal = 1.44 - p * 0.32;
-          translateYpx = -26 + p * 42;
-          zAxisPx = 40 - p * 48;
+          // রেডিও ফোকাস ঠিক রেখে শেষ পর্যন্ত স্থির জুম ও পজিশন বজায় রাখা হয়েছে
+          scaleVal = 1.44;
+          translateYpx = -26;
+          zAxisPx = 40;
         }
 
         const tiltAngleDeg = 9.5;
