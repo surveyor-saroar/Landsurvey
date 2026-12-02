@@ -623,17 +623,17 @@
       });
     }
 
-    // প্রথম সিনের ট্র্যাকিংয়ের সময় sequencesound.mp3 বাজানোর ফাংশন
+    // প্রথম সিনের ট্র্যাকিংয়ের সময় শুধু sequencesound.mp3 বাজানোর ফাংশন
     let firstSceneTrackingSoundPlayed = false;
     function playFirstSceneTrackingSound() {
       if (firstSceneTrackingSoundPlayed) return;
       firstSceneTrackingSoundPlayed = true;
-      playAudioFile(sequenceSoundAudio, 0.85);
+      playAudioFile(sequenceSoundAudio, 0.88);
     }
 
-    // নিজস্ব স্মুথ ট্রানজিশন সাউন্ড (শেষ সিনে প্রবেশের সময়)
-    function playSmoothOutroTransition() {
-      if (isPaused) return;
+    // প্রথম সিন ছাড়া বাকি সব সিন পরিবর্তনের সময় ছোট ও স্মুথ ট্রানজিশন সাউন্ড
+    function playShortSceneTransitionSound(sceneIndex) {
+      if (isPaused || sceneIndex === 0) return;
       ensureAudio();
       if (!audioCtx) return;
 
@@ -644,8 +644,9 @@
 
       try {
         const now = audioCtx.currentTime;
-        const maxSec = 1.45;
+        const maxSec = 0.55;
 
+        const baseFreq = 260 + (sceneIndex % 4) * 45;
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -654,21 +655,21 @@
         osc1.type = 'sine';
         osc2.type = 'triangle';
 
-        osc1.frequency.setValueAtTime(220, now);
-        osc1.frequency.exponentialRampToValueAtTime(520, now + 0.75);
-        osc1.frequency.exponentialRampToValueAtTime(390, now + maxSec);
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, now + 0.28);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + maxSec);
 
-        osc2.frequency.setValueAtTime(330, now);
-        osc2.frequency.exponentialRampToValueAtTime(780, now + 0.8);
-        osc2.frequency.exponentialRampToValueAtTime(587, now + maxSec);
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
+        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.30);
+        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + maxSec);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(650, now);
-        filter.frequency.exponentialRampToValueAtTime(1650, now + 0.65);
-        filter.frequency.exponentialRampToValueAtTime(420, now + maxSec);
+        filter.frequency.setValueAtTime(750, now);
+        filter.frequency.exponentialRampToValueAtTime(1850, now + 0.25);
+        filter.frequency.exponentialRampToValueAtTime(520, now + maxSec);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.055, now + 0.18);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
 
         osc1.connect(filter);
@@ -688,7 +689,7 @@
             filter.disconnect();
             gain.disconnect();
           } catch (e) {}
-        }, 1500);
+        }, 620);
       } catch (e) {}
     }
 
@@ -1020,6 +1021,7 @@
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
       } else if (sceneElapsed <= tPanEnd) {
+        // প্রথম সিনের ট্র্যাকিং শুরু হলে শুধু sequencesound.mp3 বাজবে
         playFirstSceneTrackingSound();
 
         const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
@@ -1388,10 +1390,11 @@
       logoCtx.restore();
     }
 
-    function drawSocialBannerBadge(opts) {
+    // সেন্টার স্কেল লোগো ও ব্যাজ: প্রথমে সেন্টারে লোগো জুম হয়ে আসবে, তারপর বামে মুভ হবে এবং ডানে বার স্কেল হয়ে বের হবে (চূড়ান্ত ব্যাজটি সেন্টার স্কেলে থাকবে)
+    function drawCenteredSocialBannerBadge(opts) {
       const {
-        anchorX,
-        anchorY,
+        centerX,
+        centerY,
         scale,
         alpha,
         zoomProgress,
@@ -1402,27 +1405,28 @@
 
       if (alpha <= 0.01) return;
 
-      const circleR = 26;
+      const circleR = 25;
       const barHeight = 36;
-      const fontSize = 15;
+      const fontSize = 15.5;
 
       const zEase = easeOutFastL(zoomProgress);
-      const logoZoomScale = lerpL(0.25, 1.0, zEase);
+      const logoZoomScale = lerpL(0.22, 1.0, zEase);
 
       const mEase = easeOutFastL(moveProgress);
-      const moveLeftOffset = lerpL(0, -138, mEase);
-
       const bEase = easeOutFastL(barScaleProgress);
 
       logoCtx.save();
-      logoCtx.translate(anchorX, anchorY);
+      logoCtx.translate(centerX, centerY);
       logoCtx.scale(scale, scale);
       logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
       const fullBarWidth = circleR + textWidth + 24;
-      const circleCenterX = moveLeftOffset;
+
+      // লোগো প্রথমে সেন্টার (x = 0) থেকে জুম হয়ে আসবে, তারপর বামে (-fullBarWidth * 0.5) সরবে যাতে পুরো ব্যাজটি সেন্টার স্কেলে থাকে
+      const targetLeftX = -fullBarWidth * 0.5;
+      const circleCenterX = lerpL(0, targetLeftX, mEase);
 
       if (bEase > 0.01) {
         const grad = logoCtx.createLinearGradient(circleCenterX, 0, circleCenterX + fullBarWidth, 0);
@@ -1482,13 +1486,13 @@
       if (norm < 0.22 || norm > 0.96) return;
       const t = clampL((norm - 0.22) / 0.74, 0, 1);
       const travel = lerpL(t, easeOutSinL(t), 0.35);
-      const flockX = lerpL(cx + 42 * baseScale, cx + w * 0.56, travel);
-      const flockY = lerpL(cy - 16 * baseScale, cy - 92 * baseScale, travel) + Math.sin(t * Math.PI * 7) * 6 * baseScale;
+      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, travel);
+      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, travel) + Math.sin(t * Math.PI * 7) * 6 * baseScale;
       const alpha = clampL(t / 0.12, 0, 1) * (1 - Math.pow(clampL((t - 0.65) / 0.35, 0, 1), 1.3));
       if (alpha <= 0.01) return;
 
       const flap = Math.sin(t * Math.PI * 18);
-      const s = baseScale * 0.76 * lerpL(1.06, 0.05, Math.pow(t, 0.92));
+      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(t, 0.92));
 
       logoCtx.save();
       logoCtx.translate(flockX, flockY);
@@ -1562,34 +1566,40 @@
     }
 
     function drawLogoOutroScene(cx, cy, w, h, norm) {
-      if (norm < 0.04) {
+      if (norm < 0.03) {
         resetLogoSceneAudioFlags();
       }
 
       const frame916Width = Math.min(w, h * (9 / 16));
-      const rightEdge916 = cx + frame916Width * 0.5;
       const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
 
       drawLogoBg(w, h, norm);
 
+      // ১) শেষ সিনের ছবিটি খুব দ্রুত জুম হয়ে উপরে আসবে (norm 0.01 থেকে 0.07 এর মধ্যে দ্রুত জুম)
       let photoT = 0;
-      if (norm >= 0.06 && norm < 0.16) {
-        photoT = (norm - 0.06) / 0.10;
-      } else if (norm >= 0.16 && norm < 0.90) {
+      if (norm >= 0.01 && norm < 0.07) {
+        photoT = (norm - 0.01) / 0.06;
+      } else if (norm >= 0.07 && norm < 0.91) {
         photoT = 1;
-      } else if (norm >= 0.90) {
-        photoT = 1 - (norm - 0.90) / 0.10;
+      } else if (norm >= 0.91) {
+        photoT = 1 - (norm - 0.91) / 0.09;
       }
 
-      const scene1Scale = baseScale * 0.42;
-      const badgeScale = baseScale * 0.88;
+      const scene1Scale = baseScale * 0.56;
+      const badgeScale = baseScale * 0.92;
       const p = easeOutFastL(photoT);
 
+      // টাইটেল লাইনের নিচের প্রান্ত নির্ণয় করে সেখান থেকে ঠিক 1 ইঞ্চি (96px) নিচে সার্কেল ছবি বসবে
+      const titleRect = sceneTitleWrap.getBoundingClientRect();
+      const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
       const oneInchPx = 96;
-      const photoRadiusPx = 112 * scene1Scale;
-      const photoCenterX = rightEdge916 - oneInchPx - photoRadiusPx * 0.5;
-      const photoCenterY = cy;
+      const quarterInchPx = 24;
 
+      const photoRadiusPx = 112 * scene1Scale;
+      const photoCenterX = cx; // সেন্টার স্কেল
+      const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
+
+      // ছবির চারপাশের ডেকোরেটিভ রিং
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY);
       logoCtx.scale(scene1Scale, scene1Scale);
@@ -1623,12 +1633,13 @@
       logoCtx.stroke();
       logoCtx.restore();
 
+      // সার্কেল প্রোফাইল ছবি (দ্রুত জুম ইন)
       if (photoT > 0.005) {
-        const r = lerpL(26, 112, p);
+        const r = lerpL(22, 112, p);
         logoCtx.save();
         logoCtx.translate(photoCenterX, photoCenterY);
-        logoCtx.scale(scene1Scale * lerpL(0.42, 1.04, p), scene1Scale * lerpL(0.42, 1.04, p));
-        logoCtx.globalAlpha *= clampL(p * 1.6);
+        logoCtx.scale(scene1Scale * lerpL(0.32, 1.0, p), scene1Scale * lerpL(0.32, 1.0, p));
+        logoCtx.globalAlpha *= clampL(p * 1.8);
         logoCtx.beginPath();
         logoCtx.arc(0, 0, r, 0, Math.PI * 2);
         logoCtx.fillStyle = '#1e1b4b';
@@ -1649,28 +1660,29 @@
         logoCtx.restore();
       }
 
-      drawLogoBirdsFlock(photoCenterX - 40, photoCenterY - 96, w, baseScale, norm);
+      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, norm);
 
-      const quarterInchPx = 24;
-      const logoStartAnchorX = (photoCenterX - photoRadiusPx) - quarterInchPx;
+      // ২) ছবির নিচ থেকে ঠিক 0.25 ইঞ্চি (24px) নিচে প্রথম ফেসবুক লোগো ও ব্যাজ (সেন্টার স্কেলে)
+      const badgeHalfHeightPx = 25 * badgeScale;
+      const photoBottomY = photoCenterY + photoRadiusPx;
+      const fbCenterY = photoBottomY + quarterInchPx + badgeHalfHeightPx;
 
-      // ১) উপরের ফেসবুক লোগো ও বার (ওপর-নিচ দূরত্ব বাড়ানো হয়েছে)
-      const fbStart = 0.14;
+      const fbStart = 0.09;
       if (norm >= fbStart) {
         if (!fbPop3Played) {
           fbPop3Played = true;
           playBadgePop3Sound();
         }
-        const fbZoomT = clampL((norm - fbStart) / 0.09, 0, 1);
-        const fbMoveT = clampL((norm - (fbStart + 0.06)) / 0.11, 0, 1);
-        const fbBarScaleT = clampL((norm - (fbStart + 0.07)) / 0.12, 0, 1);
-        const fbFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
+        const fbZoomT = clampL((norm - fbStart) / 0.07, 0, 1);
+        const fbMoveT = clampL((norm - (fbStart + 0.06)) / 0.10, 0, 1);
+        const fbBarScaleT = clampL((norm - (fbStart + 0.07)) / 0.11, 0, 1);
+        const fbFadeOut = 1 - clampL((norm - 0.89) / 0.10, 0, 1);
 
-        drawSocialBannerBadge({
-          anchorX: logoStartAnchorX,
-          anchorY: cy - 54 * baseScale,
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: fbCenterY,
           scale: badgeScale,
-          alpha: clampL(fbZoomT * 3.0) * fbFadeOut,
+          alpha: clampL(fbZoomT * 3.5) * fbFadeOut,
           zoomProgress: fbZoomT,
           moveProgress: fbMoveT,
           barScaleProgress: fbBarScaleT,
@@ -1678,23 +1690,25 @@
         });
       }
 
-      // ২) নিচের টুইটার লোগো ও বার (ওপর-নিচ দূরত্ব বাড়ানো হয়েছে)
-      const twStart = 0.44;
+      // ৩) ফেসবুক লোগো ও ব্যাজের নিচে আরও 0.25 ইঞ্চি (24px) নিচে টুইটার লোগো ও ব্যাজ (সেন্টার স্কেলে)
+      const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
+
+      const twStart = 0.34;
       if (norm >= twStart) {
         if (!twPop3Played) {
           twPop3Played = true;
           playBadgePop3Sound();
         }
-        const twZoomT = clampL((norm - twStart) / 0.09, 0, 1);
-        const twMoveT = clampL((norm - (twStart + 0.06)) / 0.11, 0, 1);
-        const twBarScaleT = clampL((norm - (twStart + 0.07)) / 0.12, 0, 1);
-        const twFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
+        const twZoomT = clampL((norm - twStart) / 0.07, 0, 1);
+        const twMoveT = clampL((norm - (twStart + 0.06)) / 0.10, 0, 1);
+        const twBarScaleT = clampL((norm - (twStart + 0.07)) / 0.11, 0, 1);
+        const twFadeOut = 1 - clampL((norm - 0.89) / 0.10, 0, 1);
 
-        drawSocialBannerBadge({
-          anchorX: logoStartAnchorX,
-          anchorY: cy + 54 * baseScale,
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: twCenterY,
           scale: badgeScale,
-          alpha: clampL(twZoomT * 3.0) * twFadeOut,
+          alpha: clampL(twZoomT * 3.5) * twFadeOut,
           zoomProgress: twZoomT,
           moveProgress: twMoveT,
           barScaleProgress: twBarScaleT,
@@ -2180,11 +2194,13 @@
         smoothFocusLat = null;
         smoothZoomLevel = null;
         firstSceneTrackingSoundPlayed = false;
+      } else {
+        // প্রথম সিন ছাড়া বাকি সব সিন পরিবর্তনের সময় ছোট ট্রানজিশন সাউন্ড বাজবে
+        playShortSceneTransitionSound(idx);
       }
 
       if (sc.type === 'logo') {
         resetLogoSceneAudioFlags();
-        playSmoothOutroTransition();
       }
 
       currentSceneDuration = sc.duration;
