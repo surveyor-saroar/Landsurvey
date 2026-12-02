@@ -517,7 +517,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও নিজস্ব স্মুথ ট্রানজিশন ====================
+    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, sequencesound.mp3, pop-3.mp3 ====================
     let audioCtx = null;
     let isPaused = false;
 
@@ -525,6 +525,9 @@
     bgMusicAudio.loop = true;
     bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.22;
+
+    const sequenceSoundAudio = new Audio('sequencesound.mp3');
+    sequenceSoundAudio.preload = 'auto';
 
     const pop3Audio = new Audio('pop-3.mp3');
     pop3Audio.preload = 'auto';
@@ -620,7 +623,15 @@
       });
     }
 
-    // নিজস্ব স্মুথ ট্রানজিশন সাউন্ড (ভলিউম 50% কমিয়ে সর্বোচ্চ 1.5 সেকেন্ডের মধ্যে শেষ)
+    // প্রথম সিনের ট্র্যাকিংয়ের সময় sequencesound.mp3 বাজানোর ফাংশন
+    let firstSceneTrackingSoundPlayed = false;
+    function playFirstSceneTrackingSound() {
+      if (firstSceneTrackingSoundPlayed) return;
+      firstSceneTrackingSoundPlayed = true;
+      playAudioFile(sequenceSoundAudio, 0.85);
+    }
+
+    // নিজস্ব স্মুথ ট্রানজিশন সাউন্ড (শেষ সিনে প্রবেশের সময়)
     function playSmoothOutroTransition() {
       if (isPaused) return;
       ensureAudio();
@@ -633,7 +644,7 @@
 
       try {
         const now = audioCtx.currentTime;
-        const maxSec = 1.45; // 1.5 সেকেন্ডের মধ্যে শেষ
+        const maxSec = 1.45;
 
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
@@ -656,7 +667,6 @@
         filter.frequency.exponentialRampToValueAtTime(1650, now + 0.65);
         filter.frequency.exponentialRampToValueAtTime(420, now + maxSec);
 
-        // 50% কম ভলিউম
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(0.055, now + 0.18);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
@@ -1010,6 +1020,8 @@
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
       } else if (sceneElapsed <= tPanEnd) {
+        playFirstSceneTrackingSound();
+
         const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
@@ -1383,33 +1395,36 @@
         scale,
         alpha,
         zoomProgress,
-        revealProgress,
+        moveProgress,
+        barScaleProgress,
         iconType
       } = opts;
 
       if (alpha <= 0.01) return;
 
-      const circleR = 30;
-      const barHeight = 40;
-      const fontSize = 16.5;
+      const circleR = 26;
+      const barHeight = 36;
+      const fontSize = 15;
 
       const zEase = easeOutFastL(zoomProgress);
-      const zoomScale = lerpL(0.55, 1.06, zEase);
-      const liftY = lerpL(16, -8, zEase);
-      const slideLeftX = lerpL(22, -16, zEase);
+      const logoZoomScale = lerpL(0.25, 1.0, zEase);
+
+      const mEase = easeOutFastL(moveProgress);
+      const moveLeftOffset = lerpL(0, -138, mEase);
+
+      const bEase = easeOutFastL(barScaleProgress);
 
       logoCtx.save();
-      logoCtx.translate(anchorX + slideLeftX, anchorY + liftY);
-      logoCtx.scale(scale * zoomScale, scale * zoomScale);
+      logoCtx.translate(anchorX, anchorY);
+      logoCtx.scale(scale, scale);
       logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
-      const fullBarWidth = circleR + textWidth + 30;
-      const circleCenterX = 0;
+      const fullBarWidth = circleR + textWidth + 24;
+      const circleCenterX = moveLeftOffset;
 
-      const barRev = easeOutFastL(revealProgress);
-      if (barRev > 0.01) {
+      if (bEase > 0.01) {
         const grad = logoCtx.createLinearGradient(circleCenterX, 0, circleCenterX + fullBarWidth, 0);
         if (iconType === 'facebook') {
           grad.addColorStop(0, LOGO_COLORS.fbBlue);
@@ -1422,29 +1437,32 @@
         }
 
         logoCtx.save();
-        logoCtx.beginPath();
-        logoCtx.rect(circleCenterX, -barHeight / 2 - 4, fullBarWidth * barRev, barHeight + 8);
-        logoCtx.clip();
+        logoCtx.translate(circleCenterX, 0);
+        logoCtx.scale(bEase, 1);
 
+        logoCtx.beginPath();
+        logoCtx.roundRect(0, -barHeight / 2, fullBarWidth, barHeight, [0, barHeight / 2, barHeight / 2, 0]);
         logoCtx.fillStyle = grad;
-        logoCtx.fillRect(circleCenterX, -barHeight / 2, fullBarWidth, barHeight);
+        logoCtx.fill();
 
         logoCtx.fillStyle = LOGO_COLORS.ink;
         logoCtx.textAlign = 'left';
         logoCtx.textBaseline = 'middle';
-        logoCtx.fillText(BADGE_USERNAME, circleCenterX + circleR + 12, 1);
+        logoCtx.fillText(BADGE_USERNAME, circleR + 10, 1);
         logoCtx.restore();
       }
 
       logoCtx.save();
       logoCtx.translate(circleCenterX, 0);
+      logoCtx.scale(logoZoomScale, logoZoomScale);
+
       logoCtx.beginPath();
       logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
       logoCtx.fillStyle = iconType === 'facebook' ? LOGO_COLORS.fbBlue : LOGO_COLORS.twBlue;
       logoCtx.fill();
 
       logoCtx.strokeStyle = '#ffffff';
-      logoCtx.lineWidth = 2.4;
+      logoCtx.lineWidth = 2.2;
       logoCtx.stroke();
 
       logoCtx.beginPath();
@@ -1548,7 +1566,10 @@
         resetLogoSceneAudioFlags();
       }
 
-      const baseScale = Math.min(w / 420, h / 640) * 0.95;
+      const frame916Width = Math.min(w, h * (9 / 16));
+      const rightEdge916 = cx + frame916Width * 0.5;
+      const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
+
       drawLogoBg(w, h, norm);
 
       let photoT = 0;
@@ -1561,12 +1582,12 @@
       }
 
       const scene1Scale = baseScale * 0.42;
-      const badgeScale = baseScale * 0.92;
+      const badgeScale = baseScale * 0.88;
       const p = easeOutFastL(photoT);
 
-      // ছবি বাম পাশে 0.5 ইঞ্চি (48px) দূরত্বে
-      const leftOffsetPx = 48 * baseScale;
-      const photoCenterX = cx - leftOffsetPx;
+      const oneInchPx = 96;
+      const photoRadiusPx = 112 * scene1Scale;
+      const photoCenterX = rightEdge916 - oneInchPx - photoRadiusPx * 0.5;
       const photoCenterY = cy;
 
       logoCtx.save();
@@ -1628,48 +1649,55 @@
         logoCtx.restore();
       }
 
-      drawLogoBirdsFlock(photoCenterX, photoCenterY - 96, w, baseScale, norm);
+      drawLogoBirdsFlock(photoCenterX - 40, photoCenterY - 96, w, baseScale, norm);
 
-      // ১. উপরে ফেসবুক (f) ব্যানার ও লোগো (norm 0.14 থেকে)
+      const quarterInchPx = 24;
+      const logoStartAnchorX = (photoCenterX - photoRadiusPx) - quarterInchPx;
+
+      // ১) উপরের ফেসবুক লোগো ও বার (ওপর-নিচ দূরত্ব বাড়ানো হয়েছে)
       const fbStart = 0.14;
       if (norm >= fbStart) {
         if (!fbPop3Played) {
           fbPop3Played = true;
           playBadgePop3Sound();
         }
-        const fbZoomT = clampL((norm - fbStart) / 0.14, 0, 1);
-        const fbRevealT = clampL((norm - (fbStart + 0.05)) / 0.15, 0, 1);
+        const fbZoomT = clampL((norm - fbStart) / 0.09, 0, 1);
+        const fbMoveT = clampL((norm - (fbStart + 0.06)) / 0.11, 0, 1);
+        const fbBarScaleT = clampL((norm - (fbStart + 0.07)) / 0.12, 0, 1);
         const fbFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
 
         drawSocialBannerBadge({
-          anchorX: cx + 28 * baseScale,
-          anchorY: cy - 42 * baseScale,
+          anchorX: logoStartAnchorX,
+          anchorY: cy - 54 * baseScale,
           scale: badgeScale,
-          alpha: clampL(fbZoomT * 2.4) * fbFadeOut,
+          alpha: clampL(fbZoomT * 3.0) * fbFadeOut,
           zoomProgress: fbZoomT,
-          revealProgress: fbRevealT,
+          moveProgress: fbMoveT,
+          barScaleProgress: fbBarScaleT,
           iconType: 'facebook'
         });
       }
 
-      // ২. এর কিছু নিচে টুইটার ব্যানার ও লোগো (পরপর norm 0.42 থেকে)
-      const twStart = 0.42;
+      // ২) নিচের টুইটার লোগো ও বার (ওপর-নিচ দূরত্ব বাড়ানো হয়েছে)
+      const twStart = 0.44;
       if (norm >= twStart) {
         if (!twPop3Played) {
           twPop3Played = true;
           playBadgePop3Sound();
         }
-        const twZoomT = clampL((norm - twStart) / 0.14, 0, 1);
-        const twRevealT = clampL((norm - (twStart + 0.05)) / 0.15, 0, 1);
+        const twZoomT = clampL((norm - twStart) / 0.09, 0, 1);
+        const twMoveT = clampL((norm - (twStart + 0.06)) / 0.11, 0, 1);
+        const twBarScaleT = clampL((norm - (twStart + 0.07)) / 0.12, 0, 1);
         const twFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
 
         drawSocialBannerBadge({
-          anchorX: cx + 28 * baseScale,
-          anchorY: cy + 36 * baseScale,
+          anchorX: logoStartAnchorX,
+          anchorY: cy + 54 * baseScale,
           scale: badgeScale,
-          alpha: clampL(twZoomT * 2.4) * twFadeOut,
+          alpha: clampL(twZoomT * 3.0) * twFadeOut,
           zoomProgress: twZoomT,
-          revealProgress: twRevealT,
+          moveProgress: twMoveT,
+          barScaleProgress: twBarScaleT,
           iconType: 'twitter'
         });
       }
@@ -2151,6 +2179,7 @@
         smoothFocusLon = null;
         smoothFocusLat = null;
         smoothZoomLevel = null;
+        firstSceneTrackingSoundPlayed = false;
       }
 
       if (sc.type === 'logo') {
