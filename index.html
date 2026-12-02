@@ -121,7 +121,6 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ম্যাপবিহীন লোকেশন ট্র্যাকিং অ্যানিমেশন লেয়ার */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -143,10 +142,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -130vw;
-      top: -130vh;
-      width: 360vw;
-      height: 360vh;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -169,12 +168,11 @@
       pointer-events: none;
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(6, 10, 18, 0) 70%,
-        rgba(6, 10, 18, 0.25) 100%
+        rgba(6, 10, 18, 0) 68%,
+        rgba(6, 10, 18, 0.35) 100%
       );
     }
 
-    /* শেষ সিন: ফুল-স্ক্রিন Saroar Alam Saboj লোগো অ্যানিমেশন */
     #logo-outro-canvas {
       position: absolute;
       inset: 0;
@@ -190,17 +188,16 @@
       display: block;
     }
 
-    /* ডাইনামিক বাংলা টাইটেল */
     #scene-title-wrap {
       position: absolute;
-      top: 1in;
+      top: 0.72in;
       left: 0;
       right: 0;
       z-index: 10;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 0 1in;
+      padding: 0 24px;
       pointer-events: none;
       text-align: center;
     }
@@ -223,13 +220,6 @@
     @keyframes headlineEnter {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    .title-prefix {
-      font-size: 0.9em;
-      font-weight: 700;
-      color: #f8fafc;
-      vertical-align: middle;
     }
 
     .hl-words {
@@ -274,10 +264,9 @@
       100% { color: var(--highlight-text); }
     }
 
-    /* নিচের ভয়েসওভার ক্যাপশন */
     #voiceover-caption-wrap {
       position: absolute;
-      bottom: 48px;
+      bottom: 42px;
       left: 16px;
       right: 16px;
       z-index: 10;
@@ -291,23 +280,25 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
-      background: transparent;
+      background: rgba(9, 13, 22, 0.72);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .vo-word-left {
       display: inline-block;
       color: #f8fafc;
-      padding: 3px 2px;
+      padding: 2px;
       opacity: 0;
-      transform: translateX(-12px) translateY(5px);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      transform: translateX(-10px) translateY(4px);
       animation: voLeftSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes voLeftSlideIn {
-      from { opacity: 0; transform: translateX(-12px) translateY(5px); }
+      from { opacity: 0; transform: translateX(-10px) translateY(4px); }
       to { opacity: 1; transform: translateX(0) translateY(0); }
     }
 
@@ -315,18 +306,18 @@
       position: relative;
       display: inline-block;
       color: #f8fafc;
-      padding: 3px 11px;
+      padding: 2px 10px;
       border-radius: 5px;
       z-index: 1;
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(5px);
       animation:
         voRightEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
         voRightText 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
     }
 
     @keyframes voRightEnter {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -347,7 +338,6 @@
       100% { color: var(--highlight-text); }
     }
 
-    /* পরিচ্ছন্ন সিঙ্গেল কলআউট বক্স */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -451,18 +441,9 @@
     }
 
     @keyframes cornerBracketBlink {
-      0% {
-        opacity: 1;
-        transform: scale(1.08);
-      }
-      50% {
-        opacity: 0.15;
-        transform: scale(0.88);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1.12);
-      }
+      0% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.15; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
     }
 
     .callout-title {
@@ -493,7 +474,7 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">20.0s</span>
+      <span id="hud-time-label" class="hud-time">12.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
@@ -506,7 +487,7 @@
       </div>
     </div>
 
-    <!-- শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন -->
+    <!-- সিন ৬: Saroar Alam Saboj লোগো অ্যানিমেশন -->
     <canvas id="logo-outro-canvas"></canvas>
 
     <div id="callout-layer"></div>
@@ -517,29 +498,34 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও speedrulling.mp3 ====================
+    // ==================== নিরাপদ অডিও হেল্পার (ফাইল না থাকলেও এরর ছাড়া চলবে) ====================
     let audioCtx = null;
     let isPaused = false;
 
-    const bgMusicAudio = new Audio('backgroundmusic.mp3');
-    bgMusicAudio.loop = true;
-    bgMusicAudio.preload = 'auto';
-    bgMusicAudio.volume = 0.22;
+    function createSafeAudio(src, loop = false, volume = 0.3) {
+      try {
+        const a = new Audio(src);
+        a.loop = loop;
+        a.preload = 'auto';
+        a.volume = volume;
+        a.addEventListener('error', () => {});
+        return a;
+      } catch (e) {
+        return null;
+      }
+    }
 
-    const pop3Audio = new Audio('pop-3.mp3');
-    pop3Audio.preload = 'auto';
-
-    const speedRullingAudio = new Audio('speedrulling.mp3');
-    speedRullingAudio.preload = 'auto';
-
+    const bgMusicAudio = createSafeAudio('backgroundmusic.mp3', true, 0.2);
+    const pop3Audio = createSafeAudio('pop-3.mp3', false, 0.45);
+    const speedRullingAudio = createSafeAudio('speedrulling.mp3', false, 0.7);
     const activeSoundClips = new Set();
     let bgMusicStarted = false;
-    let synthTransitionTimer = null;
+    let trackingStartSpeedSoundPlayed = false;
 
     function ensureAudio() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) audioCtx = new AudioCtor();
       }
       if (audioCtx && audioCtx.state === 'suspended' && !isPaused) {
         audioCtx.resume().catch(() => {});
@@ -547,15 +533,13 @@
     }
 
     function startBackgroundMusic() {
-      if (isPaused) return;
+      if (isPaused || !bgMusicAudio) return;
       if (bgMusicStarted && !bgMusicAudio.paused) return;
       try {
         ensureAudio();
-        const playPromise = bgMusicAudio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise.then(() => {
-            bgMusicStarted = true;
-          }).catch(() => {});
+        const p = bgMusicAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { bgMusicStarted = true; }).catch(() => {});
         } else {
           bgMusicStarted = true;
         }
@@ -563,28 +547,21 @@
     }
 
     function playAudioFile(templateAudio, volume = 0.44, maxDurationMs = null) {
-      if (isPaused) return null;
+      if (isPaused || !templateAudio) return null;
       try {
         ensureAudio();
         const clip = templateAudio.cloneNode();
         clip.volume = Math.max(0, Math.min(1, volume));
+        clip.addEventListener('error', () => activeSoundClips.delete(clip));
         activeSoundClips.add(clip);
-        clip.addEventListener('ended', () => {
-          activeSoundClips.delete(clip);
-        });
+        clip.addEventListener('ended', () => activeSoundClips.delete(clip));
         const p = clip.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            activeSoundClips.delete(clip);
-          });
+          p.catch(() => activeSoundClips.delete(clip));
         }
-
         if (maxDurationMs && maxDurationMs > 0) {
           setTimeout(() => {
-            try {
-              clip.pause();
-              clip.currentTime = 0;
-            } catch (e) {}
+            try { clip.pause(); clip.currentTime = 0; } catch (e) {}
             activeSoundClips.delete(clip);
           }, maxDurationMs);
         }
@@ -595,36 +572,20 @@
     }
 
     function pauseAllAudio() {
-      try {
-        if (!bgMusicAudio.paused) {
-          bgMusicAudio.pause();
-        }
-      } catch (e) {}
+      try { if (bgMusicAudio && !bgMusicAudio.paused) bgMusicAudio.pause(); } catch (e) {}
       activeSoundClips.forEach((clip) => {
-        try {
-          if (!clip.paused) clip.pause();
-        } catch (e) {}
+        try { if (!clip.paused) clip.pause(); } catch (e) {}
       });
     }
 
     function resumeAllAudio() {
-      try {
-        if (bgMusicStarted && bgMusicAudio.paused) {
-          bgMusicAudio.play().catch(() => {});
-        } else if (!bgMusicStarted) {
-          startBackgroundMusic();
-        }
-      } catch (e) {}
+      if (bgMusicAudio && bgMusicStarted && bgMusicAudio.paused) {
+        bgMusicAudio.play().catch(() => {});
+      }
       activeSoundClips.forEach((clip) => {
-        try {
-          if (clip.paused && !clip.ended) {
-            clip.play().catch(() => {});
-          }
-        } catch (e) {}
+        try { if (clip.paused && !clip.ended) clip.play().catch(() => {}); } catch (e) {}
       });
     }
-
-    let trackingStartSpeedSoundPlayed = false;
 
     function resetTrackingSoundFlags() {
       trackingStartSpeedSoundPlayed = false;
@@ -634,72 +595,33 @@
       playAudioFile(speedRullingAudio, 0.75, 1000);
     }
 
-    function playShortSceneTransitionSound(sceneIndex) {
-      if (isPaused || sceneIndex === 0) return;
-      ensureAudio();
-      if (!audioCtx) return;
-
-      if (synthTransitionTimer) {
-        clearTimeout(synthTransitionTimer);
-        synthTransitionTimer = null;
-      }
-
-      try {
-        const now = audioCtx.currentTime;
-        const maxSec = 0.55;
-
-        const baseFreq = 260 + (sceneIndex % 4) * 45;
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc1.type = 'sine';
-        osc2.type = 'triangle';
-
-        osc1.frequency.setValueAtTime(baseFreq, now);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, now + 0.28);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + maxSec);
-
-        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.30);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + maxSec);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(750, now);
-        filter.frequency.exponentialRampToValueAtTime(1850, now + 0.25);
-        filter.frequency.exponentialRampToValueAtTime(520, now + maxSec);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + maxSec + 0.02);
-        osc2.stop(now + maxSec + 0.02);
-
-        synthTransitionTimer = setTimeout(() => {
-          try {
-            osc1.disconnect();
-            osc2.disconnect();
-            filter.disconnect();
-            gain.disconnect();
-          } catch (e) {}
-        }, 620);
-      } catch (e) {}
-    }
-
     function playBadgePop3Sound(vol = 0.44) {
       playAudioFile(pop3Audio, vol);
     }
 
-    // ==================== স্থানাঙ্ক ও ট্র্যাকিং পয়েন্ট (ম্যাপ ছবি রিমুভ করা হয়েছে) ====================
+    function playShortSceneTransitionSound(sceneIndex) {
+      if (isPaused || sceneIndex === 0) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const f = 260 + (sceneIndex % 5) * 55;
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.45, now + 0.18);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (e) {}
+    }
+
+    // ==================== স্থানাঙ্ক ও ট্র্যাকিং পয়েন্ট ====================
     const CHANDINA_COORD = { lon: 90.9505935360121, lat: 23.443272719875775 };
     const KADUTI_BAZAR_TARGET = {
       titleBn: 'CX48+C4X, Kaduti',
@@ -707,24 +629,12 @@
       lat: 23.4060625
     };
 
-    // ==================== সিন তালিকা ও টাইমিং ====================
-    const FIRST_SCENE_DURATION_SEC = 20.0;
-    const FIRST_SCENE_GROW_START_SEC = 5.0;
-    const FIRST_SCENE_TRACK_START_SEC = 9.0;
-    const FIRST_SCENE_TRACK_END_SEC = 11.5;
-    const FIRST_SCENE_END_PHASE_1_SEC = 15.0;
-
-    const LOGO_SCENE_DURATION_SEC = 7.0;
-    const LOGO_PHOTO_START_SEC = 0.08;
-    const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 1.25;
-    const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 1.5;
-    const LOGO_UNSEEN_START_SEC = LOGO_SCENE_DURATION_SEC - 0.52;
-
+    // ==================== ৬টি সিন কনফিগারেশন ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
         shortName: 'চান্দিনা ও কাদুটি বাজার',
-        duration: FIRST_SCENE_DURATION_SEC,
+        duration: 12.0,
         nextSceneIdx: 1,
         type: 'map_geo',
         partKey: null,
@@ -732,78 +642,90 @@
         target: [0, 0.05, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
-        headline: 'চান্দিনা ও কাদুটি বাজার ম্যাপ',
-        voiceover: 'চান্দিনা উপজেলা থেকে কাদুটি বাজার লোকেশন ট্র্যাকিং'
+        headlinePrefix: 'লোকেশন ট্র্যাকিং:',
+        headlineHighlight: 'চান্দিনা ও কাদুটি',
+        voiceoverLeft: 'চান্দিনা থেকে',
+        voiceoverRight: 'কাদুটি বাজার'
       },
       {
         id: 'aerial_imagery',
         shortName: 'UAV ড্রোন',
-        duration: 6.5,
+        duration: 5.5,
         nextSceneIdx: 2,
         type: '3d',
         partKey: 'uav',
-        camPos: [9.4, 7.6, 9.4],
-        target: [0, 0.4, 0],
-        lerpSpeed: 0.045,
+        camPos: [8.8, 7.2, 8.8],
+        target: [0, 0.5, 0],
+        lerpSpeed: 0.05,
         calloutLabel: 'UAV সার্ভে ড্রোন',
-        headline: 'ড্রোন ও UAV থেকে এরিয়াল ইমেজারি',
-        voiceover: 'আকাশপথ থেকে দ্রুত সাইটের হাই-রেজোলিউশন ছবি সংগ্রহ'
+        headlinePrefix: 'আকাশপথে',
+        headlineHighlight: 'এরিয়াল ইমেজারি',
+        voiceoverLeft: 'ড্রোন থেকে',
+        voiceoverRight: 'হাই-রেজোলিউশন ভিউ'
       },
       {
         id: 'kaduti_mouza_zoom',
         shortName: 'কাদুটি মৌজা',
-        duration: 4.5,
+        duration: 5.0,
         nextSceneIdx: 3,
         type: '3d',
         partKey: 'mouza',
-        camPos: [3.6, 4.4, 3.8],
+        camPos: [0, 7.8, 3.6],
         target: [0, 0.05, 0],
-        lerpSpeed: 0.05,
+        lerpSpeed: 0.055,
         calloutLabel: 'মৌজা : কাদুটি',
-        headline: 'ডিজিটাল জরিপ ম্যাপ মৌজা কাদুটি',
-        voiceover: 'কাদুটি মৌজার প্রতিটি দাগের নিখুঁত ডিজিটাল সীমানা'
+        headlinePrefix: 'ডিজিটাল জরিপ:',
+        headlineHighlight: 'মৌজা কাদুটি',
+        voiceoverLeft: 'কাদুটি মৌজার',
+        voiceoverRight: 'প্লট সীমানা'
       },
       {
         id: 'scanner_3d',
         shortName: '3D স্ক্যানার',
-        duration: 4.5,
+        duration: 5.0,
         nextSceneIdx: 4,
         type: '3d',
         partKey: 'scanner',
-        camPos: [-3.4, 3.3, 3.8],
-        target: [-1.45, 0.65, -1.1],
-        lerpSpeed: 0.05,
+        camPos: [-3.8, 3.4, 4.2],
+        target: [-1.4, 0.65, -1.0],
+        lerpSpeed: 0.055,
         calloutLabel: '3D লেজার স্ক্যানার',
-        headline: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
-        voiceover: 'স্থলভাগ ও কাঠামোর নিখুঁত 3D ডেটা ক্যাপচার'
+        headlinePrefix: 'হাই-প্রিসিশন',
+        headlineHighlight: '3D স্ক্যানার',
+        voiceoverLeft: 'নিখুঁত স্থলভাগ',
+        voiceoverRight: 'স্ক্যানিং ডেটা'
       },
       {
         id: 'site_data_3d',
         shortName: 'সাইট ডেটা',
-        duration: 4.5,
+        duration: 5.0,
         nextSceneIdx: 5,
         type: '3d',
         partKey: 'pointcloud',
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
-        lerpSpeed: 0.05,
-        calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
-        headline: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
-        voiceover: 'পয়েন্ট ক্লাউড ও টপোগ্রাফিক ডেটা দিয়ে নিখুঁত পরিকল্পনা'
+        camPos: [8.5, 7.6, 8.5],
+        target: [0, 0.35, 0],
+        lerpSpeed: 0.055,
+        calloutLabel: '3D পয়েন্ট ক্লাউড',
+        headlinePrefix: 'সম্পূর্ণ বিশ্লেষণে',
+        headlineHighlight: '3D সাইট ডেটা',
+        voiceoverLeft: 'পয়েন্ট ক্লাউড',
+        voiceoverRight: 'সার্ভে মডেল'
       },
       {
         id: 'logo_outro',
         shortName: 'Saroar Alam Saboj',
-        duration: LOGO_SCENE_DURATION_SEC,
+        duration: 6.5,
         nextSceneIdx: 0,
         type: 'logo',
         partKey: null,
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
+        camPos: [8.5, 7.6, 8.5],
+        target: [0, 0.35, 0],
         lerpSpeed: 0.05,
         calloutLabel: '',
-        headline: 'Saroar Alam Saboj',
-        voiceover: 'Saroar Alam Saboj লোগো এনিমেশন'
+        headlinePrefix: 'ডিজিটাল প্রোফাইল:',
+        headlineHighlight: 'Saroar Alam Saboj',
+        voiceoverLeft: 'Saroar Alam',
+        voiceoverRight: 'Saboj'
       }
     ];
 
@@ -817,18 +739,20 @@
     const fullBgEl = document.getElementById('full-bg');
     const container = document.getElementById('canvas-container');
     const mapPngScene = document.getElementById('map-png-scene');
-    const mapPngZStage = document.getElementById('map-png-z-stage');
     const geoMapCanvas = document.getElementById('geo-google-map-canvas');
     const logoCanvas = document.getElementById('logo-outro-canvas');
     const logoCtx = logoCanvas.getContext('2d');
 
     const clock = new THREE.Clock();
-
+    let currentSceneIdx = 0;
+    let sceneTimer = 0;
+    let currentSceneDuration = SCENES[0].duration;
     let userGeoLayerZoomDelta = 0;
+
     stage.addEventListener('wheel', (e) => {
       if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === 'map_geo') {
         e.preventDefault();
-        const step = e.deltaY > 0 ? -0.14 : 0.14;
+        const step = e.deltaY > 0 ? -0.15 : 0.15;
         userGeoLayerZoomDelta = Math.max(-0.85, Math.min(1.6, userGeoLayerZoomDelta + step));
       }
     }, { passive: false });
@@ -869,6 +793,21 @@
     stage.addEventListener('click', togglePlayPauseOnClick);
     logoCanvas.addEventListener('click', togglePlayPauseOnClick);
 
+    // ==================== 3D কলআউট বক্স ও প্রজেকশন ====================
+    const calloutEl = document.createElement('div');
+    calloutEl.className = 'callout-item';
+    calloutEl.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title" id="callout-title-text"></div>
+      </div>
+    `;
+    calloutLayer.appendChild(calloutEl);
+    const calloutTitleText = document.getElementById('callout-title-text');
+
     const geoSingleCallout = document.createElement('div');
     geoSingleCallout.className = 'callout-item';
     geoSingleCallout.innerHTML = `
@@ -898,45 +837,17 @@
       }
     }
 
-    function projectTransformedPointToScreen(localX, localY, width, height, transformParams) {
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-
-      let x = localX - cx;
-      let y = localY - cy;
-
-      x *= transformParams.scale;
-      y *= transformParams.scale;
-
-      const radZ = (transformParams.rotZ * Math.PI) / 180;
-      const cosZ = Math.cos(radZ);
-      const sinZ = Math.sin(radZ);
-      const x1 = x * cosZ - y * sinZ;
-      const y1 = x * sinZ + y * cosZ;
-      x = x1;
-      y = y1;
-
-      x += transformParams.tx;
-      y += transformParams.ty;
-
-      return {
-        x: cx + x,
-        y: cy + y
-      };
-    }
-
     function positionGeoCalloutExact(el, screenPt) {
       el.style.left = `${screenPt.x.toFixed(2)}px`;
       el.style.top = `${screenPt.y.toFixed(2)}px`;
     }
 
-    // ==================== ম্যাপবিহীন লোকেশন ট্র্যাকিং অ্যানিমেশন (ম্যাপ রিমুভ করা হয়েছে) ====================
+    // ==================== ম্যাপবিহীন লোকেশন ট্র্যাকিং অ্যানিমেশন ====================
     function lonLatToTileXY(lon, lat, z) {
       const n = Math.pow(2, z);
       const x = ((lon + 180) / 360) * n;
       const latRad = (lat * Math.PI) / 180;
-      const y =
-        ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
       return { x, y };
     }
 
@@ -947,10 +858,9 @@
     let smoothFocusLon = null;
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
-
     const MULTI_PALETTE = ['#00f0ff', '#ffd24c', '#34d399', '#e879f9', '#fb7185', '#ffffff'];
 
-    function drawTrackingAnimationWithoutMap(ctx, width, height, sceneElapsed, sceneDuration, globalTime, transformParams, delta) {
+    function drawTrackingAnimationWithoutMap(ctx, width, height, sceneElapsed, sceneDuration, globalTime, delta) {
       ctx.clearRect(0, 0, width, height);
 
       const chandinaLon = CHANDINA_COORD.lon;
@@ -958,12 +868,10 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      const tTrackStart = FIRST_SCENE_TRACK_START_SEC;
-      const tTrackEnd = FIRST_SCENE_TRACK_END_SEC;
-      const tEndPhase1 = FIRST_SCENE_END_PHASE_1_SEC;
-      const trackingDurationSec = Math.max(0.2, tTrackEnd - tTrackStart);
+      const tTrackStart = 3.0;
+      const tTrackEnd = 6.5;
+      const tEndPhase1 = 9.2;
 
-      // ম্যাপের পরিবর্তে পরিচ্ছন্ন ডার্ক ব্যাকগ্রাউন্ড
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
 
@@ -983,7 +891,7 @@
           trackingStartSpeedSoundPlayed = true;
           playSpeedRulling1Sec();
         }
-        const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
+        const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / (tTrackEnd - tTrackStart), 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = baseZoom + p * (focusZoom - baseZoom);
@@ -1011,1425 +919,513 @@
         smoothZoomLevel += (desiredZoom - smoothZoomLevel) * damp;
       }
 
-      const focusLon = smoothFocusLon;
-      const focusLat = smoothFocusLat;
-      const zoomLevel = smoothZoomLevel;
-
-      const intZoom = Math.floor(zoomLevel);
-      const zoomFraction = zoomLevel - intZoom;
+      const intZoom = Math.floor(smoothZoomLevel);
+      const zoomFraction = smoothZoomLevel - intZoom;
       const baseSpan = Math.max(width, height) / 2.55;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
-      const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
+      const centerTile = lonLatToTileXY(smoothFocusLon, smoothFocusLat, intZoom);
 
       const projectLonLat = (lon, lat) => {
         const pt = lonLatToTileXY(lon, lat, intZoom);
-        const px = width / 2 + (pt.x - centerTile.x) * scalePxPerTile;
-        const py = height / 2 + (pt.y - centerTile.y) * scalePxPerTile;
-        return { x: px, y: py };
+        return {
+          x: width / 2 + (pt.x - centerTile.x) * scalePxPerTile,
+          y: height / 2 + (pt.y - centerTile.y) * scalePxPerTile
+        };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 10;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 10;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 10;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 10;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 6;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 6;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 6;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 6;
 
-      // ম্যাপ টাইল ছাড়া শুধু হালকা টেকনিক্যাল গ্রিড অ্যানিমেশন
-      const gridColors = ['rgba(0, 240, 255, 0.16)', 'rgba(255, 210, 76, 0.14)', 'rgba(52, 211, 153, 0.14)'];
       for (let ty = minTileY; ty <= maxTileY; ty++) {
         for (let tx = minTileX; tx <= maxTileX; tx++) {
           const drawX = width / 2 + (tx - centerTile.x) * scalePxPerTile;
           const drawY = height / 2 + (ty - centerTile.y) * scalePxPerTile;
-
           const cIdx = Math.abs(tx * 3 + ty * 5) % MULTI_PALETTE.length;
+
           ctx.fillStyle = MULTI_PALETTE[cIdx];
           ctx.globalAlpha = 0.05;
           ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
           ctx.globalAlpha = 1.0;
 
-          ctx.strokeStyle = gridColors[Math.abs(tx + ty) % gridColors.length];
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
           ctx.lineWidth = 1;
           ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
         }
       }
 
-      const chandinaCenterCanvasPt = projectLonLat(chandinaLon, chandinaLat);
-      const bazarRadioCenterCanvasPt = projectLonLat(targetLon, targetLat);
+      const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
+      const targetPt = projectLonLat(targetLon, targetLat);
 
+      // সংযোগ রেখা
       ctx.save();
       ctx.beginPath();
-      ctx.arc(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.32)';
-      ctx.fill();
-      ctx.lineWidth = 2.0;
+      ctx.moveTo(chandinaPt.x, chandinaPt.y);
+      ctx.lineTo(targetPt.x, targetPt.y);
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -(globalTime * 42) % 14;
       ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#34d399';
-      ctx.fill();
       ctx.restore();
 
-      const drawMapBadgeLabel = (pt, text, accent) => {
+      // পালস রিং
+      for (let r = 0; r < 3; r++) {
+        const wave = (globalTime * 0.7 + r * 0.33) % 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - wave) * 0.85})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // চান্দিনা পয়েন্ট
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(chandinaPt.x, chandinaPt.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // কাদুটি পয়েন্ট
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(targetPt.x, targetPt.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd24c';
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      const drawBadge = (pt, text, accent) => {
         ctx.save();
         ctx.font = '700 13px "Hind Siliguri", sans-serif';
         const tw = ctx.measureText(text).width;
         const bx = pt.x + 12;
-        const by = pt.y - 24;
-        ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+        const by = pt.y - 26;
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect(bx, by, tw + 16, 24, 5);
+        ctx.roundRect(bx, by, tw + 16, 24, 6);
         ctx.fill();
         ctx.stroke();
-
         ctx.fillStyle = '#f8fafc';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx + 8, by + 12.5);
+        ctx.fillText(text, bx + 8, by + 12);
         ctx.restore();
       };
 
-      drawMapBadgeLabel(chandinaCenterCanvasPt, 'চান্দিনা উপজেলা', '#00f0ff');
-      drawMapBadgeLabel(bazarRadioCenterCanvasPt, KADUTI_BAZAR_TARGET.titleBn, '#ffd24c');
-
-      if (sceneElapsed >= tTrackStart && sceneElapsed < tTrackEnd + 0.08) {
-        const trackP = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
-        const curX = chandinaCenterCanvasPt.x + (bazarRadioCenterCanvasPt.x - chandinaCenterCanvasPt.x) * trackP;
-        const curY = chandinaCenterCanvasPt.y + (bazarRadioCenterCanvasPt.y - chandinaCenterCanvasPt.y) * trackP;
-
-        ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = '#ffd24c';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y);
-        ctx.lineTo(curX, curY);
-        ctx.stroke();
-
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.arc(curX, curY, 4.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#e879f9';
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (sceneElapsed >= tTrackStart && sceneElapsed < tEndPhase1 + 0.6) {
-        for (let rIdx = 0; rIdx < 3; rIdx++) {
-          const wavePhase = ((globalTime * 0.56 + rIdx * 0.33) % 1);
-          const radius = 8 + wavePhase * 62;
-          const alpha = (1 - wavePhase) * 0.72;
-          const ringColor = MULTI_PALETTE[(rIdx + Math.floor(globalTime)) % 4];
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, radius, 0, Math.PI * 2);
-          ctx.strokeStyle = ringColor;
-          ctx.globalAlpha = alpha;
-          ctx.lineWidth = 2.0;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(232, 121, 249, 0.35)';
-        ctx.fill();
-        ctx.lineWidth = 2.0;
-        ctx.strokeStyle = '#ffd24c';
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(bazarRadioCenterCanvasPt.x, bazarRadioCenterCanvasPt.y, 3.0, 0, Math.PI * 2);
-        ctx.fillStyle = '#00f0ff';
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (sceneElapsed < tTrackStart || sceneElapsed >= tEndPhase1) {
+      if (sceneElapsed < tTrackEnd) {
+        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', '#34d399');
         setGeoSingleCalloutMode('chandina');
-        const exactScreenChandina = projectTransformedPointToScreen(
-          chandinaCenterCanvasPt.x,
-          chandinaCenterCanvasPt.y,
-          width,
-          height,
-          transformParams
-        );
-        positionGeoCalloutExact(geoSingleCallout, exactScreenChandina);
+        positionGeoCalloutExact(geoSingleCallout, chandinaPt);
       } else {
+        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, '#ffd24c');
         setGeoSingleCalloutMode('kaduti');
-        const exactScreenKaduti = projectTransformedPointToScreen(
-          bazarRadioCenterCanvasPt.x,
-          bazarRadioCenterCanvasPt.y,
-          width,
-          height,
-          transformParams
-        );
-        positionGeoCalloutExact(geoSingleCallout, exactScreenKaduti);
+        positionGeoCalloutExact(geoSingleCallout, targetPt);
       }
     }
 
-    // ==================== শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
-    const LOGO_COLORS = {
-      leftViolet: '#8b2cf5',
-      centerViolet: '#8b2cf5',
-      deepTeal: '#006b76',
-      frameStroke: '#ffffff',
-      fbBlue: '#1877F2',
-      fbBlueMid: '#125ec7',
-      fbBlueDark: '#0b4394',
-      twBlue: '#1DA1F2',
-      twBlueMid: '#0d8ddb',
-      twBlueDark: '#086ba6',
-      mint: '#5ce5be',
-      peach: '#f7af72',
-      coral: '#ec5337',
-      ink: '#ffffff',
-      birdRedLight: '#ff1000',
-      birdRedDeep: '#c80000',
-      birdGrey: '#9ca3af'
-    };
-    const BADGE_USERNAME = '@ Saroar Alam Saboj';
-
-    const logoFallbackCanvas = document.createElement('canvas');
-    logoFallbackCanvas.width = 320;
-    logoFallbackCanvas.height = 320;
-    (() => {
-      const fctx = logoFallbackCanvas.getContext('2d');
-      const grad = fctx.createLinearGradient(0, 0, 320, 320);
-      grad.addColorStop(0, '#1d4ed8');
-      grad.addColorStop(0.55, '#6d28d9');
-      grad.addColorStop(1, '#0f766e');
-      fctx.fillStyle = grad;
-      fctx.fillRect(0, 0, 320, 320);
-      fctx.fillStyle = '#f8fafc';
-      fctx.beginPath();
-      fctx.arc(160, 118, 52, 0, Math.PI * 2);
-      fctx.fill();
-      fctx.beginPath();
-      fctx.moveTo(64, 290);
-      fctx.bezierCurveTo(64, 212, 110, 186, 160, 186);
-      fctx.bezierCurveTo(210, 186, 256, 212, 256, 290);
-      fctx.closePath();
-      fctx.fill();
-    })();
-
-    let activeLogoPhoto = logoFallbackCanvas;
-    (() => {
-      try {
-        const saved = localStorage.getItem('saroar_saved_profile_photo');
-        if (saved) {
-          const img = new Image();
-          img.onload = () => { activeLogoPhoto = img; };
-          img.src = saved;
-          return;
-        }
-      } catch (e) {}
-      const files = ['saroar01.png', 'saroar01.jpg', 'saroar01.jpeg', 'saroar01.webp', 'photo.jpg', 'photo.png'];
-      let i = 0;
-      const tryNext = () => {
-        if (i >= files.length) return;
-        const img = new Image();
-        img.onload = () => { activeLogoPhoto = img; };
-        img.onerror = () => { i += 1; tryNext(); };
-        img.src = files[i];
-      };
-      tryNext();
-    })();
-
-    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-    const lerpL = (a, b, t) => a + (b - a) * t;
-    const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
-    const easeOutSinL = (t) => Math.sin((t * Math.PI) / 2);
-
-    function easeBounceOutL(t) {
-      const n1 = 7.5625;
-      const d1 = 2.75;
-      if (t < 1 / d1) return n1 * t * t;
-      if (t < 2 / d1) {
-        t -= 1.5 / d1;
-        return n1 * t * t + 0.75;
-      }
-      if (t < 2.5 / d1) {
-        t -= 2.25 / d1;
-        return n1 * t * t + 0.9375;
-      }
-      t -= 2.625 / d1;
-      return n1 * t * t + 0.984375;
-    }
-
-    let photoPop3Played = false;
-    let fbPop3Played = false;
-    let twPop3Played = false;
-
-    function resetLogoSceneAudioFlags() {
-      photoPop3Played = false;
-      fbPop3Played = false;
-      twPop3Played = false;
-    }
-
-    function drawLogoBg(w, h, norm) {
-      const ph = norm * Math.PI * 2;
-      const sx = Math.sin(ph) * w * 0.22;
-      const sy = Math.cos(ph) * h * 0.06;
-      const g = logoCtx.createLinearGradient(sx, 0, w + sx, h);
-      g.addColorStop(0, LOGO_COLORS.leftViolet);
-      g.addColorStop(clampL(0.52 + Math.sin(ph) * 0.15, 0.25, 0.78), LOGO_COLORS.centerViolet);
-      g.addColorStop(1, LOGO_COLORS.deepTeal);
-      logoCtx.fillStyle = g;
-      logoCtx.fillRect(0, 0, w, h);
-
-      const rg = logoCtx.createRadialGradient(
-        w * 0.85 + sx,
-        h * 0.52 - sy,
-        12,
-        w * 0.78 + sx,
-        h * 0.52 - sy,
-        Math.max(w, h) * 0.52
-      );
-      rg.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
-      rg.addColorStop(1, 'rgba(0, 107, 118, 0)');
-      logoCtx.fillStyle = rg;
-      logoCtx.fillRect(0, 0, w, h);
-    }
-
-    function drawFacebookIcon(circleR) {
-      const s = circleR / 24;
-      logoCtx.save();
-      logoCtx.scale(s, s);
-      logoCtx.fillStyle = '#ffffff';
-      logoCtx.beginPath();
-      logoCtx.moveTo(4.0, 24);
-      logoCtx.lineTo(4.0, 2.8);
-      logoCtx.lineTo(10.6, 2.8);
-      logoCtx.lineTo(11.6, -4.0);
-      logoCtx.lineTo(4.0, -4.0);
-      logoCtx.lineTo(4.0, -8.2);
-      logoCtx.bezierCurveTo(4.0, -10.3, 4.7, -11.7, 7.6, -11.7);
-      logoCtx.lineTo(11.8, -11.7);
-      logoCtx.lineTo(11.8, -17.8);
-      logoCtx.bezierCurveTo(11.0, -17.9, 8.5, -18.1, 5.6, -18.1);
-      logoCtx.bezierCurveTo(-0.5, -18.1, -4.5, -14.3, -4.5, -7.6);
-      logoCtx.lineTo(-4.5, -4.0);
-      logoCtx.lineTo(-10.6, -4.0);
-      logoCtx.lineTo(-10.6, 2.8);
-      logoCtx.lineTo(-4.5, 2.8);
-      logoCtx.lineTo(-4.5, 24);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-    }
-
-    function drawTwitterIcon(circleR) {
-      const s = circleR / 24;
-      logoCtx.save();
-      logoCtx.scale(s, s);
-      logoCtx.fillStyle = '#ffffff';
-      logoCtx.beginPath();
-      logoCtx.moveTo(19.5, -6.5);
-      logoCtx.bezierCurveTo(18.2, -5.9, 16.8, -5.5, 15.3, -5.3);
-      logoCtx.bezierCurveTo(16.8, -6.2, 18.0, -7.7, 18.5, -9.4);
-      logoCtx.bezierCurveTo(17.1, -8.6, 15.5, -8.0, 13.8, -7.7);
-      logoCtx.bezierCurveTo(12.4, -9.2, 10.5, -10.1, 8.3, -10.1);
-      logoCtx.bezierCurveTo(4.2, -10.1, 0.9, -6.8, 0.9, -2.7);
-      logoCtx.bezierCurveTo(0.9, -2.1, 1.0, -1.6, 1.1, -1.0);
-      logoCtx.bezierCurveTo(-5.0, -1.3, -10.4, -4.2, -14.0, -8.7);
-      logoCtx.bezierCurveTo(-14.6, -7.6, -15.0, -6.4, -15.0, -5.0);
-      logoCtx.bezierCurveTo(-15.0, -2.4, -13.7, -0.2, -11.6, 1.1);
-      logoCtx.bezierCurveTo(-12.8, 1.1, -14.0, 0.7, -15.0, 0.2);
-      logoCtx.lineTo(-15.0, 0.3);
-      logoCtx.bezierCurveTo(-15.0, 3.9, -12.4, 6.9, -9.0, 7.6);
-      logoCtx.bezierCurveTo(-9.6, 7.8, -10.3, 7.9, -11.0, 7.9);
-      logoCtx.bezierCurveTo(-11.5, 7.9, -12.0, 7.8, -12.4, 7.7);
-      logoCtx.bezierCurveTo(-11.5, 10.7, -8.7, 12.8, -5.4, 12.9);
-      logoCtx.bezierCurveTo(-2.8, 15.0, 0.5, 16.2, 4.0, 16.2);
-      logoCtx.bezierCurveTo(15.5, 16.2, 21.8, 6.7, 21.8, -1.5);
-      logoCtx.bezierCurveTo(21.8, -1.8, 21.8, -2.0, 21.8, -2.3);
-      logoCtx.bezierCurveTo(23.0, -3.2, 24.1, -4.3, 24.9, -5.5);
-      logoCtx.bezierCurveTo(23.7, -6.0, 22.5, -6.3, 21.2, -6.5);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-    }
-
-    function drawCenteredSocialBannerBadge(opts) {
-      const {
-        centerX,
-        centerY,
-        scale,
-        alpha,
-        zoomProgress,
-        moveProgress,
-        barScaleProgress,
-        bounceOutProgress = 0,
-        iconType
-      } = opts;
-
-      if (alpha <= 0.01) return;
-
-      const circleR = 25;
-      const barHeight = 36;
-      const fontSize = 15.5;
-
-      const zEase = easeOutFastL(zoomProgress);
-      const logoZoomScale = lerpL(0.22, 1.0, zEase);
-
-      const mEase = easeOutFastL(moveProgress);
-      const bEase = easeOutFastL(barScaleProgress);
-
-      let bounceScale = 1.0;
-      let bounceYOffset = 0;
-      if (bounceOutProgress > 0) {
-        const bOut = easeBounceOutL(clampL(bounceOutProgress, 0, 1));
-        bounceScale = lerpL(1.0, 0.35, bOut);
-        bounceYOffset = lerpL(0, -18, bOut);
-      }
-
-      logoCtx.save();
-      logoCtx.translate(centerX, centerY + bounceYOffset);
-      logoCtx.scale(scale * bounceScale, scale * bounceScale);
-      logoCtx.globalAlpha = clampL(alpha, 0, 1);
-
-      logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
-      const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
-      const fullBarWidth = circleR + textWidth + 24;
-
-      const targetLeftX = -fullBarWidth * 0.5;
-      const circleCenterX = lerpL(0, targetLeftX, mEase);
-
-      if (bEase > 0.01) {
-        const grad = logoCtx.createLinearGradient(circleCenterX, 0, circleCenterX + fullBarWidth, 0);
-        if (iconType === 'facebook') {
-          grad.addColorStop(0, LOGO_COLORS.fbBlue);
-          grad.addColorStop(0.55, LOGO_COLORS.fbBlueMid);
-          grad.addColorStop(1, LOGO_COLORS.fbBlueDark);
-        } else {
-          grad.addColorStop(0, LOGO_COLORS.twBlue);
-          grad.addColorStop(0.55, LOGO_COLORS.twBlueMid);
-          grad.addColorStop(1, LOGO_COLORS.twBlueDark);
-        }
-
-        logoCtx.save();
-        logoCtx.translate(circleCenterX, 0);
-        logoCtx.scale(bEase, 1);
-
-        logoCtx.beginPath();
-        logoCtx.roundRect(0, -barHeight / 2, fullBarWidth, barHeight, [0, barHeight / 2, barHeight / 2, 0]);
-        logoCtx.fillStyle = grad;
-        logoCtx.fill();
-
-        logoCtx.fillStyle = LOGO_COLORS.ink;
-        logoCtx.textAlign = 'left';
-        logoCtx.textBaseline = 'middle';
-        logoCtx.fillText(BADGE_USERNAME, circleR + 10, 1);
-        logoCtx.restore();
-      }
-
-      logoCtx.save();
-      logoCtx.translate(circleCenterX, 0);
-      logoCtx.scale(logoZoomScale, logoZoomScale);
-
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
-      logoCtx.fillStyle = iconType === 'facebook' ? LOGO_COLORS.fbBlue : LOGO_COLORS.twBlue;
-      logoCtx.fill();
-
-      logoCtx.strokeStyle = '#ffffff';
-      logoCtx.lineWidth = 2.2;
-      logoCtx.stroke();
-
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
-      logoCtx.clip();
-      if (iconType === 'facebook') {
-        drawFacebookIcon(circleR);
-      } else {
-        drawTwitterIcon(circleR);
-      }
-      logoCtx.restore();
-
-      logoCtx.restore();
-    }
-
-    function drawLogoBirdsFlock(cx, cy, w, baseScale, elapsedSec, unseenProgress) {
-      if (elapsedSec < LOGO_FB_START_SEC || unseenProgress >= 1) return;
-      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.2, 0, 1);
-      const easeTravel = lerpL(travel, easeOutSinL(travel), 0.35);
-      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, easeTravel);
-      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, easeTravel) + Math.sin(travel * Math.PI * 7) * 6 * baseScale;
-      const alpha = clampL(travel / 0.12, 0, 1) * (1 - unseenProgress);
-      if (alpha <= 0.01) return;
-
-      const flap = Math.sin(travel * Math.PI * 18);
-      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(travel, 0.92));
-
-      logoCtx.save();
-      logoCtx.translate(flockX, flockY);
-      logoCtx.scale(s, s);
-      logoCtx.globalAlpha *= alpha;
-
-      logoCtx.save();
-      logoCtx.translate(-52, -2 + flap * 3.5);
-      logoCtx.scale(0.68, 0.68);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-14, -12);
-      logoCtx.quadraticCurveTo(-2, -4, 14, 0);
-      logoCtx.quadraticCurveTo(-2, 5, -12, 16);
-      logoCtx.quadraticCurveTo(-5, 3, -4, 0);
-      logoCtx.quadraticCurveTo(-5, -4, -14, -12);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.translate(-22, 4 - flap * 3);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-16, -15);
-      logoCtx.quadraticCurveTo(-1, -4, 16, 1);
-      logoCtx.quadraticCurveTo(-2, 7, -14, 20);
-      logoCtx.quadraticCurveTo(-6, 4, -5, 1);
-      logoCtx.quadraticCurveTo(-6, -4, -16, -15);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.rotate(-0.06 * flap);
-      logoCtx.fillStyle = LOGO_COLORS.birdGrey;
-      logoCtx.beginPath();
-      logoCtx.moveTo(10, -40);
-      logoCtx.bezierCurveTo(32, -36, 40, -8, 60, 4);
-      logoCtx.bezierCurveTo(44, 14, 30, -4, 10, -40);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.fillStyle = LOGO_COLORS.birdRedDeep;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-4, 14);
-      logoCtx.bezierCurveTo(14, 36, 42, 24, 66, 2);
-      logoCtx.bezierCurveTo(86, -14, 108, -16, 122, -10);
-      logoCtx.bezierCurveTo(100, -10, 82, 4, 62, 22);
-      logoCtx.bezierCurveTo(34, 46, 6, 36, -4, 14);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.rotate(0.08 * flap);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-24, -36);
-      logoCtx.bezierCurveTo(4, -44, 24, -6, 56, 4);
-      logoCtx.bezierCurveTo(68, 7, 80, 4, 90, -2);
-      logoCtx.bezierCurveTo(72, 12, 46, 16, 26, 2);
-      logoCtx.bezierCurveTo(8, -12, -4, -34, -24, -36);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.restore();
-    }
-
-    function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
-      if (elapsedSec < 0.04) {
-        resetLogoSceneAudioFlags();
-      }
-
-      const norm = clampL(elapsedSec / LOGO_SCENE_DURATION_SEC, 0, 1);
-      const frame916Width = Math.min(w, h * (9 / 16));
-      const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
-
-      drawLogoBg(w, h, norm);
-
-      const unseenProgress = clampL((elapsedSec - LOGO_UNSEEN_START_SEC) / 0.45, 0, 1);
-      const unseenAlpha = 1 - unseenProgress;
-      const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
-
-      const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
-      if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
-        photoPop3Played = true;
-        playBadgePop3Sound(0.22);
-      }
-
-      const scene1Scale = baseScale * 0.56 * 0.8;
-      const badgeScale = baseScale * 0.92;
-      const p = easeOutFastL(photoZoomT);
-
-      const titleRect = sceneTitleWrap.getBoundingClientRect();
-      const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
-      const oneInchPx = 96;
-      const quarterInchPx = 24;
-
-      const photoRadiusPx = 112 * scene1Scale;
-      const photoCenterX = cx;
-      const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
-
-      logoCtx.save();
-      logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
-      logoCtx.scale(scene1Scale * lerpL(1.0, 0.35, bounceOutEase), scene1Scale * lerpL(1.0, 0.35, bounceOutEase));
-      logoCtx.globalAlpha = unseenAlpha;
-
-      const mintSpin = elapsedSec * Math.PI * 3.2;
-      logoCtx.strokeStyle = LOGO_COLORS.mint;
-      logoCtx.lineWidth = 14;
-      logoCtx.lineCap = 'round';
-      logoCtx.beginPath();
-      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
-      logoCtx.stroke();
-
-      logoCtx.beginPath();
-      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
-      logoCtx.stroke();
-
-      const peachSpin = elapsedSec * Math.PI * 2.6;
-      logoCtx.strokeStyle = LOGO_COLORS.peach;
-      logoCtx.lineWidth = 16;
-      logoCtx.beginPath();
-      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
-      logoCtx.stroke();
-
-      const coralWave = Math.sin(elapsedSec * Math.PI * 3.8) * lerpL(24, 14, p);
-      const coralSwing = Math.cos(elapsedSec * Math.PI * 3.2) * lerpL(14, 10, p);
-      logoCtx.strokeStyle = LOGO_COLORS.coral;
-      logoCtx.lineWidth = 10;
-      logoCtx.beginPath();
-      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
-      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
-      logoCtx.stroke();
-      logoCtx.restore();
-
-      if (photoZoomT > 0.005 && unseenAlpha > 0.01) {
-        const r = lerpL(22, 112, p);
-        logoCtx.save();
-        logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
-        logoCtx.scale(
-          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase),
-          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase)
-        );
-        logoCtx.globalAlpha = clampL(p * 1.8) * unseenAlpha;
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.fillStyle = '#1e1b4b';
-        logoCtx.fill();
-
-        logoCtx.save();
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.clip();
-        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
-        logoCtx.restore();
-
-        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
-        logoCtx.lineWidth = 6.5;
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.stroke();
-        logoCtx.restore();
-      }
-
-      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
-
-      const badgeHalfHeightPx = 25 * badgeScale;
-      const fbCenterY = photoCenterY + photoRadiusPx + quarterInchPx + badgeHalfHeightPx;
-
-      if (elapsedSec >= LOGO_FB_START_SEC) {
-        if (!fbPop3Played) {
-          fbPop3Played = true;
-          playBadgePop3Sound(0.44);
-        }
-        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
-        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
-        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
-
-        drawCenteredSocialBannerBadge({
-          centerX: cx,
-          centerY: fbCenterY,
-          scale: badgeScale,
-          alpha: clampL(fbZoomT * 3.5) * unseenAlpha,
-          zoomProgress: fbZoomT,
-          moveProgress: fbMoveT,
-          barScaleProgress: fbBarScaleT,
-          bounceOutProgress: unseenProgress,
-          iconType: 'facebook'
-        });
-      }
-
-      const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
-
-      if (elapsedSec >= LOGO_TW_START_SEC) {
-        if (!twPop3Played) {
-          twPop3Played = true;
-          playBadgePop3Sound(0.62);
-        }
-        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
-        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
-        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
-
-        drawCenteredSocialBannerBadge({
-          centerX: cx,
-          centerY: twCenterY,
-          scale: badgeScale,
-          alpha: clampL(twZoomT * 3.5) * unseenAlpha,
-          zoomProgress: twZoomT,
-          moveProgress: twMoveT,
-          barScaleProgress: twBarScaleT,
-          bounceOutProgress: unseenProgress,
-          iconType: 'twitter'
-        });
-      }
-    }
-
-    // ==================== টাইটেল ও ক্যাপশন ====================
-    let currentSceneIdx = 0;
-    let sceneTimer = 0;
-    let currentSceneDuration = SCENES[0].duration;
-
-    function renderSceneHeadline(text) {
-      if (!text) {
-        sceneTitleWrap.innerHTML = '';
-        return;
-      }
-      const words = text.trim().split(/\s+/);
-      let htmlContent = '';
-      if (words.length > 2) {
-        const prefix = words.slice(0, -2).join(' ');
-        const lastTwo = words.slice(-2).join(' ');
-        htmlContent = `<span class="title-prefix">${prefix}</span> <span class="hl-words">${lastTwo}</span>`;
-      } else {
-        htmlContent = `<span class="hl-words">${text}</span>`;
-      }
-
-      sceneTitleWrap.innerHTML = '';
-      const h1 = document.createElement('h1');
-      h1.className = 'scene-headline';
-      h1.innerHTML = htmlContent;
-      sceneTitleWrap.appendChild(h1);
-
-      void h1.offsetWidth;
-      h1.classList.add('animate-in');
-    }
-
-    let voChunks = [];
-    let currentChunkIdx = -1;
-    let chunkTimer = 0;
-    const CHUNK_DURATION = 1.15;
-
-    function setVoiceoverChunks(sentence) {
-      const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
-      voChunks = [];
-      for (let i = 0; i < words.length; i += 2) {
-        voChunks.push(words.slice(i, i + 2));
-      }
-      if (!voChunks.length) voChunks = [[]];
-      currentChunkIdx = 0;
-      chunkTimer = 0;
-      showVoiceoverChunk(voChunks[0]);
-    }
-
-    function showVoiceoverChunk(pairWords) {
-      voCaptionWrap.innerHTML = '';
-      if (!pairWords || !pairWords.length) return;
-
-      const row = document.createElement('div');
-      row.className = 'vo-two-word-row';
-
-      if (pairWords.length >= 2) {
-        const leftSpan = document.createElement('span');
-        leftSpan.className = 'vo-word-left';
-        leftSpan.textContent = pairWords[0];
-
-        const rightSpan = document.createElement('span');
-        rightSpan.className = 'vo-word-right';
-        rightSpan.textContent = pairWords[1];
-
-        row.appendChild(leftSpan);
-        row.appendChild(rightSpan);
-      } else {
-        const rightSpan = document.createElement('span');
-        rightSpan.className = 'vo-word-right';
-        rightSpan.textContent = pairWords[0];
-        row.appendChild(rightSpan);
-      }
-
-      voCaptionWrap.appendChild(row);
-    }
-
-    function getStageSize() {
-      return {
-        width: window.innerWidth || stage.clientWidth || 1280,
-        height: window.innerHeight || stage.clientHeight || 720
-      };
-    }
-
-    // ==================== Three.js 3D জরিপ সিন ====================
-    const initSize = getStageSize();
-    const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(28, initSize.width / initSize.height, 0.1, 140);
-    camera.position.set(...SCENES[0].camPos);
+    // ==================== Three.js 3D সার্ভে সিনগুলো ====================
+    const threeScene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(3.6, 4.4, 3.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(initSize.width, initSize.height);
+    renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 0.05, 0);
 
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    directionalLight.position.set(6, 11, 7);
-    scene.add(directionalLight);
+    threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(7, 11, 6);
+    dirLight.castShadow = true;
+    threeScene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x00f0ff, 1.35, 22);
+    rimLight.position.set(-4, 4, -4);
+    threeScene.add(rimLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-    rimLight.position.set(-6, 5, -6);
-    scene.add(rimLight);
+    const plotGroup = new THREE.Group();
+    threeScene.add(plotGroup);
 
-    const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 12);
-    pointLight.position.set(0, 2.2, 0.8);
-    scene.add(pointLight);
+    const landMat = new THREE.MeshStandardMaterial({ color: 0x162438, roughness: 0.85, metalness: 0.1 });
+    const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.16, 4.8), landMat);
+    groundMesh.position.y = -0.08;
+    groundMesh.receiveShadow = true;
+    plotGroup.add(groundMesh);
 
-    function createUltraModernCameraTexture(accentHex = '#00f0ff') {
-      const svgString = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-          <defs>
-            <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.45"/>
-              <stop offset="55%" stop-color="#0c182b" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.5"/>
-            </linearGradient>
-          </defs>
-          <rect x="10" y="10" width="236" height="236" rx="44" fill="#090f1a" stroke="${accentHex}" stroke-width="7"/>
-          <circle cx="128" cy="128" r="84" fill="#050810" stroke="#38bdf8" stroke-width="5"/>
-          <circle cx="128" cy="128" r="62" fill="url(#lensGrad)" stroke="${accentHex}" stroke-width="4"/>
-          <circle cx="128" cy="128" r="28" fill="#00f0ff" fill-opacity="0.32" stroke="#ffffff" stroke-width="2.5"/>
-          <circle cx="108" cy="106" r="11" fill="#ffffff" fill-opacity="0.9"/>
-          <circle cx="202" cy="54" r="9" fill="#00f0ff"/>
-        </svg>
-      `;
-      const tex = new THREE.Texture();
-      const img = new Image();
-      img.onload = () => {
-        tex.image = img;
-        tex.needsUpdate = true;
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
-      return tex;
-    }
+    const gridHelper = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e3a5f);
+    gridHelper.position.y = 0.01;
+    plotGroup.add(gridHelper);
 
-    const modernCameraTex = createUltraModernCameraTexture('#00f0ff');
+    const borderMat = new THREE.MeshStandardMaterial({
+      color: 0xffd24c,
+      emissive: 0x553c00,
+      roughness: 0.4,
+      metalness: 0.3
+    });
+    const w = 5.4, d = 3.8, hWall = 0.18, tWall = 0.09;
+    [
+      [w + tWall, hWall, tWall, 0, hWall / 2, -d / 2],
+      [w + tWall, hWall, tWall, 0, hWall / 2, d / 2],
+      [tWall, hWall, d, -w / 2, hWall / 2, 0],
+      [tWall, hWall, d, w / 2, hWall / 2, 0]
+    ].forEach(([bw, bh, bd, px, py, pz]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), borderMat);
+      wall.position.set(px, py, pz);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      plotGroup.add(wall);
+    });
 
-    function createModernSvgCameraUnit(scale = 1) {
-      const camUnit = new THREE.Group();
-      const bodyGeo = new THREE.BoxGeometry(0.4 * scale, 0.32 * scale, 0.3 * scale);
-      const sleekDarkMat = new THREE.MeshStandardMaterial({
-        color: 0x111827,
-        roughness: 0.28,
-        metalness: 0.65
-      });
-      const faceMat = new THREE.MeshBasicMaterial({ map: modernCameraTex });
-      const bodyMesh = new THREE.Mesh(bodyGeo, [
-        sleekDarkMat, sleekDarkMat, sleekDarkMat, sleekDarkMat, faceMat, sleekDarkMat
-      ]);
-      camUnit.add(bodyMesh);
-
-      const barrel = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.115 * scale, 0.135 * scale, 0.15 * scale, 28),
-        new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.22, metalness: 0.75 })
-      );
-      barrel.rotation.x = Math.PI / 2;
-      barrel.position.z = 0.21 * scale;
-      camUnit.add(barrel);
-
-      const haloRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.12 * scale, 0.013 * scale, 12, 32),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
-      haloRing.position.z = 0.28 * scale;
-      camUnit.add(haloRing);
-
-      return camUnit;
-    }
-
-    function createSmoothDroneFan(radius = 0.2) {
-      const fanGroup = new THREE.Group();
-      const hub = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.032, 0.03, 16),
-        new THREE.MeshStandardMaterial({ color: 0x00f0ff, roughness: 0.25, metalness: 0.6 })
-      );
-      fanGroup.add(hub);
-
-      const bladeMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        roughness: 0.3,
-        metalness: 0.55
-      });
-      fanGroup.add(new THREE.Mesh(new THREE.BoxGeometry(radius * 1.95, 0.008, 0.032), bladeMat));
-      fanGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, radius * 1.95), bladeMat));
-
-      const guardRing = new THREE.Mesh(
-        new THREE.RingGeometry(radius * 0.92, radius, 28),
-        new THREE.MeshBasicMaterial({
-          color: 0x00f0ff,
-          side: THREE.DoubleSide,
+    // মৌজা প্লট ব্লক
+    const mouzaGroup = new THREE.Group();
+    const plotColors = [0x0ea5e9, 0x14b8a6, 0xf59e0b, 0x6366f1, 0x10b981, 0x38bdf8];
+    const plotLayout = [
+      [-1.5, -0.9, 1.8, 1.3, 0.14],
+      [0.6, -0.9, 1.9, 1.3, 0.22],
+      [-1.5, 0.75, 1.8, 1.4, 0.18],
+      [0.6, 0.75, 1.9, 1.4, 0.26]
+    ];
+    plotLayout.forEach(([px, pz, pw, pd, ph], idx) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(pw, ph, pd),
+        new THREE.MeshStandardMaterial({
+          color: plotColors[idx % plotColors.length],
           transparent: true,
-          opacity: 0.38
+          opacity: 0.35,
+          roughness: 0.35
         })
       );
-      guardRing.rotation.x = Math.PI / 2;
-      guardRing.position.y = -0.005;
-      fanGroup.add(guardRing);
+      m.position.set(px, ph / 2 + 0.02, pz);
+      mouzaGroup.add(m);
+    });
+    plotGroup.add(mouzaGroup);
 
-      return fanGroup;
+    // UAV ড্রোন
+    const uavGroup = new THREE.Group();
+    const droneBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.62, 0.14, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
+    );
+    uavGroup.add(droneBody);
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x005566 });
+    [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az]) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
+      arm.position.set(ax * 0.6, 0.02, az * 0.6);
+      arm.rotation.y = Math.atan2(az, ax);
+      uavGroup.add(arm);
+
+      const rotor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0.65 })
+      );
+      rotor.position.set(ax, 0.06, az);
+      uavGroup.add(rotor);
+    });
+    uavGroup.position.set(0, 3.3, 0);
+    threeScene.add(uavGroup);
+
+    // 3D লেজার স্ক্যানার
+    const scannerGroup = new THREE.Group();
+    const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
+    for (let i = 0; i < 3; i++) {
+      const ang = (i * Math.PI * 2) / 3;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 8), tripodMat);
+      leg.position.set(Math.cos(ang) * 0.18, 0.45, Math.sin(ang) * 0.18);
+      leg.rotation.z = Math.cos(ang) * 0.25;
+      leg.rotation.x = Math.sin(ang) * 0.25;
+      scannerGroup.add(leg);
+    }
+    const scannerHead = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
+      new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455, metalness: 0.5, roughness: 0.2 })
+    );
+    scannerHead.position.y = 1.0;
+    scannerGroup.add(scannerHead);
+    scannerGroup.position.set(-1.45, 0.02, -1.1);
+    threeScene.add(scannerGroup);
+
+    // 3D পয়েন্ট ক্লাউড
+    const pointCount = 900;
+    const positions = new Float32Array(pointCount * 3);
+    const colors = new Float32Array(pointCount * 3);
+    const cCyan = new THREE.Color(0x00f0ff);
+    const cYellow = new THREE.Color(0xffd24c);
+    for (let i = 0; i < pointCount; i++) {
+      const px = (Math.random() - 0.5) * 5.2;
+      const pz = (Math.random() - 0.5) * 3.6;
+      const py = 0.08 + Math.max(0, Math.sin(px * 1.4) * Math.cos(pz * 1.6) * 0.55 + Math.random() * 0.25);
+      positions[i * 3] = px;
+      positions[i * 3 + 1] = py;
+      positions[i * 3 + 2] = pz;
+      const mixC = cCyan.clone().lerp(cYellow, Math.min(1, py * 1.4));
+      colors[i * 3] = mixC.r;
+      colors[i * 3 + 1] = mixC.g;
+      colors[i * 3 + 2] = mixC.b;
+    }
+    const pointGeo = new THREE.BufferGeometry();
+    pointGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    pointGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const pointCloud = new THREE.Points(
+      pointGeo,
+      new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.9 })
+    );
+    pointCloud.visible = false;
+    threeScene.add(pointCloud);
+
+    const desiredCamPos = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+
+    function getAnchorWorldPosition(partKey) {
+      if (partKey === 'uav') return uavGroup.position.clone();
+      if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.25, 0.75);
+      if (partKey === 'scanner') return new THREE.Vector3(-1.45, 1.05, -1.1);
+      if (partKey === 'pointcloud') return new THREE.Vector3(0, 0.55, 0);
+      return new THREE.Vector3(0, 0.3, 0);
     }
 
-    function createFullScreenPlotGridMesh(totalW, totalD, cols, rows, startPlotNum) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 2048;
-      canvas.height = 2048;
-      const ctx = canvas.getContext('2d');
+    function updateCalloutScreenPosition() {
+      const scene = SCENES[currentSceneIdx];
+      if (!scene || scene.type !== '3d' || !scene.partKey) {
+        calloutEl.classList.remove('visible');
+        return;
+      }
+      const worldPos = getAnchorWorldPosition(scene.partKey);
+      const projected = worldPos.clone().project(camera);
+      const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+      calloutEl.style.left = `${x.toFixed(1)}px`;
+      calloutEl.style.top = `${y.toFixed(1)}px`;
+      calloutTitleText.textContent = scene.calloutLabel;
+      calloutEl.classList.add('visible');
+    }
 
-      const cw = canvas.width / cols;
-      const ch = canvas.height / rows;
-      const palette = ['#0d1e33', '#10253e', '#0c2231', '#122a45'];
+    // ==================== সিন ৬: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    function drawLogoOutroCanvas(ctx, width, height, sceneElapsed, globalTime) {
+      ctx.clearRect(0, 0, width, height);
 
-      let num = startPlotNum;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * cw;
-          const y = r * ch;
+      const grad = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.7);
+      grad.addColorStop(0, '#10243e');
+      grad.addColorStop(0.6, '#08111f');
+      grad.addColorStop(1, '#05080f');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
 
-          ctx.fillStyle = palette[(r + c) % palette.length];
-          ctx.fillRect(x, y, cw, ch);
-
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x, y, cw, ch);
-
-          ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
-          ctx.font = '600 21px "Hind Siliguri", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(num), x + cw / 2, y + ch / 2 + 2);
-          num += 1;
-        }
+      // গ্লোবাল ব্যাকগ্রাউন্ড রিং
+      ctx.save();
+      ctx.translate(width * 0.5, height * 0.44);
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 75 + i * 38 + Math.sin(globalTime * 2 + i) * 4, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 1 ? 'rgba(255, 210, 76, 0.35)' : 'rgba(0, 240, 255, 0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
 
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      tex.needsUpdate = true;
+      // লোগো ব্যাজ
+      const pop = Math.min(1, sceneElapsed / 0.55);
+      const scale = 0.7 + 0.3 * (1 - Math.pow(1 - pop, 3));
+      ctx.scale(scale, scale);
 
-      const plane = new THREE.Mesh(
-        new THREE.PlaneGeometry(totalW, totalD),
-        new THREE.MeshBasicMaterial({ map: tex })
-      );
-      plane.rotation.x = -Math.PI / 2;
-      return plane;
-    }
+      ctx.beginPath();
+      ctx.arc(0, 0, 66, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffd24c';
+      ctx.stroke();
 
-    function createMouzaKadutiOverlay(w, d) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 860;
-      const ctx = canvas.getContext('2d');
-
-      ctx.clearRect(0, 0, 1024, 860);
+      ctx.fillStyle = '#ffd24c';
+      ctx.font = '700 34px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillText('SAS', 0, 2);
+      ctx.restore();
 
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.25)';
-      ctx.font = '700 132px "Hind Siliguri", sans-serif';
-      ctx.fillText('মৌজা : কাদুটি', 512, 430);
+      // নাম ও ভূমিকা
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 34px "Hind Siliguri", sans-serif';
+      ctx.fillText('Saroar Alam Saboj', width * 0.5, height * 0.64);
 
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.needsUpdate = true;
-
-      const mat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.95
-      });
-
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-      plane.rotation.x = -Math.PI / 2;
-      return { mesh: plane, material: mat };
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = '600 18px "Hind Siliguri", sans-serif';
+      ctx.fillText('গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার', width * 0.5, height * 0.70);
+      ctx.restore();
     }
 
-    const siteGroup = new THREE.Group();
-    scene.add(siteGroup);
-
-    const nanoCoreMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.94
-    });
-
-    const fullPlotField = createFullScreenPlotGridMesh(36.0, 36.0, 28, 28, 120);
-    fullPlotField.position.y = 0;
-    siteGroup.add(fullPlotField);
-
-    const zoneFrame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(6.6, 0.01, 5.6)),
-      new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.55 })
-    );
-    zoneFrame.position.y = 0.012;
-    siteGroup.add(zoneFrame);
-
-    const nanoPulses = [];
-    [-2.2, 0, 2.2].forEach((zPos, idx) => {
-      const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.04), nanoCoreMat);
-      pulse.position.set(-3.0, 0.015, zPos);
-      siteGroup.add(pulse);
-      nanoPulses.push({ mesh: pulse, speed: 1.6 + idx * 0.3, offset: idx * 1.4 });
-    });
-
-    const anchors = {};
-
-    const mouzaOverlay = createMouzaKadutiOverlay(6.4, 5.4);
-    mouzaOverlay.mesh.position.set(0, 0.018, 0);
-    siteGroup.add(mouzaOverlay.mesh);
-
-    const mouzaAnchor = new THREE.Object3D();
-    mouzaAnchor.position.set(0.35, 0.14, 0.2);
-    siteGroup.add(mouzaAnchor);
-    anchors.mouza = mouzaAnchor;
-
-    const ptCount = 260;
-    const ptPositions = new Float32Array(ptCount * 3);
-    for (let i = 0; i < ptCount; i++) {
-      ptPositions[i * 3] = (Math.random() - 0.5) * 6.4;
-      ptPositions[i * 3 + 1] = 0.25 + Math.random() * 0.95;
-      ptPositions[i * 3 + 2] = (Math.random() - 0.5) * 5.6;
-    }
-    const ptGeo = new THREE.BufferGeometry();
-    ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPositions, 3));
-    const pointCloud = new THREE.Points(
-      ptGeo,
-      new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.085, transparent: true, opacity: 0.85 })
-    );
-    siteGroup.add(pointCloud);
-
-    const cloudAnchor = new THREE.Object3D();
-    cloudAnchor.position.set(1.4, 1.15, 1.1);
-    siteGroup.add(cloudAnchor);
-    anchors.pointcloud = cloudAnchor;
-
-    const droneGroup = new THREE.Group();
-    droneGroup.position.set(0.8, 2.45, 0.6);
-
-    droneGroup.add(new THREE.Mesh(
-      new THREE.BoxGeometry(0.54, 0.13, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.7 })
-    ));
-
-    const droneTopPlate = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.025, 0.2),
-      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.65 })
-    );
-    droneTopPlate.position.set(0, 0.072, 0);
-    droneGroup.add(droneTopPlate);
-
-    const droneTrim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.02, 0.05), nanoCoreMat);
-    droneTrim.position.set(0, 0.02, 0.16);
-    droneGroup.add(droneTrim);
-
-    const uavSvgCamera = createModernSvgCameraUnit(0.76);
-    uavSvgCamera.rotation.x = Math.PI / 2;
-    uavSvgCamera.position.set(0, -0.18, 0);
-    droneGroup.add(uavSvgCamera);
-
-    const armMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.7 });
-    const droneFans = [];
-    [
-      [-0.48, 0.04, -0.38],
-      [0.48, 0.04, -0.38],
-      [-0.48, 0.04, 0.38],
-      [0.48, 0.04, 0.38]
-    ].forEach(([ax, ay, az], idx) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.036, 0.045), armMat);
-      arm.position.set(ax * 0.5, ay, az * 0.5);
-      arm.rotation.y = Math.atan2(az, ax);
-      droneGroup.add(arm);
-
-      const fan = createSmoothDroneFan(0.2);
-      fan.position.set(ax, ay + 0.045, az);
-      fan.rotation.y = idx * 0.7;
-      droneGroup.add(fan);
-      droneFans.push({ mesh: fan, dir: idx % 2 === 0 ? 1 : -1 });
-    });
-
-    const scanCone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.5, 2.25, 28, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: 0x00f0ff,
-        transparent: true,
-        opacity: 0.13,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-    );
-    scanCone.position.y = -1.28;
-    droneGroup.add(scanCone);
-
-    const uavAnchor = new THREE.Object3D();
-    uavAnchor.position.set(0, 0.25, 0);
-    droneGroup.add(uavAnchor);
-    anchors.uav = uavAnchor;
-
-    siteGroup.add(droneGroup);
-
-    const scannerGroup = new THREE.Group();
-    scannerGroup.position.set(-1.45, 0, -1.1);
-
-    const scannerSvgCamera = createModernSvgCameraUnit(0.96);
-    scannerSvgCamera.position.y = 0.88;
-    scannerGroup.add(scannerSvgCamera);
-
-    const scannerAnchor = new THREE.Object3D();
-    scannerAnchor.position.set(0, 1.08, 0);
-    scannerGroup.add(scannerAnchor);
-    anchors.scanner = scannerAnchor;
-
-    siteGroup.add(scannerGroup);
-
-    const calloutEls = {};
-    SCENES.forEach((sc, idx) => {
-      if (!sc.partKey) return;
-      const el = document.createElement('div');
-      el.className = 'callout-item';
-      el.innerHTML = `
-        <div class="anchor-square"></div>
-        <svg class="leader-svg" viewBox="0 0 68 52">
-          <polyline class="leader-line" points="0,52 38,10 60,10" />
-        </svg>
-        <div class="callout-box">
-          <div class="callout-title">${sc.calloutLabel}</div>
-        </div>
-      `;
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setPausedState(false);
-        setScene(idx, true);
-      });
-      calloutLayer.appendChild(el);
-      calloutEls[sc.partKey] = el;
-    });
-
-    let currentLerpSpeed = SCENES[0].lerpSpeed;
-    const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
-    const desiredTarget = new THREE.Vector3(...SCENES[0].target);
-
-    function syncAllCanvasSizes() {
-      const { width, height } = getStageSize();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      const stageW = width * 3.6;
-      const stageH = height * 3.6;
-      geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
-      geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
-      geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      logoCanvas.width = Math.max(1, Math.floor(width * dpr));
-      logoCanvas.height = Math.max(1, Math.floor(height * dpr));
-      logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ==================== সিন সুইচ ও UI আপডেট ====================
+    function renderSceneTitle(scene) {
+      sceneTitleWrap.innerHTML = '';
+      const h1 = document.createElement('div');
+      h1.className = 'scene-headline';
+      h1.innerHTML = `<span class="title-prefix">${scene.headlinePrefix}</span><span class="hl-words">${scene.headlineHighlight}</span>`;
+      sceneTitleWrap.appendChild(h1);
+      requestAnimationFrame(() => h1.classList.add('animate-in'));
     }
 
-    function triggerStageBounce() {
-      stage.classList.remove('bounce-switch');
-      void stage.offsetWidth;
-      stage.classList.add('bounce-switch');
+    function renderVoiceoverCaption(scene) {
+      voCaptionWrap.innerHTML = '';
+      const row = document.createElement('div');
+      row.className = 'vo-two-word-row';
+      row.innerHTML = `<span class="vo-word-left">${scene.voiceoverLeft}</span><span class="vo-word-right">${scene.voiceoverRight}</span>`;
+      voCaptionWrap.appendChild(row);
     }
 
-    function setScene(idx, withBounce = true) {
+    function applyScene(idx, withSound = true) {
       currentSceneIdx = idx;
       sceneTimer = 0;
-      const sc = SCENES[idx];
+      const scene = SCENES[currentSceneIdx];
+      currentSceneDuration = scene.duration;
 
-      startBackgroundMusic();
+      hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
+      updateHudTimeText();
 
-      if (withBounce) {
-        triggerStageBounce();
-      }
-
-      if (sc.type === 'map_geo') {
+      if (scene.type === 'map_geo') {
+        resetTrackingSoundFlags();
+        userGeoLayerZoomDelta = 0;
         smoothFocusLon = null;
         smoothFocusLat = null;
         smoothZoomLevel = null;
-        userGeoLayerZoomDelta = 0;
-        resetTrackingSoundFlags();
+        mapPngScene.classList.add('active');
+        container.classList.add('hidden-scene');
+        logoCanvas.classList.remove('active');
+        fullBgEl.style.background = '#071122';
+        setGeoSingleCalloutMode('chandina');
+      } else if (scene.type === 'logo') {
+        mapPngScene.classList.remove('active');
+        container.classList.add('hidden-scene');
+        logoCanvas.classList.add('active');
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10243e 0%, #060a12 78%)';
+        setGeoSingleCalloutMode('');
       } else {
-        playShortSceneTransitionSound(idx);
-      }
-
-      if (sc.type === 'logo') {
-        resetLogoSceneAudioFlags();
-      }
-
-      currentSceneDuration = sc.duration;
-      desiredCamPos.set(...sc.camPos);
-      desiredTarget.set(...sc.target);
-      currentLerpSpeed = sc.lerpSpeed || 0.055;
-
-      hudSceneLabel.textContent = `SCENE ${idx + 1}/${SCENES.length} • ${sc.shortName}`;
-      updateHudTimeText();
-
-      renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover);
-
-      const isMapGeo = sc.type === 'map_geo';
-      const isLogo = sc.type === 'logo';
-
-      mapPngScene.classList.toggle('active', isMapGeo);
-      logoCanvas.classList.toggle('active', isLogo);
-
-      container.style.opacity = (!isMapGeo && !isLogo) ? '1' : '0';
-      container.classList.toggle('hidden-scene', isMapGeo || isLogo);
-
-      if (isLogo) {
-        fullBgEl.style.background = 'linear-gradient(135deg, #8b2cf5 0%, #8b2cf5 52%, #006b76 100%)';
-      } else {
+        mapPngScene.classList.remove('active');
+        logoCanvas.classList.remove('active');
+        container.classList.remove('hidden-scene');
         fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%)';
+        setGeoSingleCalloutMode('');
+
+        desiredCamPos.set(...scene.camPos);
+        desiredTarget.set(...scene.target);
+        uavGroup.visible = scene.partKey === 'uav';
+        mouzaGroup.visible = scene.partKey === 'mouza' || scene.partKey === 'pointcloud';
+        scannerGroup.visible = scene.partKey === 'scanner';
+        pointCloud.visible = scene.partKey === 'pointcloud';
       }
 
-      if (!isMapGeo) {
-        setGeoSingleCalloutMode('none');
-      } else {
-        lastGeoCalloutMode = '';
+      renderSceneTitle(scene);
+      renderVoiceoverCaption(scene);
+
+      stage.classList.remove('bounce-switch');
+      void stage.offsetWidth;
+      stage.classList.add('bounce-switch');
+
+      if (withSound) {
+        playShortSceneTransitionSound(currentSceneIdx);
+        playBadgePop3Sound(0.38);
       }
-
-      Object.keys(calloutEls).forEach((key) => {
-        calloutEls[key].classList.toggle('visible', !isMapGeo && !isLogo && key === sc.partKey);
-      });
-
-      syncAllCanvasSizes();
     }
 
-    const tempVec = new THREE.Vector3();
-    function updateCallouts() {
-      const { width, height } = getStageSize();
-      const activeKey = SCENES[currentSceneIdx].partKey;
-      Object.keys(anchors).forEach((key) => {
-        const el = calloutEls[key];
-        if (!el) return;
-        const shouldShow = (key === activeKey) && SCENES[currentSceneIdx].type === '3d';
-        el.classList.toggle('visible', shouldShow);
-        if (!shouldShow) return;
-        anchors[key].getWorldPosition(tempVec);
-        tempVec.project(camera);
-        const x = (tempVec.x * 0.5 + 0.5) * width;
-        const y = (-(tempVec.y * 0.5) + 0.5) * height;
-        el.style.left = `${Math.min(Math.max(x, 20), width - 210)}px`;
-        el.style.top = `${Math.min(Math.max(y, 185), height - 135)}px`;
-      });
-    }
+    function resizeAll() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    function handleResize() {
-      const { width, height } = getStageSize();
-      camera.aspect = width / height;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      syncAllCanvasSizes();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(dpr);
+
+      geoMapCanvas.width = Math.floor(w * dpr);
+      geoMapCanvas.height = Math.floor(h * dpr);
+
+      logoCanvas.width = Math.floor(w * dpr);
+      logoCanvas.height = Math.floor(h * dpr);
     }
 
-    window.addEventListener('resize', handleResize);
-    if (window.ResizeObserver) {
-      new ResizeObserver(handleResize).observe(stage);
-    }
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+    applyScene(0, false);
 
-    let simTime = 0;
-
-    function renderFrame(delta, elapsed) {
-      updateHudTimeText();
-
-      if (chunkTimer >= CHUNK_DURATION) {
-        chunkTimer = 0;
-        currentChunkIdx += 1;
-        if (currentChunkIdx < voChunks.length) {
-          showVoiceoverChunk(voChunks[currentChunkIdx]);
-        }
-      }
-
-      const activeScene = SCENES[currentSceneIdx];
-
-      if (activeScene.id === 'aerial_imagery') {
-        const smoothOrbit = elapsed * 0.36;
-        const entryProgress = Math.min(sceneTimer / 1.8, 1);
-        const entryEase = 1 - Math.pow(1 - entryProgress, 3);
-        const distRadius = 12.6 - entryEase * 2.8;
-        const bottomLift = (1 - entryEase) * -2.4;
-
-        desiredCamPos.set(
-          Math.cos(smoothOrbit) * distRadius,
-          7.4 + bottomLift + Math.sin(elapsed * 0.55) * 0.65,
-          Math.sin(smoothOrbit) * distRadius
-        );
-      } else if (activeScene.id === 'kaduti_mouza_zoom') {
-        const orbit2 = elapsed * 0.34 + 0.8;
-        desiredCamPos.set(
-          Math.cos(orbit2) * 5.2,
-          4.3 + Math.sin(elapsed * 0.52) * 0.38,
-          Math.sin(orbit2) * 5.2
-        );
-      } else if (activeScene.id === 'scanner_3d') {
-        const orbit4 = elapsed * 0.35 + 2.1;
-        desiredCamPos.set(
-          -1.45 + Math.cos(orbit4) * 4.5,
-          3.1 + Math.sin(elapsed * 0.54) * 0.35,
-          -1.1 + Math.sin(orbit4) * 4.5
-        );
-      } else if (activeScene.id === 'site_data_3d') {
-        const orbit5 = elapsed * 0.36 + 3.4;
-        desiredCamPos.set(
-          Math.cos(orbit5) * 9.5,
-          7.8 + Math.sin(elapsed * 0.55) * 0.6,
-          Math.sin(orbit5) * 9.5
-        );
-      }
-
-      if (sceneTimer >= currentSceneDuration) {
-        const nextIdx = typeof activeScene.nextSceneIdx === 'number'
-          ? activeScene.nextSceneIdx
-          : (currentSceneIdx + 1) % SCENES.length;
-        setScene(nextIdx, true);
-      }
-
-      if (activeScene.type === 'map_geo') {
-        const { width, height } = getStageSize();
-        const stageW = width * 3.6;
-        const stageH = height * 3.6;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const ctx = geoMapCanvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const dur = currentSceneDuration;
-        const tGrowStart = FIRST_SCENE_GROW_START_SEC;
-        const tTrackStart = FIRST_SCENE_TRACK_START_SEC;
-        const tEndPhase1 = FIRST_SCENE_END_PHASE_1_SEC;
-
-        let scaleVal = 0.70;
-        let translateXpx = 0;
-        let translateYpx = 0;
-        let rotZDeg = 0;
-
-        if (sceneTimer < tGrowStart) {
-          scaleVal = 0.70;
-          rotZDeg = Math.sin((sceneTimer / tGrowStart) * Math.PI) * 5;
-        } else if (sceneTimer < tTrackStart) {
-          const growSpan = tTrackStart - tGrowStart;
-          const localT = sceneTimer - tGrowStart;
-          if (localT < growSpan / 3) {
-            const p1 = easeInOutQuint(clampL(localT / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.70, 0.80, p1);
-            rotZDeg = lerpL(0, 12, p1);
-          } else if (localT < (growSpan * 2) / 3) {
-            const p2 = easeInOutQuint(clampL((localT - growSpan / 3) / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.80, 0.88, p2);
-            rotZDeg = lerpL(12, -14, p2);
-          } else {
-            const p3 = easeInOutQuint(clampL((localT - (growSpan * 2) / 3) / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.88, 0.85, p3);
-            rotZDeg = lerpL(-14, 8, p3);
-          }
-        } else if (sceneTimer < tEndPhase1) {
-          const p = clampL((sceneTimer - tTrackStart) / Math.max(0.2, tEndPhase1 - tTrackStart), 0, 1);
-          scaleVal = 0.85;
-          translateXpx = Math.sin(p * Math.PI * 2) * 10;
-          rotZDeg = Math.sin(p * Math.PI * 3) * 8;
-        } else {
-          const endSpan = Math.max(0.2, dur - tEndPhase1);
-          const localEnd = sceneTimer - tEndPhase1;
-          if (localEnd < endSpan * 0.5) {
-            const step1 = easeInOutQuint(clampL(localEnd / (endSpan * 0.5), 0, 1));
-            scaleVal = lerpL(0.85, 0.92, step1);
-            translateYpx = lerpL(0, -6, step1);
-            rotZDeg = lerpL(8, 3, step1);
-          } else {
-            const step2 = easeInOutQuint(clampL((localEnd - endSpan * 0.5) / (endSpan * 0.5), 0, 1));
-            scaleVal = lerpL(0.92, 1.00, step2);
-            translateYpx = lerpL(-6, 0, step2);
-            rotZDeg = lerpL(3, 0, step2);
-          }
-        }
-
-        const transformParams = {
-          tx: translateXpx,
-          ty: translateYpx,
-          rotZ: rotZDeg,
-          scale: scaleVal
-        };
-
-        mapPngZStage.style.transform =
-          `translate3d(${translateXpx.toFixed(2)}px, ${translateYpx.toFixed(2)}px, 0px) ` +
-          `rotateZ(${rotZDeg.toFixed(2)}deg) ` +
-          `scale(${scaleVal.toFixed(4)})`;
-
-        drawTrackingAnimationWithoutMap(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
-
-        const stageOffsetX = -width * 1.3;
-        const stageOffsetY = -height * 1.3;
-        const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
-        const rawTop = parseFloat(geoSingleCallout.style.top || '0');
-        geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
-        geoSingleCallout.style.top = `${(rawTop + stageOffsetY).toFixed(2)}px`;
-      } else if (activeScene.type === 'logo') {
-        const { width: w, height: h } = getStageSize();
-        drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
-      }
-
-      const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
-      const targetOpacity = isMouzaScene ? 1.0 : 0.72;
-      mouzaOverlay.material.opacity += (targetOpacity - mouzaOverlay.material.opacity) * 0.12;
-
-      nanoPulses.forEach((p) => {
-        p.mesh.position.x = ((elapsed * p.speed + p.offset) % 6.4) - 3.2;
-      });
-
-      droneGroup.position.x = Math.cos(elapsed * 0.85) * 1.45;
-      droneGroup.position.z = Math.sin(elapsed * 0.85) * 1.15;
-      droneGroup.position.y = 2.45 + Math.sin(elapsed * 2.4) * 0.1;
-      droneGroup.rotation.y = -Math.atan2(-Math.sin(elapsed * 0.85), Math.cos(elapsed * 0.85));
-
-      droneFans.forEach((f) => {
-        f.mesh.rotation.y += delta * 28 * f.dir;
-      });
-
-      scannerSvgCamera.rotation.y += delta * 1.8;
-      pointCloud.rotation.y = Math.sin(elapsed * 0.4) * 0.08;
-
-      if (activeScene.type === '3d') {
-        camera.position.lerp(desiredCamPos, currentLerpSpeed);
-        controls.target.lerp(desiredTarget, currentLerpSpeed * 1.1);
-        controls.update();
-        updateCallouts();
-        renderer.render(scene, camera);
-      }
-    }
+    // ==================== মূল অ্যানিমেশন লুপ ====================
+    let globalTime = 0;
 
     function animate() {
       requestAnimationFrame(animate);
-      if (isPaused) return;
 
-      const delta = Math.min(clock.getDelta(), 0.05);
-      simTime += delta;
-      sceneTimer += delta;
-      chunkTimer += delta;
+      const delta = isPaused ? 0 : Math.min(clock.getDelta(), 0.08);
+      if (!isPaused) {
+        globalTime += delta;
+        sceneTimer += delta;
 
-      renderFrame(delta, simTime);
+        if (sceneTimer >= currentSceneDuration) {
+          const nextIdx = SCENES[currentSceneIdx].nextSceneIdx;
+          applyScene(nextIdx, true);
+        }
+      }
+
+      updateHudTimeText();
+      const scene = SCENES[currentSceneIdx];
+
+      if (scene.type === 'map_geo') {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const gCtx = geoMapCanvas.getContext('2d');
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawTrackingAnimationWithoutMap(
+          gCtx,
+          window.innerWidth,
+          window.innerHeight,
+          sceneTimer,
+          currentSceneDuration,
+          globalTime,
+          delta
+        );
+      } else if (scene.type === 'logo') {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawLogoOutroCanvas(logoCtx, window.innerWidth, window.innerHeight, sceneTimer, globalTime);
+      } else {
+        if (!isPaused) {
+          camera.position.lerp(desiredCamPos, scene.lerpSpeed);
+          controls.target.lerp(desiredTarget, scene.lerpSpeed);
+
+          if (uavGroup.visible) {
+            uavGroup.position.x = Math.cos(globalTime * 0.9) * 1.4;
+            uavGroup.position.z = Math.sin(globalTime * 0.9) * 1.1;
+            uavGroup.position.y = 3.2 + Math.sin(globalTime * 2.2) * 0.14;
+            uavGroup.rotation.y = -globalTime * 0.9;
+          }
+          if (scannerGroup.visible) {
+            scannerHead.rotation.y = globalTime * 2.4;
+          }
+          if (pointCloud.visible) {
+            pointCloud.rotation.y = Math.sin(globalTime * 0.4) * 0.12;
+          }
+        }
+        controls.update();
+        renderer.render(threeScene, camera);
+        updateCalloutScreenPosition();
+      }
     }
 
-    startBackgroundMusic();
-    syncAllCanvasSizes();
-    setScene(0, false);
-    renderFrame(0.016, 0);
     animate();
   </script>
 </body>
