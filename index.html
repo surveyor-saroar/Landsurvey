@@ -121,7 +121,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (কোনো অংশ ফাঁকা না থাকে এমন ওভারফ্লো কভারেজ) */
+    /* সিন ১: পুরো স্ক্রিনজুড়ে জিও ম্যাপ (কোনো অংশ ফাঁকা না থাকে এমন ওভারফ্লো কভারেজ) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -143,10 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -50vw;
-      top: -50vh;
-      width: 200vw;
-      height: 200vh;
+      left: -75vw;
+      top: -75vh;
+      width: 250vw;
+      height: 250vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -170,8 +170,8 @@
       pointer-events: none;
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(6, 10, 18, 0) 65%,
-        rgba(6, 10, 18, 0.32) 100%
+        rgba(6, 10, 18, 0) 68%,
+        rgba(6, 10, 18, 0.28) 100%
       );
     }
 
@@ -500,7 +500,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- সিন ১: ফুল-স্ক্রিন জিও ম্যাপ ও কাদুটি বাজার -->
+    <!-- সিন ১: পুরো স্ক্রিনজুড়ে জিও ম্যাপ ও কাদুটি বাজার -->
     <div id="map-png-scene">
       <div id="map-png-z-stage">
         <canvas id="geo-google-map-canvas"></canvas>
@@ -736,8 +736,8 @@
     // প্রথম সিন: মোট 20.0s
     // 0.0s - 5.0s: 0.20 স্কেলে ম্যাপের চারপাশের লেখা বোঝার সুযোগ
     // 5.0s - 9.0s: 3 ধাপে বড় হওয়া ও Z রোটেশন
-    // 9.0s - 15.0s: ট্র্যাকিং ও 0.50 স্কেলে হালকা Z রোটেশনসহ কাদুটি দেখানো (ট্র্যাকিং শুরুর পর 1s speedrulling.mp3)
-    // 15.0s - 20.0s: আস্তে আস্তে দুই ধাপে শেষ হয়ে 2য় সিনে যাওয়া
+    // 9.0s - 17.5s: ট্র্যাকিং ও 0.50 স্কেলে হালকা Z রোটেশনসহ কাদুটি দেখানো (ট্র্যাকিং শুরুর পর 1s speedrulling.mp3)
+    // 17.5s - 20.0s: আস্তে আস্তে দুই ধাপে শেষ হয়ে 2য় সিনে যাওয়া
     const FIRST_SCENE_DURATION_SEC = 20.0;
     const FIRST_SCENE_GROW_START_SEC = 5.0;
     const FIRST_SCENE_TRACK_START_SEC = 9.0;
@@ -861,7 +861,7 @@
       if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === 'map_geo') {
         e.preventDefault();
         const step = e.deltaY > 0 ? -0.14 : 0.14;
-        userGeoLayerZoomDelta = Math.max(-0.45, Math.min(1.6, userGeoLayerZoomDelta + step));
+        userGeoLayerZoomDelta = Math.max(-0.85, Math.min(1.6, userGeoLayerZoomDelta + step));
       }
     }, { passive: false });
 
@@ -1023,14 +1023,18 @@
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
 
+      // লেয়ারকে ছোট করে সব লেখা যাতে দেখা যায়, তাই জুম লেভেল কিছুটা প্রশস্ত/ছোট রাখা হয়েছে
+      const baseZoom = 9.75;
+      const focusZoom = 13.35;
+
       let desiredLon = chandinaLon;
       let desiredLat = chandinaLat;
-      let desiredZoom = 10.6;
+      let desiredZoom = baseZoom;
 
       if (sceneElapsed < tTrackStart) {
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
-        desiredZoom = 10.6;
+        desiredZoom = baseZoom;
       } else if (sceneElapsed < tTrackEnd) {
         if (!trackingStartSpeedSoundPlayed) {
           trackingStartSpeedSoundPlayed = true;
@@ -1039,17 +1043,16 @@
         const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
-        desiredZoom = 10.6 + p * 3.85;
+        desiredZoom = baseZoom + p * (focusZoom - baseZoom);
       } else if (sceneElapsed < tEndPhase1) {
         desiredLon = targetLon;
         desiredLat = targetLat;
-        desiredZoom = 14.45;
+        desiredZoom = focusZoom;
       } else {
-        // শেষের দুই ধাপে আস্তে আস্তে শেষ হওয়া
         const outP = easeInOutQuint(Math.min((sceneElapsed - tEndPhase1) / Math.max(0.2, sceneDuration - tEndPhase1), 1));
         desiredLon = targetLon + (chandinaLon - targetLon) * outP;
         desiredLat = targetLat + (chandinaLat - targetLat) * outP;
-        desiredZoom = 14.45 - outP * 3.85;
+        desiredZoom = focusZoom - outP * (focusZoom - baseZoom);
       }
 
       desiredZoom += userGeoLayerZoomDelta;
@@ -1071,7 +1074,7 @@
 
       const intZoom = Math.floor(zoomLevel);
       const zoomFraction = zoomLevel - intZoom;
-      const baseSpan = Math.max(width, height) / 1.75;
+      const baseSpan = Math.max(width, height) / 2.25;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
       const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
 
@@ -1082,10 +1085,10 @@
         return { x: px, y: py };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 3;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 3;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 3;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 3;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 4;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 4;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 4;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 4;
 
       const gridColors = ['rgba(0, 240, 255, 0.16)', 'rgba(255, 210, 76, 0.14)', 'rgba(52, 211, 153, 0.14)'];
 
@@ -2205,8 +2208,8 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const stageW = width * 2.0;
-      const stageH = height * 2.0;
+      const stageW = width * 2.5;
+      const stageH = height * 2.5;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2377,8 +2380,8 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
-        const stageW = width * 2.0;
-        const stageH = height * 2.0;
+        const stageW = width * 2.5;
+        const stageH = height * 2.5;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2386,7 +2389,6 @@
         const dur = currentSceneDuration; // 20.0s
         const tGrowStart = FIRST_SCENE_GROW_START_SEC; // 5.0s
         const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 9.0s
-        const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 11.5s
         const tEndPhase1 = FIRST_SCENE_END_PHASE_1_SEC; // 17.5s
 
         // 0.0s - 5.0s: 0.20 স্কেলে চারিদিকের লেখা বোঝার সুযোগ
@@ -2399,11 +2401,9 @@
         let rotZDeg = 0;
 
         if (sceneTimer < tGrowStart) {
-          // 0.0s - 5.0s: 0.20 স্কেলে স্থির/হালকা রোটেশনে চারিদিকের লেখা বোঝার সুযোগ
           scaleVal = 0.20;
           rotZDeg = Math.sin((sceneTimer / tGrowStart) * Math.PI) * 5;
         } else if (sceneTimer < tTrackStart) {
-          // 5.0s - 9.0s: 3 ধাপে বড় হবে ও সাথে Z রোটেশন হবে
           const growSpan = tTrackStart - tGrowStart; // 4.0s
           const localT = sceneTimer - tGrowStart;
           if (localT < growSpan / 3) {
@@ -2420,13 +2420,11 @@
             rotZDeg = lerpL(-14, 8, p3);
           }
         } else if (sceneTimer < tEndPhase1) {
-          // 9.0s - 17.5s: ট্র্যাকিং ও কাদুটি দেখানোর সময় 0.50 স্কেল ও হালকা Z রোটেশন
           const p = clampL((sceneTimer - tTrackStart) / Math.max(0.2, tEndPhase1 - tTrackStart), 0, 1);
           scaleVal = 0.50;
           translateXpx = Math.sin(p * Math.PI * 2) * 14;
           rotZDeg = Math.sin(p * Math.PI * 3) * 10;
         } else {
-          // 17.5s - 20.0s: আস্তে আস্তে দুই ধাপে শেষ করা
           const endSpan = Math.max(0.2, dur - tEndPhase1); // 2.5s
           const localEnd = sceneTimer - tEndPhase1;
           if (localEnd < endSpan * 0.5) {
@@ -2456,8 +2454,8 @@
 
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
 
-        const stageOffsetX = -width * 0.5;
-        const stageOffsetY = -height * 0.5;
+        const stageOffsetX = -width * 0.75;
+        const stageOffsetY = -height * 0.75;
         const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
         const rawTop = parseFloat(geoSingleCallout.style.top || '0');
         geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
