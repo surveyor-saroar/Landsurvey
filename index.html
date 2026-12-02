@@ -6,7 +6,1417 @@
   <title>লোকেশন ট্র্যাকিং অ্যানিমেশন, 3D জরিপ ও Saroar Alam Saboj লোগো</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&di<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লোকেশন ট্র্যাকিং, 3D জরিপ ও Saroar Alam Saboj লোগো</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #060a12;
+      --bg-radial-center: #0c182b;
+      --nano-cyan: #00f0ff;
+      --highlight-yellow: #ffd24c;
+      --highlight-text: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-dark);
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #full-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
+      z-index: 0;
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+
+    #reel-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      overflow: hidden;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    #reel-stage.bounce-switch {
+      animation: sceneBouncePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes sceneBouncePop {
+      0% { transform: scale(0.955); }
+      55% { transform: scale(1.022); }
+      100% { transform: scale(1); }
+    }
+
+    #scene-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.4px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #scene-hud .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--nano-cyan);
+      box-shadow: 0 0 8px var(--nano-cyan);
+    }
+
+    #scene-hud.paused .hud-dot {
+      background: #fb7185;
+      box-shadow: 0 0 8px #fb7185;
+    }
+
+    #scene-hud .hud-time {
+      color: var(--highlight-yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: pointer;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    #canvas-container.hidden-scene {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #map-png-scene {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      background: #071122;
+      overflow: hidden;
+      perspective: 1400px;
+      transition: opacity 0.28s ease;
+    }
+
+    #map-png-scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #geo-google-map-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #logo-outro-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 7;
+      display: none;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #logo-outro-canvas.active {
+      display: block;
+    }
+
+    #scene-title-wrap {
+      position: absolute;
+      top: 0.72in;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 24px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-headline {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+      opacity: 0;
+      transform: translateY(8px);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .scene-headline.animate-in {
+      animation: headlineEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes headlineEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hl-words {
+      position: relative;
+      display: inline-block;
+      font-size: 1em;
+      font-weight: 700;
+      padding: 1px 10px 2px;
+      margin-left: 4px;
+      z-index: 1;
+      color: #f8fafc;
+      vertical-align: middle;
+      text-shadow: none;
+    }
+
+    .hl-words::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .scene-headline.animate-in .hl-words {
+      animation: hlTextColor 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+    }
+
+    .scene-headline.animate-in .hl-words::before {
+      animation: hlBarSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+    }
+
+    @keyframes hlBarSweep {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    @keyframes hlTextColor {
+      0%, 15% { color: #f8fafc; }
+      100% { color: var(--highlight-text); }
+    }
+
+    #voiceover-caption-wrap {
+      position: absolute;
+      bottom: 42px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .vo-two-word-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      background: rgba(9, 13, 22, 0.72);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .vo-word-left {
+      display: inline-block;
+      color: #f8fafc;
+      padding: 2px;
+      opacity: 0;
+      transform: translateX(-10px) translateY(4px);
+      animation: voLeftSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes voLeftSlideIn {
+      from { opacity: 0; transform: translateX(-10px) translateY(4px); }
+      to { opacity: 1; transform: translateX(0) translateY(0); }
+    }
+
+    .vo-word-right {
+      position: relative;
+      display: inline-block;
+      color: #f8fafc;
+      padding: 2px 10px;
+      border-radius: 5px;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(5px);
+      animation:
+        voRightEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
+        voRightText 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+    }
+
+    @keyframes voRightEnter {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .vo-word-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 5px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: hlBarSweep 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+    }
+
+    @keyframes voRightText {
+      0%, 12% { color: #f8fafc; }
+      100% { color: var(--highlight-text); }
+    }
+
+    #callout-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .callout-item {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .callout-item.visible {
+      opacity: 1;
+    }
+
+    .anchor-square {
+      position: absolute;
+      left: -6px;
+      top: -6px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--nano-cyan);
+      background: rgba(0, 240, 255, 0.38);
+      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.58);
+    }
+
+    .anchor-square::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: #ffffff;
+      animation: pulseDot 0.85s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.7); opacity: 0.75; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .leader-svg {
+      position: absolute;
+      left: 0;
+      top: -52px;
+      width: 68px;
+      height: 52px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .leader-line {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 1.6;
+      stroke-dasharray: 130;
+      stroke-dashoffset: 130;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .callout-item.visible .leader-line {
+      stroke-dashoffset: 0;
+    }
+
+    .callout-box {
+      position: relative;
+      margin-left: 56px;
+      margin-top: -70px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.52);
+      padding: 7px 14px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .callout-box::before,
+    .callout-box::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: var(--nano-cyan);
+      border-style: solid;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+      animation: cornerBracketBlink 0.7s infinite alternate ease-in-out;
+    }
+
+    .callout-box::before {
+      top: -4px;
+      right: -4px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .callout-box::after {
+      bottom: -4px;
+      left: -4px;
+      border-width: 0 0 2px 2px;
+      animation-delay: 0.35s;
+    }
+
+    @keyframes cornerBracketBlink {
+      0% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.15; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .callout-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+
+    body.is-paused .scene-headline.animate-in,
+    body.is-paused .scene-headline.animate-in .hl-words,
+    body.is-paused .scene-headline.animate-in .hl-words::before,
+    body.is-paused .vo-word-left,
+    body.is-paused .vo-word-right,
+    body.is-paused .vo-word-right::before,
+    body.is-paused .anchor-square::after,
+    body.is-paused .callout-box::before,
+    body.is-paused .callout-box::after {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="full-bg"></div>
+
+  <div id="reel-stage">
+    <div id="scene-hud">
+      <span class="hud-dot"></span>
+      <span id="hud-scene-label">SCENE 1/6</span>
+      <span>•</span>
+      <span id="hud-time-label" class="hud-time">14.0s</span>
+    </div>
+
+    <div id="scene-title-wrap"></div>
+    <div id="canvas-container"></div>
+
+    <div id="map-png-scene">
+      <canvas id="geo-google-map-canvas"></canvas>
+    </div>
+
+    <canvas id="logo-outro-canvas"></canvas>
+
+    <div id="callout-layer"></div>
+    <div id="voiceover-caption-wrap"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    let audioCtx = null;
+    let isPaused = false;
+
+    function createSafeAudio(src, loop = false, volume = 0.3) {
+      try {
+        const a = new Audio(src);
+        a.loop = loop;
+        a.preload = 'auto';
+        a.volume = volume;
+        a.addEventListener('error', () => {});
+        return a;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const bgMusicAudio = createSafeAudio('backgroundmusic.mp3', true, 0.2);
+    const pop3Audio = createSafeAudio('pop-3.mp3', false, 0.45);
+    const speedRullingAudio = createSafeAudio('speedrulling.mp3', false, 0.75);
+    const activeSoundClips = new Set();
+    let bgMusicStarted = false;
+    let trackingStartSpeedSoundPlayed = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) audioCtx = new AudioCtor();
+      }
+      if (audioCtx && audioCtx.state === 'suspended' && !isPaused) {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function startBackgroundMusic() {
+      if (isPaused || !bgMusicAudio) return;
+      if (bgMusicStarted && !bgMusicAudio.paused) return;
+      try {
+        ensureAudio();
+        const p = bgMusicAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { bgMusicStarted = true; }).catch(() => {});
+        } else {
+          bgMusicStarted = true;
+        }
+      } catch (e) {}
+    }
+
+    function playAudioFile(templateAudio, volume = 0.44, maxDurationMs = null) {
+      if (isPaused || !templateAudio) return null;
+      try {
+        ensureAudio();
+        const clip = templateAudio.cloneNode();
+        clip.volume = Math.max(0, Math.min(1, volume));
+        clip.addEventListener('error', () => activeSoundClips.delete(clip));
+        activeSoundClips.add(clip);
+        clip.addEventListener('ended', () => activeSoundClips.delete(clip));
+        const p = clip.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => activeSoundClips.delete(clip));
+        }
+        if (maxDurationMs && maxDurationMs > 0) {
+          setTimeout(() => {
+            try { clip.pause(); clip.currentTime = 0; } catch (e) {}
+            activeSoundClips.delete(clip);
+          }, maxDurationMs);
+        }
+        return clip;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function pauseAllAudio() {
+      try { if (bgMusicAudio && !bgMusicAudio.paused) bgMusicAudio.pause(); } catch (e) {}
+      activeSoundClips.forEach((clip) => {
+        try { if (!clip.paused) clip.pause(); } catch (e) {}
+      });
+    }
+
+    function resumeAllAudio() {
+      if (bgMusicAudio && bgMusicStarted && bgMusicAudio.paused) {
+        bgMusicAudio.play().catch(() => {});
+      }
+      activeSoundClips.forEach((clip) => {
+        try { if (clip.paused && !clip.ended) clip.play().catch(() => {}); } catch (e) {}
+      });
+    }
+
+    function resetTrackingSoundFlags() {
+      trackingStartSpeedSoundPlayed = false;
+    }
+
+    function playSpeedRulling1Sec() {
+      playAudioFile(speedRullingAudio, 0.78, 1000);
+    }
+
+    function playBadgePop3Sound(vol = 0.44) {
+      playAudioFile(pop3Audio, vol);
+    }
+
+    function playShortSceneTransitionSound(sceneIndex) {
+      if (isPaused || sceneIndex === 0) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const f = 260 + (sceneIndex % 5) * 55;
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.45, now + 0.18);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (e) {}
+    }
+
+    const CHANDINA_COORD = { lon: 90.9505935360121, lat: 23.443272719875775 };
+    const KADUTI_SCHOOL_TARGET = {
+      titleBn: 'কাদুটি হাই স্কুল • কাদুটি',
+      lon: 90.9653125,
+      lat: 23.4060625
+    };
+
+    const FIRST_SCENE_BASE_ZOOM = 9.25;
+    const FIRST_SCENE_FOCUS_ZOOM = 13.35;
+    const LOGO_SCENE_DURATION_SEC = 10.0;
+
+    const SCENES = [
+      {
+        id: 'map_geo_scene',
+        shortName: 'কাদুটি হাই স্কুল ট্র্যাকিং',
+        duration: 14.0,
+        nextSceneIdx: 1,
+        type: 'map_geo',
+        partKey: null,
+        camPos: [3.6, 4.4, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.08,
+        calloutLabel: '',
+        headlinePrefix: 'লোকেশন ট্র্যাকিং:',
+        headlineHighlight: 'কাদুটি হাই স্কুল',
+        voiceoverLeft: 'চান্দিনা থেকে',
+        voiceoverRight: 'কাদুটি হাই স্কুল'
+      },
+      {
+        id: 'aerial_imagery',
+        shortName: 'UAV ড্রোন',
+        duration: 5.5,
+        nextSceneIdx: 2,
+        type: '3d',
+        partKey: 'uav',
+        camPos: [8.8, 7.2, 8.8],
+        target: [0, 0.5, 0],
+        lerpSpeed: 0.05,
+        calloutLabel: 'UAV সার্ভে ড্রোন',
+        headlinePrefix: 'আকাশপথে',
+        headlineHighlight: 'এরিয়াল ইমেজারি',
+        voiceoverLeft: 'ড্রোন থেকে',
+        voiceoverRight: 'হাই-রেজোলিউশন ভিউ'
+      },
+      {
+        id: 'kaduti_mouza_zoom',
+        shortName: 'কাদুটি মৌজা',
+        duration: 5.0,
+        nextSceneIdx: 3,
+        type: '3d',
+        partKey: 'mouza',
+        camPos: [0, 7.8, 3.6],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.055,
+        calloutLabel: 'মৌজা : কাদুটি',
+        headlinePrefix: 'ডিজিটাল জরিপ:',
+        headlineHighlight: 'মৌজা কাদুটি',
+        voiceoverLeft: 'কাদুটি মৌজার',
+        voiceoverRight: 'প্লট সীমানা'
+      },
+      {
+        id: 'scanner_3d',
+        shortName: '3D স্ক্যানার',
+        duration: 5.0,
+        nextSceneIdx: 4,
+        type: '3d',
+        partKey: 'scanner',
+        camPos: [-3.8, 3.4, 4.2],
+        target: [-1.4, 0.65, -1.0],
+        lerpSpeed: 0.055,
+        calloutLabel: '3D লেজার স্ক্যানার',
+        headlinePrefix: 'হাই-প্রিসিশন',
+        headlineHighlight: '3D স্ক্যানার',
+        voiceoverLeft: 'নিখুঁত স্থলভাগ',
+        voiceoverRight: 'স্ক্যানিং ডেটা'
+      },
+      {
+        id: 'site_data_3d',
+        shortName: 'সাইট ডেটা',
+        duration: 5.0,
+        nextSceneIdx: 5,
+        type: '3d',
+        partKey: 'pointcloud',
+        camPos: [8.5, 7.6, 8.5],
+        target: [0, 0.35, 0],
+        lerpSpeed: 0.055,
+        calloutLabel: '3D পয়েন্ট ক্লাউড',
+        headlinePrefix: 'সম্পূর্ণ বিশ্লেষণে',
+        headlineHighlight: '3D সাইট ডেটা',
+        voiceoverLeft: 'পয়েন্ট ক্লাউড',
+        voiceoverRight: 'সার্ভে মডেল'
+      },
+      {
+        id: 'logo_outro',
+        shortName: 'সরওয়ার আলম সবুজ',
+        duration: LOGO_SCENE_DURATION_SEC,
+        nextSceneIdx: 0,
+        type: 'logo',
+        partKey: null,
+        camPos: [8.5, 7.6, 8.5],
+        target: [0, 0.35, 0],
+        lerpSpeed: 0.05,
+        calloutLabel: '',
+        headlinePrefix: 'ডিজিটাল প্রোফাইল:',
+        headlineHighlight: 'Saroar Alam Saboj',
+        voiceoverLeft: 'সরওয়ার আলম',
+        voiceoverRight: 'সবুজ'
+      }
+    ];
+
+    const hudEl = document.getElementById('scene-hud');
+    const hudSceneLabel = document.getElementById('hud-scene-label');
+    const hudTimeLabel = document.getElementById('hud-time-label');
+    const sceneTitleWrap = document.getElementById('scene-title-wrap');
+    const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
+    const calloutLayer = document.getElementById('callout-layer');
+    const stage = document.getElementById('reel-stage');
+    const fullBgEl = document.getElementById('full-bg');
+    const container = document.getElementById('canvas-container');
+    const mapPngScene = document.getElementById('map-png-scene');
+    const geoMapCanvas = document.getElementById('geo-google-map-canvas');
+    const logoCanvas = document.getElementById('logo-outro-canvas');
+    const logoCtx = logoCanvas.getContext('2d');
+
+    const clock = new THREE.Clock();
+    let currentSceneIdx = 0;
+    let sceneTimer = 0;
+    let currentSceneDuration = SCENES[0].duration;
+    let userGeoLayerZoomDelta = 0;
+
+    stage.addEventListener('wheel', (e) => {
+      if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === 'map_geo') {
+        e.preventDefault();
+        const step = e.deltaY > 0 ? -0.15 : 0.15;
+        userGeoLayerZoomDelta = Math.max(-0.85, Math.min(1.6, userGeoLayerZoomDelta + step));
+      }
+    }, { passive: false });
+
+    function updateHudTimeText() {
+      const remaining = Math.max(0, currentSceneDuration - sceneTimer);
+      hudTimeLabel.textContent = isPaused ? `${remaining.toFixed(1)}s • PAUSED` : `${remaining.toFixed(1)}s`;
+    }
+
+    function setPausedState(nextPaused) {
+      if (isPaused === nextPaused) return;
+      isPaused = nextPaused;
+      document.body.classList.toggle('is-paused', isPaused);
+      hudEl.classList.toggle('paused', isPaused);
+
+      if (isPaused) {
+        clock.stop();
+        pauseAllAudio();
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        }
+      } else {
+        clock.start();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        resumeAllAudio();
+      }
+      updateHudTimeText();
+    }
+
+    function togglePlayPauseOnClick(e) {
+      if (e.target.closest('.callout-item')) return;
+      startBackgroundMusic();
+      setPausedState(!isPaused);
+    }
+
+    stage.addEventListener('click', togglePlayPauseOnClick);
+    logoCanvas.addEventListener('click', togglePlayPauseOnClick);
+
+    const calloutEl = document.createElement('div');
+    calloutEl.className = 'callout-item';
+    calloutEl.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title" id="callout-title-text"></div>
+      </div>
+    `;
+    calloutLayer.appendChild(calloutEl);
+    const calloutTitleText = document.getElementById('callout-title-text');
+
+    const geoSingleCallout = document.createElement('div');
+    geoSingleCallout.className = 'callout-item';
+    geoSingleCallout.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title" id="geo-single-callout-title">চান্দিনা উপজেলা</div>
+      </div>
+    `;
+    calloutLayer.appendChild(geoSingleCallout);
+    const geoSingleCalloutTitle = document.getElementById('geo-single-callout-title');
+
+    let lastGeoCalloutMode = '';
+    function setGeoSingleCalloutMode(mode, forceReset = false) {
+      if (!forceReset && lastGeoCalloutMode === mode) return;
+      lastGeoCalloutMode = mode;
+
+      geoSingleCallout.classList.remove('visible');
+      void geoSingleCallout.offsetWidth;
+
+      if (mode === 'chandina') {
+        geoSingleCalloutTitle.textContent = 'চান্দিনা উপজেলা';
+        geoSingleCallout.classList.add('visible');
+      } else if (mode === 'kaduti_school') {
+        geoSingleCalloutTitle.textContent = KADUTI_SCHOOL_TARGET.titleBn;
+        geoSingleCallout.classList.add('visible');
+      }
+    }
+
+    function positionGeoCalloutExact(el, screenPt) {
+      el.style.left = `${screenPt.x.toFixed(2)}px`;
+      el.style.top = `${screenPt.y.toFixed(2)}px`;
+    }
+
+    function lonLatToTileXY(lon, lat, z) {
+      const n = Math.pow(2, z);
+      const x = ((lon + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { x, y };
+    }
+
+    function easeInOutQuint(x) {
+      return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
+    }
+
+    let smoothFocusLon = CHANDINA_COORD.lon;
+    let smoothFocusLat = CHANDINA_COORD.lat;
+    let smoothZoomLevel = FIRST_SCENE_BASE_ZOOM;
+    const MULTI_PALETTE = ['#00f0ff', '#ffd24c', '#34d399', '#e879f9', '#fb7185', '#ffffff'];
+
+    function resetFirstSceneState(width, height) {
+      smoothFocusLon = CHANDINA_COORD.lon;
+      smoothFocusLat = CHANDINA_COORD.lat;
+      smoothZoomLevel = FIRST_SCENE_BASE_ZOOM;
+      userGeoLayerZoomDelta = 0;
+      resetTrackingSoundFlags();
+      setGeoSingleCalloutMode('chandina', true);
+
+      const intZ = Math.floor(FIRST_SCENE_BASE_ZOOM);
+      const fracZ = FIRST_SCENE_BASE_ZOOM - intZ;
+      const tilePx = (Math.max(width, height) / 2.55) * Math.pow(2, fracZ);
+      const cTile = lonLatToTileXY(CHANDINA_COORD.lon, CHANDINA_COORD.lat, intZ);
+      const pt = lonLatToTileXY(CHANDINA_COORD.lon, CHANDINA_COORD.lat, intZ);
+      const startPt = {
+        x: width / 2 + (pt.x - cTile.x) * tilePx,
+        y: height / 2 + (pt.y - cTile.y) * tilePx
+      };
+      positionGeoCalloutExact(geoSingleCallout, startPt);
+    }
+
+    function drawTrackingAnimationWithoutMap(ctx, width, height, sceneElapsed, sceneDuration, globalTime, delta) {
+      ctx.clearRect(0, 0, width, height);
+
+      const chandinaLon = CHANDINA_COORD.lon;
+      const chandinaLat = CHANDINA_COORD.lat;
+      const targetLon = KADUTI_SCHOOL_TARGET.lon;
+      const targetLat = KADUTI_SCHOOL_TARGET.lat;
+
+      const tTrackStart = 3.2;
+      const tTrackEnd = 7.2;
+      const tHoldEnd = 10.6;
+
+      ctx.fillStyle = '#071122';
+      ctx.fillRect(0, 0, width, height);
+
+      const baseZoom = FIRST_SCENE_BASE_ZOOM;
+      const focusZoom = FIRST_SCENE_FOCUS_ZOOM;
+
+      let desiredLon = chandinaLon;
+      let desiredLat = chandinaLat;
+      let desiredZoom = baseZoom;
+
+      if (sceneElapsed < tTrackStart) {
+        desiredLon = chandinaLon;
+        desiredLat = chandinaLat;
+        desiredZoom = baseZoom + Math.sin((sceneElapsed / tTrackStart) * Math.PI) * 0.22;
+      } else if (sceneElapsed < tTrackEnd) {
+        if (!trackingStartSpeedSoundPlayed) {
+          trackingStartSpeedSoundPlayed = true;
+          playSpeedRulling1Sec();
+        }
+        const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / (tTrackEnd - tTrackStart), 1));
+        desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
+        desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
+        desiredZoom = baseZoom + p * (focusZoom - baseZoom);
+      } else if (sceneElapsed < tHoldEnd) {
+        desiredLon = targetLon;
+        desiredLat = targetLat;
+        desiredZoom = focusZoom + Math.sin(((sceneElapsed - tTrackEnd) / (tHoldEnd - tTrackEnd)) * Math.PI) * 0.35;
+      } else {
+        const outP = easeInOutQuint(Math.min((sceneElapsed - tHoldEnd) / Math.max(0.2, sceneDuration - tHoldEnd), 1));
+        desiredLon = targetLon + (chandinaLon - targetLon) * outP;
+        desiredLat = targetLat + (chandinaLat - targetLat) * outP;
+        desiredZoom = focusZoom - outP * (focusZoom - baseZoom);
+      }
+
+      desiredZoom += userGeoLayerZoomDelta;
+
+      if (sceneElapsed < 0.05) {
+        smoothFocusLon = desiredLon;
+        smoothFocusLat = desiredLat;
+        smoothZoomLevel = desiredZoom;
+      } else {
+        const damp = 1 - Math.exp(-delta * 8.0);
+        smoothFocusLon += (desiredLon - smoothFocusLon) * damp;
+        smoothFocusLat += (desiredLat - smoothFocusLat) * damp;
+        smoothZoomLevel += (desiredZoom - smoothZoomLevel) * damp;
+      }
+
+      const intZoom = Math.floor(smoothZoomLevel);
+      const zoomFraction = smoothZoomLevel - intZoom;
+      const baseSpan = Math.max(width, height) / 2.55;
+      const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
+      const centerTile = lonLatToTileXY(smoothFocusLon, smoothFocusLat, intZoom);
+
+      const projectLonLat = (lon, lat) => {
+        const pt = lonLatToTileXY(lon, lat, intZoom);
+        return {
+          x: width / 2 + (pt.x - centerTile.x) * scalePxPerTile,
+          y: height / 2 + (pt.y - centerTile.y) * scalePxPerTile
+        };
+      };
+
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 6;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 6;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 6;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 6;
+
+      for (let ty = minTileY; ty <= maxTileY; ty++) {
+        for (let tx = minTileX; tx <= maxTileX; tx++) {
+          const drawX = width / 2 + (tx - centerTile.x) * scalePxPerTile;
+          const drawY = height / 2 + (ty - centerTile.y) * scalePxPerTile;
+          const cIdx = Math.abs(tx * 3 + ty * 5) % MULTI_PALETTE.length;
+
+          ctx.fillStyle = MULTI_PALETTE[cIdx];
+          ctx.globalAlpha = 0.05;
+          ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
+          ctx.globalAlpha = 1.0;
+
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
+        }
+      }
+
+      const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
+      const targetPt = projectLonLat(targetLon, targetLat);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(chandinaPt.x, chandinaPt.y);
+      ctx.lineTo(targetPt.x, targetPt.y);
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -(globalTime * 42) % 14;
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+
+      for (let r = 0; r < 3; r++) {
+        const wave = (globalTime * 0.7 + r * 0.33) % 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - wave) * 0.85})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(chandinaPt.x, chandinaPt.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(targetPt.x, targetPt.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd24c';
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      const drawBadge = (pt, text, accent) => {
+        ctx.save();
+        ctx.font = '700 13px "Hind Siliguri", sans-serif';
+        const tw = ctx.measureText(text).width;
+        const bx = pt.x + 12;
+        const by = pt.y - 26;
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + 16, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + 8, by + 12);
+        ctx.restore();
+      };
+
+      if (sceneElapsed < tTrackEnd) {
+        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', '#34d399');
+        setGeoSingleCalloutMode('chandina');
+        positionGeoCalloutExact(geoSingleCallout, chandinaPt);
+      } else {
+        drawBadge(targetPt, KADUTI_SCHOOL_TARGET.titleBn, '#ffd24c');
+        setGeoSingleCalloutMode('kaduti_school');
+        positionGeoCalloutExact(geoSingleCallout, targetPt);
+      }
+    }
+
+    const threeScene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(3.6, 4.4, 3.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 0.05, 0);
+
+    threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(7, 11, 6);
+    dirLight.castShadow = true;
+    threeScene.add(dirLight);
+    const rimLight = new THREE.PointLight(0x00f0ff, 1.35, 22);
+    rimLight.position.set(-4, 4, -4);
+    threeScene.add(rimLight);
+
+    const plotGroup = new THREE.Group();
+    threeScene.add(plotGroup);
+
+    const landMat = new THREE.MeshStandardMaterial({ color: 0x162438, roughness: 0.85, metalness: 0.1 });
+    const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.16, 4.8), landMat);
+    groundMesh.position.y = -0.08;
+    groundMesh.receiveShadow = true;
+    plotGroup.add(groundMesh);
+
+    const gridHelper = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e3a5f);
+    gridHelper.position.y = 0.01;
+    plotGroup.add(gridHelper);
+
+    const borderMat = new THREE.MeshStandardMaterial({
+      color: 0xffd24c,
+      emissive: 0x553c00,
+      roughness: 0.4,
+      metalness: 0.3
+    });
+    const w = 5.4, d = 3.8, hWall = 0.18, tWall = 0.09;
+    [
+      [w + tWall, hWall, tWall, 0, hWall / 2, -d / 2],
+      [w + tWall, hWall, tWall, 0, hWall / 2, d / 2],
+      [tWall, hWall, d, -w / 2, hWall / 2, 0],
+      [tWall, hWall, d, w / 2, hWall / 2, 0]
+    ].forEach(([bw, bh, bd, px, py, pz]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), borderMat);
+      wall.position.set(px, py, pz);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      plotGroup.add(wall);
+    });
+
+    const mouzaGroup = new THREE.Group();
+    const plotColors = [0x0ea5e9, 0x14b8a6, 0xf59e0b, 0x6366f1];
+    const plotLayout = [
+      [-1.5, -0.9, 1.8, 1.3, 0.14],
+      [0.6, -0.9, 1.9, 1.3, 0.22],
+      [-1.5, 0.75, 1.8, 1.4, 0.18],
+      [0.6, 0.75, 1.9, 1.4, 0.26]
+    ];
+    plotLayout.forEach(([px, pz, pw, pd, ph], idx) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(pw, ph, pd),
+        new THREE.MeshStandardMaterial({
+          color: plotColors[idx % plotColors.length],
+          transparent: true,
+          opacity: 0.35,
+          roughness: 0.35
+        })
+      );
+      m.position.set(px, ph / 2 + 0.02, pz);
+      mouzaGroup.add(m);
+    });
+    plotGroup.add(mouzaGroup);
+
+    const uavGroup = new THREE.Group();
+    const droneBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.62, 0.14, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
+    );
+    uavGroup.add(droneBody);
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x005566 });
+    [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az]) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
+      arm.position.set(ax * 0.6, 0.02, az * 0.6);
+      arm.rotation.y = Math.atan2(az, ax);
+      uavGroup.add(arm);
+
+      const rotor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0.65 })
+      );
+      rotor.position.set(ax, 0.06, az);
+      uavGroup.add(rotor);
+    });
+    uavGroup.position.set(0, 3.3, 0);
+    threeScene.add(uavGroup);
+
+    const scannerGroup = new THREE.Group();
+    const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
+    for (let i = 0; i < 3; i++) {
+      const ang = (i * Math.PI * 2) / 3;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 8), tripodMat);
+      leg.position.set(Math.cos(ang) * 0.18, 0.45, Math.sin(ang) * 0.18);
+      leg.rotation.z = Math.cos(ang) * 0.25;
+      leg.rotation.x = Math.sin(ang) * 0.25;
+      scannerGroup.add(leg);
+    }
+    const scannerHead = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
+      new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455, metalness: 0.5, roughness: 0.2 })
+    );
+    scannerHead.position.y = 1.0;
+    scannerGroup.add(scannerHead);
+    scannerGroup.position.set(-1.45, 0.02, -1.1);
+    threeScene.add(scannerGroup);
+
+    const pointCount = 900;
+    const positions = new Float32Array(pointCount * 3);
+    const colors = new Float32Array(pointCount * 3);
+    const cCyan = new THREE.Color(0x00f0ff);
+    const cYellow = new THREE.Color(0xffd24c);
+    for (let i = 0; i < pointCount; i++) {
+      const px = (Math.random() - 0.5) * 5.2;
+      const pz = (Math.random() - 0.5) * 3.6;
+      const py = 0.08 + Math.max(0, Math.sin(px * 1.4) * Math.cos(pz * 1.6) * 0.55 + Math.random() * 0.25);
+      positions[i * 3] = px;
+      positions[i * 3 + 1] = py;
+      positions[i * 3 + 2] = pz;
+      const mixC = cCyan.clone().lerp(cYellow, Math.min(1, py * 1.4));
+      colors[i * 3] = mixC.r;
+      colors[i * 3 + 1] = mixC.g;
+      colors[i * 3 + 2] = mixC.b;
+    }
+    const pointGeo = new THREE.BufferGeometry();
+    pointGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    pointGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const pointCloud = new THREE.Points(
+      pointGeo,
+      new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.9 })
+    );
+    pointCloud.visible = false;
+    threeScene.add(pointCloud);
+
+    const desiredCamPos = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+
+    function getAnchorWorldPosition(partKey) {
+      if (partKey === 'uav') return uavGroup.position.clone();
+      if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.25, 0.75);
+      if (partKey === 'scanner') return new THREE.Vector3(-1.45, 1.05, -1.1);
+      if (partKey === 'pointcloud') return new THREE.Vector3(0, 0.55, 0);
+      return new THREE.Vector3(0, 0.3, 0);
+    }
+
+    function updateCalloutScreenPosition() {
+      const scene = SCENES[currentSceneIdx];
+      if (!scene || scene.type !== '3d' || !scene.partKey) {
+        calloutEl.classList.remove('visible');
+        return;
+      }
+      const worldPos = getAnchorWorldPosition(scene.partKey);
+      const projected = worldPos.clone().project(camera);
+      const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+      calloutEl.style.left = `${x.toFixed(1)}px`;
+      calloutEl.style.top = `${y.toFixed(1)}px`;
+      calloutTitleText.textContent = scene.calloutLabel;
+      calloutEl.classList.add('visible');
+    }
+
+    function drawLogoOutroCanvas(ctx, width, height, sceneElapsed, globalTime) {
+      ctx.clearRect(0, 0, width, height);
+
+      const grad = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+      grad.addColorStop(0, '#10243e');
+      grad.addColorStop(0.6, '#08111f');
+      grad.addColorStop(1, '#05080f');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      const bounceT = Math.min(1, sceneElapsed / 0.85);
+      const bounceScale = bounceT < 1
+        ? 0.65 + 0.42 * Math.sin(bounceT * Math.PI * 0.75) + 0.05 * Math.cos(bounceT * Math.PI * 2)
+        : 1.0 + Math.sin(globalTime * 2.5) * 0.015;
+
+      ctx.save();
+      ctx.translate(width * 0.5, height * 0.42);
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 62 + i * 30 + Math.sin(globalTime * 2 + i) * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 1 ? 'rgba(255, 210, 76, 0.35)' : 'rgba(0, 240, 255, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      ctx.scale(bounceScale, bounceScale);
+      ctx.beginPath();
+      ctx.arc(0, 0, 58, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffd24c';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd24c';
+      ctx.font = '700 30px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SAS', 0, 2);
+      ctx.restore();
+
+      const slideIn = Math.min(1, Math.max(0, (sceneElapsed - 0.25) / 0.65));
+      const easeOut = 1 - Math.pow(1 - slideIn, 3);
+      const yOffset = (1 - easeOut) * 24;
+
+      ctx.save();
+      ctx.globalAlpha = easeOut;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 34px "Hind Siliguri", sans-serif';
+      ctx.fillText('Saroar Alam Saboj', width * 0.5, height * 0.58 + yOffset);
+
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = '600 17px "Hind Siliguri", sans-serif';
+      ctx.fillText('গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার', width * 0.5, height * 0.64 + yOffset);
+      ctx.restore();
+    }
+
+    function renderSceneTitle(scene) {
+      sceneTitleWrap.innerHTML = '';
+      const h1 = document.createElement('div');
+      h1.className = 'scene-headline';
+      h1.innerHTML = `<span class="title-prefix">${scene.headlinePrefix}</span><span class="hl-words">${scene.headlineHighlight}</span>`;
+      sceneTitleWrap.appendChild(h1);
+      requestAnimationFrame(() => h1.classList.add('animate-in'));
+    }
+
+    function renderVoiceoverCaption(scene) {
+      voCaptionWrap.innerHTML = '';
+      const row = document.createElement('div');
+      row.className = 'vo-two-word-row';
+      row.innerHTML = `<span class="vo-word-left">${scene.voiceoverLeft}</span><span class="vo-word-right">${scene.voiceoverRight}</span>`;
+      voCaptionWrap.appendChild(row);
+    }
+
+    function applyScene(idx, withSound = true) {
+      currentSceneIdx = idx;
+      sceneTimer = 0;
+      const scene = SCENES[currentSceneIdx];
+      currentSceneDuration = scene.duration;
+
+      hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
+      updateHudTimeText();
+
+      if (scene.type === 'map_geo') {
+        mapPngScene.classList.add('active');
+        container.classList.add('hidden-scene');
+        logoCanvas.classList.remove('active');
+        calloutEl.classList.remove('visible');
+        fullBgEl.style.background = '#071122';
+        resetFirstSceneState(window.innerWidth, window.innerHeight);
+      } else if (scene.type === 'logo') {
+        mapPngScene.classList.remove('active');
+        container.classList.add('hidden-scene');
+        logoCanvas.classList.add('active');
+        calloutEl.classList.remove('visible');
+        setGeoSingleCalloutMode('');
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10243e 0%, #060a12 78%)';
+      } else {
+        mapPngScene.classList.remove('active');
+        logoCanvas.classList.remove('active');
+        container.classList.remove('hidden-scene');
+        setGeoSingleCalloutMode('');
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%)';
+
+        desiredCamPos.set(...scene.camPos);
+        desiredTarget.set(...scene.target);
+        uavGroup.visible = scene.partKey === 'uav';
+        mouzaGroup.visible = scene.partKey === 'mouza' || scene.partKey === 'pointcloud';
+        scannerGroup.visible = scene.partKey === 'scanner';
+        pointCloud.visible = scene.partKey === 'pointcloud';
+      }
+
+      renderSceneTitle(scene);
+      renderVoiceoverCaption(scene);
+
+      stage.classList.remove('bounce-switch');
+      void stage.offsetWidth;
+      stage.classList.add('bounce-switch');
+
+      if (withSound) {
+        playShortSceneTransitionSound(currentSceneIdx);
+        playBadgePop3Sound(0.38);
+      }
+    }
+
+    function resizeAll() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(dpr);
+
+      geoMapCanvas.width = Math.floor(w * dpr);
+      geoMapCanvas.height = Math.floor(h * dpr);
+
+      logoCanvas.width = Math.floor(w * dpr);
+      logoCanvas.height = Math.floor(h * dpr);
+    }
+
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+    applyScene(0, false);
+
+    let globalTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = isPaused ? 0 : Math.min(clock.getDelta(), 0.08);
+      if (!isPaused) {
+        globalTime += delta;
+        sceneTimer += delta;
+
+        if (sceneTimer >= currentSceneDuration) {
+          const nextIdx = SCENES[currentSceneIdx].nextSceneIdx;
+          applyScene(nextIdx, true);
+        }
+      }
+
+      updateHudTimeText();
+      const scene = SCENES[currentSceneIdx];
+
+      if (scene.type === 'map_geo') {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const gCtx = geoMapCanvas.getContext('2d');
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawTrackingAnimationWithoutMap(
+          gCtx,
+          window.innerWidth,
+          window.innerHeight,
+          sceneTimer,
+          currentSceneDuration,
+          globalTime,
+          delta
+        );
+      } else if (scene.type === 'logo') {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawLogoOutroCanvas(logoCtx, window.innerWidth, window.innerHeight, sceneTimer, globalTime);
+      } else {
+        if (!isPaused) {
+          camera.position.lerp(desiredCamPos, scene.lerpSpeed);
+          controls.target.lerp(desiredTarget, scene.lerpSpeed);
+
+          if (uavGroup.visible) {
+            uavGroup.position.x = Math.cos(globalTime * 0.9) * 1.4;
+            uavGroup.position.z = Math.sin(globalTime * 0.9) * 1.1;
+            uavGroup.position.y = 3.2 + Math.sin(globalTime * 2.2) * 0.14;
+            uavGroup.rotation.y = -globalTime * 0.9;
+          }
+          if (scannerGroup.visible) {
+            scannerHead.rotation.y = globalTime * 2.4;
+          }
+          if (pointCloud.visible) {
+            pointCloud.rotation.y = Math.sin(globalTime * 0.4) * 0.12;
+          }
+        }
+        controls.update();
+        renderer.render(threeScene, camera);
+        updateCalloutScreenPosition();
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>splay=swap" rel="stylesheet">
 
   <style>
     :root {
