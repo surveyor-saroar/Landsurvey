@@ -174,7 +174,7 @@
       );
     }
 
-    /* শেষ সিন (১০ সেকেন্ড): ফুল-স্ক্রিন Saroar Alam Saboj লোগো অ্যানিমেশন */
+    /* শেষ সিন: ফুল-স্ক্রিন Saroar Alam Saboj লোগো অ্যানিমেশন */
     #logo-outro-canvas {
       position: absolute;
       inset: 0;
@@ -506,7 +506,7 @@
       </div>
     </div>
 
-    <!-- শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন (১০ সেকেন্ড) -->
+    <!-- শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন -->
     <canvas id="logo-outro-canvas"></canvas>
 
     <div id="callout-layer"></div>
@@ -580,11 +580,12 @@
           });
         }
 
+        let fadeTimer = null;
         if (smoothFadeInMs > 0) {
-          const steps = 16;
-          const stepInterval = smoothFadeInMs / steps;
+          const steps = 12;
+          const stepInterval = Math.max(15, smoothFadeInMs / steps);
           let curStep = 0;
-          const fadeTimer = setInterval(() => {
+          fadeTimer = setInterval(() => {
             curStep += 1;
             if (isPaused || clip.paused || clip.ended) {
               clearInterval(fadeTimer);
@@ -600,6 +601,7 @@
 
         if (maxDurationMs && maxDurationMs > 0) {
           setTimeout(() => {
+            if (fadeTimer) clearInterval(fadeTimer);
             try {
               clip.pause();
               clip.currentTime = 0;
@@ -611,6 +613,18 @@
       } catch (e) {
         return null;
       }
+    }
+
+    function stopActiveSpeedRullingClips() {
+      activeSoundClips.forEach((clip) => {
+        if (clip.src && clip.src.includes('speedrulling.mp3')) {
+          try {
+            clip.pause();
+            clip.currentTime = 0;
+          } catch (e) {}
+          activeSoundClips.delete(clip);
+        }
+      });
     }
 
     function pauseAllAudio() {
@@ -643,12 +657,21 @@
       });
     }
 
-    // প্রথম সিনের ট্র্যাকিংয়ের সময় speedrulling.mp3 খুব স্মুথলি বসানো
+    // প্রথম সিনের ট্র্যাকিংয়ের সময় speedrulling.mp3 ঠিক ট্র্যাকিং সময়কাল পর্যন্ত 50% ভলিউমে বাজবে
     let firstSceneTrackingSoundPlayed = false;
-    function playFirstSceneTrackingSound() {
-      if (firstSceneTrackingSoundPlayed) return;
+    let firstSceneTrackingEnded = false;
+    function playFirstSceneTrackingSound(trackingDurationSec) {
+      if (firstSceneTrackingSoundPlayed || firstSceneTrackingEnded) return;
       firstSceneTrackingSoundPlayed = true;
-      playAudioFile(speedRullingAudio, 0.78, null, 280);
+      const durationMs = Math.max(150, Math.round(trackingDurationSec * 1000));
+      playAudioFile(speedRullingAudio, 0.50, durationMs, 180);
+    }
+
+    function endFirstSceneTrackingSound() {
+      if (!firstSceneTrackingEnded) {
+        firstSceneTrackingEnded = true;
+        stopActiveSpeedRullingClips();
+      }
     }
 
     // প্রথম সিন ছাড়া বাকি সব সিন পরিবর্তনের সময় ছোট ও স্মুথ ট্রানজিশন সাউন্ড
@@ -748,6 +771,13 @@
     };
 
     // ==================== সিন তালিকা ====================
+    // শেষ সিন: ছবি আসার 0.25s পর ফেসবুক -> 0.12s পর টুইটার -> 3s পর বাউন্স করে আনসিন হয়ে প্রথম সিনে ফিরে আসবে
+    const LOGO_PHOTO_START_SEC = 0.08;
+    const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 0.25;
+    const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 0.12;
+    const LOGO_UNSEEN_START_SEC = LOGO_TW_START_SEC + 3.0;
+    const LOGO_SCENE_DURATION_SEC = LOGO_UNSEEN_START_SEC + 0.55;
+
     const SCENES = [
       {
         id: 'map_geo_scene',
@@ -822,7 +852,7 @@
       {
         id: 'logo_outro',
         shortName: 'Saroar Alam Saboj',
-        duration: 10.0,
+        duration: LOGO_SCENE_DURATION_SEC,
         nextSceneIdx: 0,
         type: 'logo',
         partKey: null,
@@ -1026,6 +1056,7 @@
       const tZoomInEnd = sceneDuration * 0.20;
       const tLockEnd = sceneDuration * 0.26;
       const tPanEnd = sceneDuration * 0.4833;
+      const trackingDurationSec = Math.max(0.2, tPanEnd - tLockEnd);
 
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
@@ -1039,14 +1070,15 @@
         desiredZoom = 10.15 + p * 1.6;
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
-      } else if (sceneElapsed <= tPanEnd) {
-        playFirstSceneTrackingSound();
+      } else if (sceneElapsed < tPanEnd) {
+        playFirstSceneTrackingSound(trackingDurationSec);
 
-        const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
+        const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / trackingDurationSec, 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = 11.75 + p * 2.65;
       } else {
+        endFirstSceneTrackingSound();
         desiredLon = targetLon;
         desiredLat = targetLat;
         desiredZoom = 14.4;
@@ -1166,7 +1198,7 @@
       }
 
       if (sceneElapsed > tLockEnd && sceneElapsed < tPanEnd + 0.08) {
-        const trackP = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
+        const trackP = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / trackingDurationSec, 1));
         const curX = chandinaCenterCanvasPt.x + (bazarRadioCenterCanvasPt.x - chandinaCenterCanvasPt.x) * trackP;
         const curY = chandinaCenterCanvasPt.y + (bazarRadioCenterCanvasPt.y - chandinaCenterCanvasPt.y) * trackP;
 
@@ -1243,7 +1275,7 @@
       }
     }
 
-    // ==================== শেষ সিন (১০ সেকেন্ড): Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    // ==================== শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -1315,6 +1347,22 @@
     const lerpL = (a, b, t) => a + (b - a) * t;
     const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
     const easeOutSinL = (t) => Math.sin((t * Math.PI) / 2);
+
+    function easeBounceOutL(t) {
+      const n1 = 7.5625;
+      const d1 = 2.75;
+      if (t < 1 / d1) return n1 * t * t;
+      if (t < 2 / d1) {
+        t -= 1.5 / d1;
+        return n1 * t * t + 0.75;
+      }
+      if (t < 2.5 / d1) {
+        t -= 2.25 / d1;
+        return n1 * t * t + 0.9375;
+      }
+      t -= 2.625 / d1;
+      return n1 * t * t + 0.984375;
+    }
 
     let photoPop3Played = false;
     let fbPop3Played = false;
@@ -1419,6 +1467,7 @@
         zoomProgress,
         moveProgress,
         barScaleProgress,
+        bounceOutProgress = 0,
         iconType
       } = opts;
 
@@ -1429,14 +1478,22 @@
       const fontSize = 15.5;
 
       const zEase = easeOutFastL(zoomProgress);
-      const logoZoomScale = lerpL(0.22, 1.0, zEase);
+      let logoZoomScale = lerpL(0.22, 1.0, zEase);
 
       const mEase = easeOutFastL(moveProgress);
       const bEase = easeOutFastL(barScaleProgress);
 
+      let bounceScale = 1.0;
+      let bounceYOffset = 0;
+      if (bounceOutProgress > 0) {
+        const bOut = easeBounceOutL(clampL(bounceOutProgress, 0, 1));
+        bounceScale = lerpL(1.0, 0.35, bOut);
+        bounceYOffset = lerpL(0, -18, bOut);
+      }
+
       logoCtx.save();
-      logoCtx.translate(centerX, centerY);
-      logoCtx.scale(scale, scale);
+      logoCtx.translate(centerX, centerY + bounceYOffset);
+      logoCtx.scale(scale * bounceScale, scale * bounceScale);
       logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
@@ -1500,17 +1557,17 @@
       logoCtx.restore();
     }
 
-    function drawLogoBirdsFlock(cx, cy, w, baseScale, norm) {
-      if (norm < 0.22 || norm > 0.96) return;
-      const t = clampL((norm - 0.22) / 0.74, 0, 1);
-      const travel = lerpL(t, easeOutSinL(t), 0.35);
-      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, travel);
-      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, travel) + Math.sin(t * Math.PI * 7) * 6 * baseScale;
-      const alpha = clampL(t / 0.12, 0, 1) * (1 - Math.pow(clampL((t - 0.65) / 0.35, 0, 1), 1.3));
+    function drawLogoBirdsFlock(cx, cy, w, baseScale, elapsedSec, unseenProgress) {
+      if (elapsedSec < LOGO_FB_START_SEC || unseenProgress >= 1) return;
+      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.6, 0, 1);
+      const easeTravel = lerpL(travel, easeOutSinL(travel), 0.35);
+      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, easeTravel);
+      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, easeTravel) + Math.sin(travel * Math.PI * 7) * 6 * baseScale;
+      const alpha = clampL(travel / 0.12, 0, 1) * (1 - unseenProgress);
       if (alpha <= 0.01) return;
 
-      const flap = Math.sin(t * Math.PI * 18);
-      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(t, 0.92));
+      const flap = Math.sin(travel * Math.PI * 18);
+      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(travel, 0.92));
 
       logoCtx.save();
       logoCtx.translate(flockX, flockY);
@@ -1583,34 +1640,32 @@
       logoCtx.restore();
     }
 
-    function drawLogoOutroScene(cx, cy, w, h, norm) {
-      if (norm < 0.015) {
+    function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
+      if (elapsedSec < 0.04) {
         resetLogoSceneAudioFlags();
       }
 
+      const norm = clampL(elapsedSec / LOGO_SCENE_DURATION_SEC, 0, 1);
       const frame916Width = Math.min(w, h * (9 / 16));
       const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
 
       drawLogoBg(w, h, norm);
 
-      // শেষ সিনে ছবিটি আগের তুলনায় ২০% ছোট (0.8 গুণ) হবে এবং দ্রুত জুম হয়ে উপরে আসবে
-      let photoT = 0;
-      if (norm >= 0.01 && norm < 0.065) {
-        photoT = (norm - 0.01) / 0.055;
-      } else if (norm >= 0.065 && norm < 0.91) {
-        photoT = 1;
-      } else if (norm >= 0.91) {
-        photoT = 1 - (norm - 0.91) / 0.09;
-      }
+      // টুইটার ওপেন হওয়ার 3 সেকেন্ড পর বাউন্স করে আনসিন (fade out) হয়ে প্রথম সিনে চলে যাবে
+      const unseenProgress = clampL((elapsedSec - LOGO_UNSEEN_START_SEC) / 0.45, 0, 1);
+      const unseenAlpha = 1 - unseenProgress;
+      const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
 
-      if (norm >= 0.015 && !photoPop3Played) {
+      // ১) ছবিটি জুম হওয়ার সাথে সাথেই pop-3.mp3 সাউন্ড বাজবে
+      const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
+      if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
         photoPop3Played = true;
         playBadgePop3Sound();
       }
 
-      const scene1Scale = baseScale * 0.56 * 0.8; // ২০% ছোট
+      const scene1Scale = baseScale * 0.56 * 0.8; // আগের চেয়ে ২০% ছোট
       const badgeScale = baseScale * 0.92;
-      const p = easeOutFastL(photoT);
+      const p = easeOutFastL(photoZoomT);
 
       const titleRect = sceneTitleWrap.getBoundingClientRect();
       const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
@@ -1621,11 +1676,13 @@
       const photoCenterX = cx;
       const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
 
+      // ছবির চারপাশের ডেকোরেটিভ রিং
       logoCtx.save();
-      logoCtx.translate(photoCenterX, photoCenterY);
-      logoCtx.scale(scene1Scale, scene1Scale);
+      logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+      logoCtx.scale(scene1Scale * lerpL(1.0, 0.35, bounceOutEase), scene1Scale * lerpL(1.0, 0.35, bounceOutEase));
+      logoCtx.globalAlpha = unseenAlpha;
 
-      const mintSpin = norm * Math.PI * 11;
+      const mintSpin = elapsedSec * Math.PI * 3.2;
       logoCtx.strokeStyle = LOGO_COLORS.mint;
       logoCtx.lineWidth = 14;
       logoCtx.lineCap = 'round';
@@ -1637,15 +1694,15 @@
       logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
       logoCtx.stroke();
 
-      const peachSpin = norm * Math.PI * 9;
+      const peachSpin = elapsedSec * Math.PI * 2.6;
       logoCtx.strokeStyle = LOGO_COLORS.peach;
       logoCtx.lineWidth = 16;
       logoCtx.beginPath();
       logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
       logoCtx.stroke();
 
-      const coralWave = Math.sin(norm * Math.PI * 12) * lerpL(24, 14, p);
-      const coralSwing = Math.cos(norm * Math.PI * 10) * lerpL(14, 10, p);
+      const coralWave = Math.sin(elapsedSec * Math.PI * 3.8) * lerpL(24, 14, p);
+      const coralSwing = Math.cos(elapsedSec * Math.PI * 3.2) * lerpL(14, 10, p);
       logoCtx.strokeStyle = LOGO_COLORS.coral;
       logoCtx.lineWidth = 10;
       logoCtx.beginPath();
@@ -1654,12 +1711,16 @@
       logoCtx.stroke();
       logoCtx.restore();
 
-      if (photoT > 0.005) {
+      // সার্কেল ছবি
+      if (photoZoomT > 0.005 && unseenAlpha > 0.01) {
         const r = lerpL(22, 112, p);
         logoCtx.save();
-        logoCtx.translate(photoCenterX, photoCenterY);
-        logoCtx.scale(scene1Scale * lerpL(0.32, 1.0, p), scene1Scale * lerpL(0.32, 1.0, p));
-        logoCtx.globalAlpha *= clampL(p * 1.8);
+        logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+        logoCtx.scale(
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase),
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase)
+        );
+        logoCtx.globalAlpha = clampL(p * 1.8) * unseenAlpha;
         logoCtx.beginPath();
         logoCtx.arc(0, 0, r, 0, Math.PI * 2);
         logoCtx.fillStyle = '#1e1b4b';
@@ -1680,58 +1741,56 @@
         logoCtx.restore();
       }
 
-      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, norm);
+      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
 
-      // ছবির নিচ থেকে ঠিক 0.25 ইঞ্চি (24px) নিচে প্রথম ফেসবুক লোগো ও ব্যাজ
+      // ২) ছবি আসার 0.25 সেকেন্ড পর ফেসবুক লোগো ও ব্যাজ ওপেন হবে এবং pop-3.mp3 সাউন্ড বাজবে
       const badgeHalfHeightPx = 25 * badgeScale;
       const photoBottomY = photoCenterY + photoRadiusPx;
       const fbCenterY = photoBottomY + quarterInchPx + badgeHalfHeightPx;
 
-      const fbStart = 0.12;
-      if (norm >= fbStart) {
+      if (elapsedSec >= LOGO_FB_START_SEC) {
         if (!fbPop3Played) {
           fbPop3Played = true;
           playBadgePop3Sound();
         }
-        const fbZoomT = clampL((norm - fbStart) / 0.07, 0, 1);
-        const fbMoveT = clampL((norm - (fbStart + 0.06)) / 0.10, 0, 1);
-        const fbBarScaleT = clampL((norm - (fbStart + 0.07)) / 0.11, 0, 1);
-        const fbFadeOut = 1 - clampL((norm - 0.89) / 0.10, 0, 1);
+        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.12, 0, 1);
+        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.06)) / 0.12, 0, 1);
+        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
 
         drawCenteredSocialBannerBadge({
           centerX: cx,
           centerY: fbCenterY,
           scale: badgeScale,
-          alpha: clampL(fbZoomT * 3.5) * fbFadeOut,
+          alpha: clampL(fbZoomT * 3.5) * unseenAlpha,
           zoomProgress: fbZoomT,
           moveProgress: fbMoveT,
           barScaleProgress: fbBarScaleT,
+          bounceOutProgress: unseenProgress,
           iconType: 'facebook'
         });
       }
 
-      // ফেসবুক লোগো ও ব্যাজের নিচে আরও 0.25 ইঞ্চি (24px) নিচে টুইটার লোগো ও ব্যাজ
+      // ৩) ফেসবুক ওপেন হওয়ার 0.12 সেকেন্ড পর টুইটার লোগো ও ব্যাজ ওপেন হবে এবং pop-3.mp3 সাউন্ড বাজবে
       const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
 
-      const twStart = 0.36;
-      if (norm >= twStart) {
+      if (elapsedSec >= LOGO_TW_START_SEC) {
         if (!twPop3Played) {
           twPop3Played = true;
           playBadgePop3Sound();
         }
-        const twZoomT = clampL((norm - twStart) / 0.07, 0, 1);
-        const twMoveT = clampL((norm - (twStart + 0.06)) / 0.10, 0, 1);
-        const twBarScaleT = clampL((norm - (twStart + 0.07)) / 0.11, 0, 1);
-        const twFadeOut = 1 - clampL((norm - 0.89) / 0.10, 0, 1);
+        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.12, 0, 1);
+        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.06)) / 0.12, 0, 1);
+        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
 
         drawCenteredSocialBannerBadge({
           centerX: cx,
           centerY: twCenterY,
           scale: badgeScale,
-          alpha: clampL(twZoomT * 3.5) * twFadeOut,
+          alpha: clampL(twZoomT * 3.5) * unseenAlpha,
           zoomProgress: twZoomT,
           moveProgress: twMoveT,
           barScaleProgress: twBarScaleT,
+          bounceOutProgress: unseenProgress,
           iconType: 'twitter'
         });
       }
@@ -2214,7 +2273,9 @@
         smoothFocusLat = null;
         smoothZoomLevel = null;
         firstSceneTrackingSoundPlayed = false;
+        firstSceneTrackingEnded = false;
       } else {
+        stopActiveSpeedRullingClips();
         playShortSceneTransitionSound(idx);
       }
 
@@ -2360,8 +2421,8 @@
         const tZoomInEnd = dur * 0.20;
         const tLockEnd = dur * 0.26;
         const tPanEnd = dur * 0.4833;
-        const tRadioFocusEnd = dur * 0.6667; // 10.0s (শেষ 5 সেকেন্ড শুরু)
-        const tDropStart = dur - 1.0; // 14.0s (শেষ 1 সেকেন্ড ড্রপ শুরু)
+        const tRadioFocusEnd = dur * 0.6667;
+        const tDropStart = dur - 1.0;
 
         let scaleVal = 1.18;
         let translateXpx = 0;
@@ -2382,17 +2443,15 @@
           translateYpx = -14 - p * 12;
           zAxisPx = 22 + p * 18;
         } else {
-          // শেষ ৫ সেকেন্ড (10.0s - 15.0s): জিও ম্যাপটি ১০ ডিগ্রি ডান থেকে Z পজিশনে মুভ করবে
           const last5P = easeInOutQuint(Math.min((sceneTimer - tRadioFocusEnd) / 4.0, 1));
           scaleVal = 1.44 + last5P * 0.12;
           translateXpx = last5P * 38;
           translateYpx = -26 - last5P * 14;
-          zAxisPx = 40 + last5P * 95; // Z পজিশনে মুভ
-          rotYDeg = 10.0 * last5P; // ১০ ডিগ্রি ডান
+          zAxisPx = 40 + last5P * 95;
+          rotYDeg = 10.0 * last5P;
           tiltAngleDeg = 9.5 + last5P * 2.5;
           rotZDeg = rotZDeg + last5P * 2.0;
 
-          // শেষ ১ সেকেন্ড (14.0s - 15.0s) ড্রপ করে সিন ২-তে যাবে
           if (sceneTimer > tDropStart) {
             const dropP = easeInOutQuint(Math.min((sceneTimer - tDropStart) / 1.0, 1));
             translateYpx += dropP * 240;
@@ -2420,8 +2479,7 @@
         drawGeoGoogleMapScene(ctx, width, height, sceneTimer, dur, elapsed, transformParams, delta);
       } else if (activeScene.type === 'logo') {
         const { width: w, height: h } = getStageSize();
-        const logoNorm = clampL(sceneTimer / currentSceneDuration, 0, 1);
-        drawLogoOutroScene(w * 0.5, h * 0.5, w, h, logoNorm);
+        drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
       }
 
       const isMouzaScene = activeScene.id === 'kaduti_mouza_zoom';
