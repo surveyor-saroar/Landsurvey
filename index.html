@@ -121,7 +121,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: পুরো স্ক্রিনজুড়ে জিও ম্যাপ (কোনো অংশ ফাঁকা না থাকে এমন ওভারফ্লো কভারেজ) */
+    /* সিন ১: পুরো স্ক্রিনজুড়ে জিও ম্যাপ (কোনো অংশ যাতে খালি না থাকে এমন বৃহৎ ওভারফ্লো কভারেজ) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -143,10 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -75vw;
-      top: -75vh;
-      width: 250vw;
-      height: 250vh;
+      left: -110vw;
+      top: -110vh;
+      width: 320vw;
+      height: 320vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -170,8 +170,8 @@
       pointer-events: none;
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(6, 10, 18, 0) 68%,
-        rgba(6, 10, 18, 0.28) 100%
+        rgba(6, 10, 18, 0) 70%,
+        rgba(6, 10, 18, 0.25) 100%
       );
     }
 
@@ -734,7 +734,7 @@
 
     // ==================== সিন তালিকা ও টাইমিং ====================
     // প্রথম সিন: মোট 20.0s
-    // 0.0s - 5.0s: 0.50 স্কেলে শুরুতেই সকল লেখা দেখা যাওয়ার ব্যবস্থা
+    // 0.0s - 5.0s: 0.70 স্কেলে শুরুতেই সকল লেখা দেখা যাওয়ার ব্যবস্থা
     // 5.0s - 9.0s: 3 ধাপে বড় হওয়া ও Z রোটেশন
     // 9.0s - 17.5s: ট্র্যাকিং ও 0.50 স্কেলে হালকা Z রোটেশনসহ কাদুটি দেখানো (ট্র্যাকিং শুরুর পর 1s speedrulling.mp3)
     // 17.5s - 20.0s: আস্তে আস্তে দুই ধাপে শেষ হয়ে 2য় সিনে যাওয়া
@@ -1023,7 +1023,6 @@
       ctx.fillStyle = '#071122';
       ctx.fillRect(0, 0, width, height);
 
-      // লেয়ারকে ছোট করে শুরু থেকেই সব লেখা যাতে দেখা যায়, তাই বেস জুম আরও প্রশস্ত রাখা হয়েছে
       const baseZoom = 9.25;
       const focusZoom = 13.35;
 
@@ -1085,10 +1084,10 @@
         return { x: px, y: py };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 4;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 4;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 4;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 4;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 8;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 8;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 8;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 8;
 
       const gridColors = ['rgba(0, 240, 255, 0.16)', 'rgba(255, 210, 76, 0.14)', 'rgba(52, 211, 153, 0.14)'];
 
@@ -1153,7 +1152,6 @@
       const chandinaCenterCanvasPt = projectLonLat(chandinaLon, chandinaLat);
       const bazarRadioCenterCanvasPt = projectLonLat(targetLon, targetLat);
 
-      // শুরু থেকেই চান্দিনা ও কাদুটি উভয় পয়েন্ট ও লেবেল যাতে পরিষ্কার দেখা যায়
       ctx.save();
       ctx.beginPath();
       ctx.arc(chandinaCenterCanvasPt.x, chandinaCenterCanvasPt.y, 7.5, 0, Math.PI * 2);
@@ -1169,7 +1167,6 @@
       ctx.fill();
       ctx.restore();
 
-      // ক্যানভাসের ভেতরেও উভয় স্থানের স্পষ্ট নাম ও মার্কার লেবেল আঁকা হলো যাতে শুরু থেকেই সব লেখা দেখা যায়
       const drawMapBadgeLabel = (pt, text, accent) => {
         ctx.save();
         ctx.font = '700 13px "Hind Siliguri", sans-serif';
@@ -2232,8 +2229,8 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const stageW = width * 2.5;
-      const stageH = height * 2.5;
+      const stageW = width * 3.2;
+      const stageH = height * 3.2;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2404,8 +2401,8 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
-        const stageW = width * 2.5;
-        const stageH = height * 2.5;
+        const stageW = width * 3.2;
+        const stageH = height * 3.2;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2415,32 +2412,32 @@
         const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 9.0s
         const tEndPhase1 = FIRST_SCENE_END_PHASE_1_SEC; // 17.5s
 
-        // 0.0s - 5.0s: 0.50 স্কেলে শুরুতেই সকল লেখা দেখা যাওয়ার ব্যবস্থা
-        // 5.0s - 9.0s: 3 ধাপে বড় হওয়া (0.50 -> 0.68 -> 0.85 -> 0.95) ও Z রোটেশন
+        // 0.0s - 5.0s: 0.70 স্কেলে শুরুতেই সকল লেখা দেখা যাওয়ার ব্যবস্থা
+        // 5.0s - 9.0s: 3 ধাপে বড় হওয়া (0.70 -> 0.82 -> 0.94 -> 1.06) ও Z রোটেশন
         // 9.0s - 17.5s: ট্র্যাকিং ও 0.50 স্কেলে হালকা Z রোটেশনসহ কাদুটি দেখানো
         // 17.5s - 20.0s: আস্তে আস্তে দুই ধাপে শেষ হওয়া
-        let scaleVal = 0.50;
+        let scaleVal = 0.70;
         let translateXpx = 0;
         let translateYpx = 0;
         let rotZDeg = 0;
 
         if (sceneTimer < tGrowStart) {
-          scaleVal = 0.50;
+          scaleVal = 0.70;
           rotZDeg = Math.sin((sceneTimer / tGrowStart) * Math.PI) * 5;
         } else if (sceneTimer < tTrackStart) {
           const growSpan = tTrackStart - tGrowStart; // 4.0s
           const localT = sceneTimer - tGrowStart;
           if (localT < growSpan / 3) {
             const p1 = easeInOutQuint(clampL(localT / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.50, 0.68, p1);
+            scaleVal = lerpL(0.70, 0.82, p1);
             rotZDeg = lerpL(0, 12, p1);
           } else if (localT < (growSpan * 2) / 3) {
             const p2 = easeInOutQuint(clampL((localT - growSpan / 3) / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.68, 0.85, p2);
+            scaleVal = lerpL(0.82, 0.94, p2);
             rotZDeg = lerpL(12, -14, p2);
           } else {
             const p3 = easeInOutQuint(clampL((localT - (growSpan * 2) / 3) / (growSpan / 3), 0, 1));
-            scaleVal = lerpL(0.85, 0.95, p3);
+            scaleVal = lerpL(0.94, 1.06, p3);
             rotZDeg = lerpL(-14, 8, p3);
           }
         } else if (sceneTimer < tEndPhase1) {
@@ -2478,8 +2475,8 @@
 
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
 
-        const stageOffsetX = -width * 0.75;
-        const stageOffsetY = -height * 0.75;
+        const stageOffsetX = -width * 1.1;
+        const stageOffsetY = -height * 1.1;
         const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
         const rawTop = parseFloat(geoSingleCallout.style.top || '0');
         geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
