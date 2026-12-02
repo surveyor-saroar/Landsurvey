@@ -517,7 +517,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, softweep.mp3, sequencesound.mp3, pop-3.mp3 ====================
+    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও নিজস্ব স্মুথ ট্রানজিশন ====================
     let audioCtx = null;
     let isPaused = false;
 
@@ -526,18 +526,12 @@
     bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.22;
 
-    const softSweepAudio = new Audio('softweep.mp3');
-    softSweepAudio.preload = 'auto';
-
-    const sequenceSoundAudio = new Audio('sequencesound.mp3');
-    sequenceSoundAudio.preload = 'auto';
-
     const pop3Audio = new Audio('pop-3.mp3');
     pop3Audio.preload = 'auto';
 
     const activeSoundClips = new Set();
     let bgMusicStarted = false;
-    let transitionStopTimeout = null;
+    let synthTransitionTimer = null;
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -565,15 +559,6 @@
       } catch (e) {}
     }
 
-    function stopClipSmoothly(clip) {
-      if (!clip) return;
-      try {
-        clip.pause();
-        clip.currentTime = 0;
-      } catch (e) {}
-      activeSoundClips.delete(clip);
-    }
-
     function playAudioFile(templateAudio, volume = 0.85, maxDurationMs = null) {
       if (isPaused) return null;
       try {
@@ -591,7 +576,13 @@
           });
         }
         if (maxDurationMs && maxDurationMs > 0) {
-          setTimeout(() => stopClipSmoothly(clip), maxDurationMs);
+          setTimeout(() => {
+            try {
+              clip.pause();
+              clip.currentTime = 0;
+            } catch (e) {}
+            activeSoundClips.delete(clip);
+          }, maxDurationMs);
         }
         return clip;
       } catch (e) {
@@ -629,26 +620,71 @@
       });
     }
 
-    function playMoveSweepSound() {
-      playAudioFile(softSweepAudio, 0.85);
-    }
+    // নিজস্ব স্মুথ ট্রানজিশন সাউন্ড (ভলিউম 50% কমিয়ে সর্বোচ্চ 1.5 সেকেন্ডের মধ্যে শেষ)
+    function playSmoothOutroTransition() {
+      if (isPaused) return;
+      ensureAudio();
+      if (!audioCtx) return;
 
-    // ট্রানজিশন সাউন্ড 50% কমিয়ে 1.5 সেকেন্ডের মধ্যে শেষ করা হবে
-    function playTransitionSoundCapped() {
-      if (transitionStopTimeout) {
-        clearTimeout(transitionStopTimeout);
-        transitionStopTimeout = null;
+      if (synthTransitionTimer) {
+        clearTimeout(synthTransitionTimer);
+        synthTransitionTimer = null;
       }
-      const clipA = playAudioFile(sequenceSoundAudio, 0.475, 1500);
-      const clipB = playAudioFile(softSweepAudio, 0.425, 1500);
-      transitionStopTimeout = setTimeout(() => {
-        stopClipSmoothly(clipA);
-        stopClipSmoothly(clipB);
-      }, 1500);
+
+      try {
+        const now = audioCtx.currentTime;
+        const maxSec = 1.45; // 1.5 সেকেন্ডের মধ্যে শেষ
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+
+        osc1.frequency.setValueAtTime(220, now);
+        osc1.frequency.exponentialRampToValueAtTime(520, now + 0.75);
+        osc1.frequency.exponentialRampToValueAtTime(390, now + maxSec);
+
+        osc2.frequency.setValueAtTime(330, now);
+        osc2.frequency.exponentialRampToValueAtTime(780, now + 0.8);
+        osc2.frequency.exponentialRampToValueAtTime(587, now + maxSec);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(1650, now + 0.65);
+        filter.frequency.exponentialRampToValueAtTime(420, now + maxSec);
+
+        // 50% কম ভলিউম
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + maxSec + 0.02);
+        osc2.stop(now + maxSec + 0.02);
+
+        synthTransitionTimer = setTimeout(() => {
+          try {
+            osc1.disconnect();
+            osc2.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch (e) {}
+        }, 1500);
+      } catch (e) {}
     }
 
-    function playSmoothPop3Sound() {
-      playAudioFile(pop3Audio, 0.78);
+    // শেষ সিনে দুটি ব্যাজের জন্য pop-3.mp3 সাউন্ড
+    function playBadgePop3Sound() {
+      playAudioFile(pop3Audio, 0.88);
     }
 
     // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
@@ -940,14 +976,6 @@
       return { lon: sumLon / len, lat: sumLat / len };
     }
 
-    let moveZoomInSweepPlayed = false;
-    let movePanTrackSweepPlayed = false;
-
-    function resetScene1MovementAudioFlags() {
-      moveZoomInSweepPlayed = false;
-      movePanTrackSweepPlayed = false;
-    }
-
     let smoothFocusLon = null;
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
@@ -956,10 +984,6 @@
 
     function drawGeoGoogleMapScene(ctx, width, height, sceneElapsed, sceneDuration, globalTime, transformParams, delta) {
       ctx.clearRect(0, 0, width, height);
-
-      if (sceneElapsed < 0.12) {
-        resetScene1MovementAudioFlags();
-      }
 
       const props = CHANDINA_GEOJSON_FEATURE.properties;
       const ring = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
@@ -981,19 +1005,11 @@
       let desiredZoom = 11.75;
 
       if (sceneElapsed <= tLockEnd) {
-        if (!moveZoomInSweepPlayed && sceneElapsed >= 0.04) {
-          moveZoomInSweepPlayed = true;
-          playMoveSweepSound();
-        }
         const p = easeInOutQuint(Math.min(sceneElapsed / Math.max(0.05, tZoomInEnd), 1));
         desiredZoom = 10.15 + p * 1.6;
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
       } else if (sceneElapsed <= tPanEnd) {
-        if (!movePanTrackSweepPlayed) {
-          movePanTrackSweepPlayed = true;
-          playMoveSweepSound();
-        }
         const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
@@ -1373,25 +1389,24 @@
 
       if (alpha <= 0.01) return;
 
-      const circleR = 32;
-      const barHeight = 42;
-      const fontSize = 17.5;
+      const circleR = 30;
+      const barHeight = 40;
+      const fontSize = 16.5;
 
-      // উপরে জুম হয়ে বামে যাওয়া এবং ডানদিকে ব্যানার বার বেরিয়ে আসা
-      const zoomScale = lerpL(0.45, 1.12, easeOutFastL(zoomProgress));
-      const liftY = lerpL(22, -14, easeOutFastL(zoomProgress));
-      const slideLeftX = lerpL(34, -95, easeOutFastL(zoomProgress));
+      const zEase = easeOutFastL(zoomProgress);
+      const zoomScale = lerpL(0.55, 1.06, zEase);
+      const liftY = lerpL(16, -8, zEase);
+      const slideLeftX = lerpL(22, -16, zEase);
 
       logoCtx.save();
       logoCtx.translate(anchorX + slideLeftX, anchorY + liftY);
       logoCtx.scale(scale * zoomScale, scale * zoomScale);
-      logoCtx.globalAlpha *= alpha;
+      logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
-      const fullBarWidth = circleR * 0.85 + textWidth + 32;
+      const fullBarWidth = circleR + textWidth + 30;
       const circleCenterX = 0;
-      const barLeftX = circleCenterX;
 
       const barRev = easeOutFastL(revealProgress);
       if (barRev > 0.01) {
@@ -1408,16 +1423,16 @@
 
         logoCtx.save();
         logoCtx.beginPath();
-        logoCtx.rect(barLeftX, -barHeight / 2 - 4, fullBarWidth * barRev, barHeight + 8);
+        logoCtx.rect(circleCenterX, -barHeight / 2 - 4, fullBarWidth * barRev, barHeight + 8);
         logoCtx.clip();
 
         logoCtx.fillStyle = grad;
-        logoCtx.fillRect(barLeftX, -barHeight / 2, fullBarWidth, barHeight);
+        logoCtx.fillRect(circleCenterX, -barHeight / 2, fullBarWidth, barHeight);
 
         logoCtx.fillStyle = LOGO_COLORS.ink;
         logoCtx.textAlign = 'left';
         logoCtx.textBaseline = 'middle';
-        logoCtx.fillText(BADGE_USERNAME, circleCenterX + circleR + 14, 1);
+        logoCtx.fillText(BADGE_USERNAME, circleCenterX + circleR + 12, 1);
         logoCtx.restore();
       }
 
@@ -1429,7 +1444,7 @@
       logoCtx.fill();
 
       logoCtx.strokeStyle = '#ffffff';
-      logoCtx.lineWidth = 2.5;
+      logoCtx.lineWidth = 2.4;
       logoCtx.stroke();
 
       logoCtx.beginPath();
@@ -1533,24 +1548,23 @@
         resetLogoSceneAudioFlags();
       }
 
-      const baseScale = Math.min(w / 360, h / 640) * 0.92;
+      const baseScale = Math.min(w / 420, h / 640) * 0.95;
       drawLogoBg(w, h, norm);
 
-      // সার্কেলের ভেতরের জুম-ইন দ্রুত রাখা হয়েছে (norm 0.08 থেকে 0.18 পর্যন্ত)
       let photoT = 0;
-      if (norm >= 0.08 && norm < 0.18) {
-        photoT = (norm - 0.08) / 0.10;
-      } else if (norm >= 0.18 && norm < 0.90) {
+      if (norm >= 0.06 && norm < 0.16) {
+        photoT = (norm - 0.06) / 0.10;
+      } else if (norm >= 0.16 && norm < 0.90) {
         photoT = 1;
       } else if (norm >= 0.90) {
         photoT = 1 - (norm - 0.90) / 0.10;
       }
 
       const scene1Scale = baseScale * 0.42;
-      const badgeScale = baseScale * 0.88;
+      const badgeScale = baseScale * 0.92;
       const p = easeOutFastL(photoT);
 
-      // ছবিটি বাম পাশে 0.5 ইঞ্চি (48px) দূরত্বে
+      // ছবি বাম পাশে 0.5 ইঞ্চি (48px) দূরত্বে
       const leftOffsetPx = 48 * baseScale;
       const photoCenterX = cx - leftOffsetPx;
       const photoCenterY = cy;
@@ -1621,17 +1635,17 @@
       if (norm >= fbStart) {
         if (!fbPop3Played) {
           fbPop3Played = true;
-          playSmoothPop3Sound();
+          playBadgePop3Sound();
         }
         const fbZoomT = clampL((norm - fbStart) / 0.14, 0, 1);
-        const fbRevealT = clampL((norm - (fbStart + 0.06)) / 0.16, 0, 1);
+        const fbRevealT = clampL((norm - (fbStart + 0.05)) / 0.15, 0, 1);
         const fbFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
 
         drawSocialBannerBadge({
-          anchorX: cx + 24 * baseScale,
-          anchorY: cy - 82 * baseScale,
+          anchorX: cx + 28 * baseScale,
+          anchorY: cy - 42 * baseScale,
           scale: badgeScale,
-          alpha: clampL(fbZoomT * 2.2) * fbFadeOut,
+          alpha: clampL(fbZoomT * 2.4) * fbFadeOut,
           zoomProgress: fbZoomT,
           revealProgress: fbRevealT,
           iconType: 'facebook'
@@ -1643,17 +1657,17 @@
       if (norm >= twStart) {
         if (!twPop3Played) {
           twPop3Played = true;
-          playSmoothPop3Sound();
+          playBadgePop3Sound();
         }
         const twZoomT = clampL((norm - twStart) / 0.14, 0, 1);
-        const twRevealT = clampL((norm - (twStart + 0.06)) / 0.16, 0, 1);
+        const twRevealT = clampL((norm - (twStart + 0.05)) / 0.15, 0, 1);
         const twFadeOut = 1 - clampL((norm - 0.88) / 0.10, 0, 1);
 
         drawSocialBannerBadge({
-          anchorX: cx + 24 * baseScale,
-          anchorY: cy - 8 * baseScale,
+          anchorX: cx + 28 * baseScale,
+          anchorY: cy + 36 * baseScale,
           scale: badgeScale,
-          alpha: clampL(twZoomT * 2.2) * twFadeOut,
+          alpha: clampL(twZoomT * 2.4) * twFadeOut,
           zoomProgress: twZoomT,
           revealProgress: twRevealT,
           iconType: 'twitter'
@@ -2134,7 +2148,6 @@
       }
 
       if (sc.type === 'map_geo') {
-        resetScene1MovementAudioFlags();
         smoothFocusLon = null;
         smoothFocusLat = null;
         smoothZoomLevel = null;
@@ -2142,9 +2155,7 @@
 
       if (sc.type === 'logo') {
         resetLogoSceneAudioFlags();
-        playTransitionSoundCapped();
-      } else {
-        playMoveSweepSound();
+        playSmoothOutroTransition();
       }
 
       currentSceneDuration = sc.duration;
