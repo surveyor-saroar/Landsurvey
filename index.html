@@ -132,7 +132,7 @@
       pointer-events: none;
       background: #060a12;
       overflow: hidden;
-      perspective: 1200px;
+      perspective: 1400px;
       transition: opacity 0.28s ease;
     }
 
@@ -143,9 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      left: -18vw;
+      top: -18vh;
+      width: 136vw;
+      height: 136vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -517,7 +518,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, speedrulling.mp3, pop-3.mp3 ====================
+    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও কম আওয়াজে ওপস সাউন্ড ====================
     let audioCtx = null;
     let isPaused = false;
 
@@ -525,9 +526,6 @@
     bgMusicAudio.loop = true;
     bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.22;
-
-    const speedRullingAudio = new Audio('speedrulling.mp3');
-    speedRullingAudio.preload = 'auto';
 
     const pop3Audio = new Audio('pop-3.mp3');
     pop3Audio.preload = 'auto';
@@ -562,13 +560,12 @@
       } catch (e) {}
     }
 
-    function playAudioFile(templateAudio, volume = 0.85, maxDurationMs = null, smoothFadeInMs = 0) {
+    function playAudioFile(templateAudio, volume = 0.44, maxDurationMs = null) {
       if (isPaused) return null;
       try {
         ensureAudio();
         const clip = templateAudio.cloneNode();
-        const targetVol = Math.max(0, Math.min(1, volume));
-        clip.volume = smoothFadeInMs > 0 ? 0.01 : targetVol;
+        clip.volume = Math.max(0, Math.min(1, volume));
         activeSoundClips.add(clip);
         clip.addEventListener('ended', () => {
           activeSoundClips.delete(clip);
@@ -580,28 +577,8 @@
           });
         }
 
-        let fadeTimer = null;
-        if (smoothFadeInMs > 0) {
-          const steps = 12;
-          const stepInterval = Math.max(15, smoothFadeInMs / steps);
-          let curStep = 0;
-          fadeTimer = setInterval(() => {
-            curStep += 1;
-            if (isPaused || clip.paused || clip.ended) {
-              clearInterval(fadeTimer);
-              return;
-            }
-            const progress = Math.min(curStep / steps, 1);
-            clip.volume = Math.max(0.01, targetVol * progress);
-            if (progress >= 1) {
-              clearInterval(fadeTimer);
-            }
-          }, stepInterval);
-        }
-
         if (maxDurationMs && maxDurationMs > 0) {
           setTimeout(() => {
-            if (fadeTimer) clearInterval(fadeTimer);
             try {
               clip.pause();
               clip.currentTime = 0;
@@ -613,18 +590,6 @@
       } catch (e) {
         return null;
       }
-    }
-
-    function stopActiveSpeedRullingClips() {
-      activeSoundClips.forEach((clip) => {
-        if (clip.src && clip.src.includes('speedrulling.mp3')) {
-          try {
-            clip.pause();
-            clip.currentTime = 0;
-          } catch (e) {}
-          activeSoundClips.delete(clip);
-        }
-      });
     }
 
     function pauseAllAudio() {
@@ -657,21 +622,53 @@
       });
     }
 
-    // প্রথম সিনের ট্র্যাকিংয়ের সময় speedrulling.mp3 ঠিক ট্র্যাকিং সময়কাল পর্যন্ত 50% ভলিউমে বাজবে
-    let firstSceneTrackingSoundPlayed = false;
-    let firstSceneTrackingEnded = false;
-    function playFirstSceneTrackingSound(trackingDurationSec) {
-      if (firstSceneTrackingSoundPlayed || firstSceneTrackingEnded) return;
-      firstSceneTrackingSoundPlayed = true;
-      const durationMs = Math.max(150, Math.round(trackingDurationSec * 1000));
-      playAudioFile(speedRullingAudio, 0.50, durationMs, 180);
+    // প্রথম সিনের ট্র্যাকিংয়ে কম আওয়াজে (gain ~ 0.025) স্মুথ ওপস সাউন্ড
+    let firstSceneTrackingOpsPlayed = false;
+    function playLowOpsSound() {
+      if (isPaused) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime;
+        const dur = 0.18;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(215, now);
+        osc.frequency.exponentialRampToValueAtTime(430, now + dur * 0.65);
+        osc.frequency.exponentialRampToValueAtTime(295, now + dur);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(880, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.025, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+
+        setTimeout(() => {
+          try {
+            osc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch (e) {}
+        }, 260);
+      } catch (e) {}
     }
 
-    function endFirstSceneTrackingSound() {
-      if (!firstSceneTrackingEnded) {
-        firstSceneTrackingEnded = true;
-        stopActiveSpeedRullingClips();
-      }
+    function triggerFirstSceneTrackingOpsSound() {
+      if (firstSceneTrackingOpsPlayed) return;
+      firstSceneTrackingOpsPlayed = true;
+      playLowOpsSound();
     }
 
     // প্রথম সিন ছাড়া বাকি সব সিন পরিবর্তনের সময় ছোট ও স্মুথ ট্রানজিশন সাউন্ড
@@ -736,8 +733,9 @@
       } catch (e) {}
     }
 
-    function playBadgePop3Sound() {
-      playAudioFile(pop3Audio, 0.88);
+    // শেষ সিনের সাউন্ড: 75% কমানো (~0.22), 50% কমানো (~0.44), 30% কমানো (~0.62)
+    function playBadgePop3Sound(vol = 0.44) {
+      playAudioFile(pop3Audio, vol);
     }
 
     // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
@@ -771,11 +769,11 @@
     };
 
     // ==================== সিন তালিকা ====================
-    // শেষ সিন: ছবি আসার 0.25s পর ফেসবুক -> 0.12s পর টুইটার -> 3s পর বাউন্স করে আনসিন হয়ে প্রথম সিনে ফিরে আসবে
+    // শেষ সিন: ছবি 20% ছোট হয়ে ওপেন হওয়ার 1.25s পর ফেসবুক -> 1.5s পর টুইটার -> 5.0s পর বাউন্স করে আনসিন হয়ে প্রথম সিনে যাবে
     const LOGO_PHOTO_START_SEC = 0.08;
-    const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 0.25;
-    const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 0.12;
-    const LOGO_UNSEEN_START_SEC = LOGO_TW_START_SEC + 3.0;
+    const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 1.25;
+    const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 1.5;
+    const LOGO_UNSEEN_START_SEC = LOGO_TW_START_SEC + 5.0;
     const LOGO_SCENE_DURATION_SEC = LOGO_UNSEEN_START_SEC + 0.55;
 
     const SCENES = [
@@ -986,8 +984,8 @@
       y += transformParams.ty;
       z += transformParams.tz;
 
-      const perspective = 1200;
-      const pFactor = perspective / Math.max(200, perspective - z);
+      const perspective = 1400;
+      const pFactor = perspective / Math.max(250, perspective - z);
 
       return {
         x: cx + x * pFactor,
@@ -1071,14 +1069,13 @@
         desiredLon = chandinaLon;
         desiredLat = chandinaLat;
       } else if (sceneElapsed < tPanEnd) {
-        playFirstSceneTrackingSound(trackingDurationSec);
+        triggerFirstSceneTrackingOpsSound();
 
         const p = easeInOutQuint(Math.min((sceneElapsed - tLockEnd) / trackingDurationSec, 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
         desiredZoom = 11.75 + p * 2.65;
       } else {
-        endFirstSceneTrackingSound();
         desiredLon = targetLon;
         desiredLat = targetLat;
         desiredZoom = 14.4;
@@ -1101,7 +1098,7 @@
 
       const intZoom = Math.floor(zoomLevel);
       const zoomFraction = zoomLevel - intZoom;
-      const baseSpan = Math.max(width, height) / 2.3;
+      const baseSpan = Math.max(width, height) / 2.0;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
       const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
 
@@ -1112,10 +1109,10 @@
         return { x: px, y: py };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 1;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 1;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 1;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 1;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 2;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 2;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 2;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 2;
 
       const gridColors = ['rgba(0, 240, 255, 0.16)', 'rgba(255, 210, 76, 0.14)', 'rgba(52, 211, 153, 0.14)'];
 
@@ -1128,7 +1125,7 @@
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
             ctx.globalAlpha = 1.0;
-            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 0.8, scalePxPerTile + 0.8);
+            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 1.0, scalePxPerTile + 1.0);
             ctx.restore();
           }
 
@@ -1478,7 +1475,7 @@
       const fontSize = 15.5;
 
       const zEase = easeOutFastL(zoomProgress);
-      let logoZoomScale = lerpL(0.22, 1.0, zEase);
+      const logoZoomScale = lerpL(0.22, 1.0, zEase);
 
       const mEase = easeOutFastL(moveProgress);
       const bEase = easeOutFastL(barScaleProgress);
@@ -1651,19 +1648,19 @@
 
       drawLogoBg(w, h, norm);
 
-      // টুইটার ওপেন হওয়ার 3 সেকেন্ড পর বাউন্স করে আনসিন (fade out) হয়ে প্রথম সিনে চলে যাবে
+      // টুইটার ওপেন হওয়ার 5 সেকেন্ড পর বাউন্স করে আনসিন হয়ে প্রথম সিনে চলে যাবে
       const unseenProgress = clampL((elapsedSec - LOGO_UNSEEN_START_SEC) / 0.45, 0, 1);
       const unseenAlpha = 1 - unseenProgress;
       const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
 
-      // ১) ছবিটি জুম হওয়ার সাথে সাথেই pop-3.mp3 সাউন্ড বাজবে
+      // ১) ছবিটি ২০% ছোট হয়ে ওপেন হবে এবং সাথে ৭৫% কমানো সাউন্ডে (~0.22) pop-3.mp3 বাজবে
       const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
       if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
         photoPop3Played = true;
-        playBadgePop3Sound();
+        playBadgePop3Sound(0.22);
       }
 
-      const scene1Scale = baseScale * 0.56 * 0.8; // আগের চেয়ে ২০% ছোট
+      const scene1Scale = baseScale * 0.56 * 0.8; // ২০% ছোট
       const badgeScale = baseScale * 0.92;
       const p = easeOutFastL(photoZoomT);
 
@@ -1743,7 +1740,7 @@
 
       drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
 
-      // ২) ছবি আসার 0.25 সেকেন্ড পর ফেসবুক লোগো ও ব্যাজ ওপেন হবে এবং pop-3.mp3 সাউন্ড বাজবে
+      // ২) ছবি ওপেন হওয়ার 1.25 সেকেন্ড পর ফেসবুক ব্যাজ ওপেন হবে এবং ৫০% কমানো সাউন্ডে (~0.44) pop-3.mp3 বাজবে
       const badgeHalfHeightPx = 25 * badgeScale;
       const photoBottomY = photoCenterY + photoRadiusPx;
       const fbCenterY = photoBottomY + quarterInchPx + badgeHalfHeightPx;
@@ -1751,11 +1748,11 @@
       if (elapsedSec >= LOGO_FB_START_SEC) {
         if (!fbPop3Played) {
           fbPop3Played = true;
-          playBadgePop3Sound();
+          playBadgePop3Sound(0.44);
         }
-        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.12, 0, 1);
-        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.06)) / 0.12, 0, 1);
-        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
+        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
+        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
+        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
 
         drawCenteredSocialBannerBadge({
           centerX: cx,
@@ -1770,17 +1767,17 @@
         });
       }
 
-      // ৩) ফেসবুক ওপেন হওয়ার 0.12 সেকেন্ড পর টুইটার লোগো ও ব্যাজ ওপেন হবে এবং pop-3.mp3 সাউন্ড বাজবে
+      // ৩) ফেসবুক ওপেন হওয়ার 1.5 সেকেন্ড পর টুইটার ব্যাজ ওপেন হবে এবং ৩০% কমানো সাউন্ডে (~0.62) pop-3.mp3 বাজবে
       const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
 
       if (elapsedSec >= LOGO_TW_START_SEC) {
         if (!twPop3Played) {
           twPop3Played = true;
-          playBadgePop3Sound();
+          playBadgePop3Sound(0.62);
         }
-        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.12, 0, 1);
-        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.06)) / 0.12, 0, 1);
-        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
+        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
+        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
+        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
 
         drawCenteredSocialBannerBadge({
           centerX: cx,
@@ -2242,8 +2239,10 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      geoMapCanvas.width = Math.max(1, Math.floor(width * dpr));
-      geoMapCanvas.height = Math.max(1, Math.floor(height * dpr));
+      const stageW = width * 1.36;
+      const stageH = height * 1.36;
+      geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
+      geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 
       logoCanvas.width = Math.max(1, Math.floor(width * dpr));
@@ -2272,10 +2271,8 @@
         smoothFocusLon = null;
         smoothFocusLat = null;
         smoothZoomLevel = null;
-        firstSceneTrackingSoundPlayed = false;
-        firstSceneTrackingEnded = false;
+        firstSceneTrackingOpsPlayed = false;
       } else {
-        stopActiveSpeedRullingClips();
         playShortSceneTransitionSound(idx);
       }
 
@@ -2413,6 +2410,8 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
+        const stageW = width * 1.36;
+        const stageH = height * 1.36;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2424,40 +2423,41 @@
         const tRadioFocusEnd = dur * 0.6667;
         const tDropStart = dur - 1.0;
 
-        let scaleVal = 1.18;
+        // জুম/আনজুম ও ট্রান্সফর্মের সময় যেন কোনো প্রান্তে ফাঁকা না থাকে সেজন্য পর্যাপ্ত স্কেল ও সুরক্ষিত অফসেট
+        let scaleVal = 1.04;
         let translateXpx = 0;
         let translateYpx = 0;
         let zAxisPx = 0;
-        let tiltAngleDeg = 9.5;
-        let rotYDeg = 9.5 * 0.65;
-        let rotZDeg = Math.sin(sceneTimer * 0.42) * 3.0 + (sceneTimer / dur) * 4.0;
+        let tiltAngleDeg = 6.5;
+        let rotYDeg = 6.5 * 0.55;
+        let rotZDeg = Math.sin(sceneTimer * 0.42) * 2.2 + (sceneTimer / dur) * 2.5;
 
         if (sceneTimer <= tLockEnd) {
           const p = easeInOutQuint(Math.min(sceneTimer / Math.max(0.05, tZoomInEnd), 1));
-          scaleVal = 1.14 + p * 0.16;
-          translateYpx = 28 - p * 42;
-          zAxisPx = p * 22;
+          scaleVal = 1.02 + p * 0.12;
+          translateYpx = 14 - p * 22;
+          zAxisPx = p * 14;
         } else if (sceneTimer <= tRadioFocusEnd) {
           const p = easeInOutQuint(Math.min((sceneTimer - tLockEnd) / Math.max(0.05, tPanEnd - tLockEnd), 1));
-          scaleVal = 1.30 + p * 0.14;
-          translateYpx = -14 - p * 12;
-          zAxisPx = 22 + p * 18;
+          scaleVal = 1.14 + p * 0.12;
+          translateYpx = -8 - p * 8;
+          zAxisPx = 14 + p * 12;
         } else {
           const last5P = easeInOutQuint(Math.min((sceneTimer - tRadioFocusEnd) / 4.0, 1));
-          scaleVal = 1.44 + last5P * 0.12;
-          translateXpx = last5P * 38;
-          translateYpx = -26 - last5P * 14;
-          zAxisPx = 40 + last5P * 95;
-          rotYDeg = 10.0 * last5P;
-          tiltAngleDeg = 9.5 + last5P * 2.5;
-          rotZDeg = rotZDeg + last5P * 2.0;
+          scaleVal = 1.26 + last5P * 0.10;
+          translateXpx = last5P * 20;
+          translateYpx = -14 - last5P * 8;
+          zAxisPx = 26 + last5P * 48;
+          rotYDeg = 6.5 * last5P;
+          tiltAngleDeg = 6.5 + last5P * 1.5;
+          rotZDeg = rotZDeg + last5P * 1.4;
 
           if (sceneTimer > tDropStart) {
             const dropP = easeInOutQuint(Math.min((sceneTimer - tDropStart) / 1.0, 1));
-            translateYpx += dropP * 240;
-            zAxisPx -= dropP * 160;
-            scaleVal -= dropP * 0.24;
-            tiltAngleDeg += dropP * 8.0;
+            translateYpx += dropP * 65;
+            zAxisPx -= dropP * 45;
+            scaleVal = Math.max(1.02, scaleVal - dropP * 0.14);
+            tiltAngleDeg += dropP * 4.0;
           }
         }
 
@@ -2476,7 +2476,15 @@
           `rotateX(${tiltAngleDeg.toFixed(2)}deg) rotateY(${rotYDeg.toFixed(2)}deg) rotateZ(${rotZDeg.toFixed(2)}deg) ` +
           `scale(${scaleVal.toFixed(4)})`;
 
-        drawGeoGoogleMapScene(ctx, width, height, sceneTimer, dur, elapsed, transformParams, delta);
+        drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
+
+        // কলআউট পজিশনিং মূল ভিউপোর্ট স্থানাঙ্কে রূপান্তর
+        const stageOffsetX = -width * 0.18;
+        const stageOffsetY = -height * 0.18;
+        const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
+        const rawTop = parseFloat(geoSingleCallout.style.top || '0');
+        geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
+        geoSingleCallout.style.top = `${(rawTop + stageOffsetY).toFixed(2)}px`;
       } else if (activeScene.type === 'logo') {
         const { width: w, height: h } = getStageSize();
         drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
