@@ -121,7 +121,7 @@
       pointer-events: none;
     }
 
-    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ */
+    /* সিন ১: ফুল-স্ক্রিন জিও ম্যাপ (কোনো অংশ ফাঁকা না থাকে এমন ওভারফ্লো কভারেজ) */
     #map-png-scene {
       position: absolute;
       inset: 0;
@@ -130,7 +130,7 @@
       z-index: 5;
       opacity: 0;
       pointer-events: none;
-      background: #060a12;
+      background: #071122;
       overflow: hidden;
       perspective: 1400px;
       transition: opacity 0.28s ease;
@@ -143,10 +143,10 @@
 
     #map-png-z-stage {
       position: absolute;
-      left: -24vw;
-      top: -24vh;
-      width: 148vw;
-      height: 148vh;
+      left: -35vw;
+      top: -35vh;
+      width: 170vw;
+      height: 170vh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -170,8 +170,8 @@
       pointer-events: none;
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(6, 10, 18, 0) 62%,
-        rgba(6, 10, 18, 0.42) 100%
+        rgba(6, 10, 18, 0) 65%,
+        rgba(6, 10, 18, 0.32) 100%
       );
     }
 
@@ -494,7 +494,7 @@
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/6</span>
       <span>•</span>
-      <span id="hud-time-label" class="hud-time">15.0s</span>
+      <span id="hud-time-label" class="hud-time">20.0s</span>
     </div>
 
     <div id="scene-title-wrap"></div>
@@ -518,7 +518,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও কম আওয়াজে ওপস সাউন্ড ====================
+    // ==================== অডিও সিস্টেম: backgroundmusic.mp3, pop-3.mp3 ও ops সাউন্ড ====================
     let audioCtx = null;
     let isPaused = false;
 
@@ -622,31 +622,92 @@
       });
     }
 
-    // প্রথম সিনের ট্র্যাকিং শুরুতে কম আওয়াজে (gain ~ 0.025) স্মুথ ওপস সাউন্ড
-    let firstSceneTrackingOpsPlayed = false;
-    function playLowOpsSound() {
+    // প্রথম সিনের ট্র্যাকিং শুরু (7.0s) থেকে ট্র্যাকিং শেষ (11.5s) পর্যন্ত 100% ops সাউন্ড
+    let firstSceneTrackingOpsStarted = false;
+    let firstSceneOpsNodes = null;
+
+    function startTrackingOpsSound100() {
+      if (firstSceneTrackingOpsStarted || isPaused) return;
+      firstSceneTrackingOpsStarted = true;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime;
+        const dur = 4.5; // 7.0s থেকে 11.5s ট্র্যাকিং শেষ পর্যন্ত
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.35);
+        osc.frequency.exponentialRampToValueAtTime(310, now + dur);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+
+        // 100% সিন্থেসাইজড ওপস সাউন্ড লেভেল
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(1.0, now + 0.06);
+        gain.gain.setValueAtTime(0.95, now + dur - 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+        firstSceneOpsNodes = { osc, filter, gain };
+
+        setTimeout(() => {
+          try {
+            osc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch (e) {}
+          firstSceneOpsNodes = null;
+        }, (dur + 0.1) * 1000);
+      } catch (e) {}
+    }
+
+    function stopTrackingOpsSound() {
+      if (!firstSceneOpsNodes) return;
+      try {
+        firstSceneOpsNodes.osc.stop();
+        firstSceneOpsNodes.osc.disconnect();
+        firstSceneOpsNodes.filter.disconnect();
+        firstSceneOpsNodes.gain.disconnect();
+      } catch (e) {}
+      firstSceneOpsNodes = null;
+    }
+
+    // শেষ সিনের স্ক্রলিং চলাকালীন ছোট আওয়াজে 75% ওপ সাউন্ড
+    function playSmallScrollOpsSound75() {
       if (isPaused) return;
       ensureAudio();
       if (!audioCtx) return;
 
       try {
         const now = audioCtx.currentTime;
-        const dur = 0.18;
+        const dur = 0.14;
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
 
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(215, now);
-        osc.frequency.exponentialRampToValueAtTime(430, now + dur * 0.65);
-        osc.frequency.exponentialRampToValueAtTime(295, now + dur);
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(460, now + dur * 0.7);
+        osc.frequency.exponentialRampToValueAtTime(320, now + dur);
 
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(880, now);
+        filter.frequency.setValueAtTime(950, now);
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.025, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        // 75% ভলিউমে ছোট ওপ সাউন্ড
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.75, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
         osc.connect(filter);
         filter.connect(gain);
@@ -661,14 +722,8 @@
             filter.disconnect();
             gain.disconnect();
           } catch (e) {}
-        }, 260);
+        }, 200);
       } catch (e) {}
-    }
-
-    function triggerFirstSceneTrackingOpsSound() {
-      if (firstSceneTrackingOpsPlayed) return;
-      firstSceneTrackingOpsPlayed = true;
-      playLowOpsSound();
     }
 
     // প্রথম সিন ছাড়া বাকি সব সিন পরিবর্তনের সময় ছোট ও স্মুথ ট্রানজিশন সাউন্ড
@@ -768,13 +823,18 @@
     };
 
     // ==================== সিন তালিকা ও টাইমিং ====================
-    const FIRST_SCENE_DURATION_SEC = 15.0;
-    const FIRST_SCENE_LOW_ROT_END_SEC = 5.0;
-    const FIRST_SCENE_ZOOM_OUT_START_SEC = 12.0;
+    // প্রথম সিন: মোট 20.0s (0.0s-5.0s নিচে ছোট স্কেলে রোটেড থেকে থেমে যাবে, 7.0s ট্র্যাকিং শুরু, 15.0s-17.0s জুম-আউট হয়ে নিচে নামে, বাকি 3s নিচে ড্রপ)
+    const FIRST_SCENE_DURATION_SEC = 20.0;
+    const FIRST_SCENE_STOP_ROT_SEC = 5.0;
+    const FIRST_SCENE_TRACK_START_SEC = 7.0;
+    const FIRST_SCENE_TRACK_END_SEC = 11.5;
+    const FIRST_SCENE_ZOOM_OUT_START_SEC = 15.0;
+    const FIRST_SCENE_DROP_START_SEC = 17.0;
 
-    // শেষ সিন: মোট 7.0 সেকেন্ড; ছবি (20% ছোট) -> 1.25s পর ফেসবুক -> 1.5s পর টুইটার -> বাউন্স করে আনসিন হয়ে প্রথম সিনে যাবে
+    // শেষ সিন: মোট 7.0 সেকেন্ড
     const LOGO_SCENE_DURATION_SEC = 7.0;
     const LOGO_PHOTO_START_SEC = 0.08;
+    const LOGO_SCROLL_ROLE_START_SEC = 0.42;
     const LOGO_FB_START_SEC = LOGO_PHOTO_START_SEC + 1.25;
     const LOGO_TW_START_SEC = LOGO_FB_START_SEC + 1.5;
     const LOGO_UNSEEN_START_SEC = LOGO_SCENE_DURATION_SEC - 0.52;
@@ -897,6 +957,7 @@
       if (isPaused) {
         clock.stop();
         pauseAllAudio();
+        stopTrackingOpsSound();
         if (audioCtx && audioCtx.state === 'running') {
           audioCtx.suspend().catch(() => {});
         }
@@ -958,14 +1019,6 @@
 
       x *= transformParams.scale;
       y *= transformParams.scale;
-
-      const radZ = (transformParams.rotZ * Math.PI) / 180;
-      const cosZ = Math.cos(radZ);
-      const sinZ = Math.sin(radZ);
-      const x1 = x * cosZ - y * sinZ;
-      const y1 = x * sinZ + y * cosZ;
-      x = x1;
-      y = y1;
 
       const radY = (transformParams.rotY * Math.PI) / 180;
       const cosY = Math.cos(radY);
@@ -1054,9 +1107,9 @@
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
-      const tTrackStart = FIRST_SCENE_LOW_ROT_END_SEC; // 5.0s
-      const tTrackEnd = 9.2;
-      const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 12.0s
+      const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 7.0s
+      const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 11.5s
+      const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 15.0s
       const trackingDurationSec = Math.max(0.2, tTrackEnd - tTrackStart);
 
       ctx.fillStyle = '#071122';
@@ -1071,7 +1124,7 @@
         desiredLat = chandinaLat;
         desiredZoom = 10.6;
       } else if (sceneElapsed < tTrackEnd) {
-        triggerFirstSceneTrackingOpsSound();
+        startTrackingOpsSound100();
         const p = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / trackingDurationSec, 1));
         desiredLon = chandinaLon + (targetLon - chandinaLon) * p;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * p;
@@ -1081,7 +1134,7 @@
         desiredLat = targetLat;
         desiredZoom = 14.45;
       } else {
-        const outP = easeInOutQuint(Math.min((sceneElapsed - tZoomOutStart) / Math.max(0.2, sceneDuration - tZoomOutStart), 1));
+        const outP = easeInOutQuint(Math.min((sceneElapsed - tZoomOutStart) / 2.0, 1));
         desiredLon = targetLon + (chandinaLon - targetLon) * outP;
         desiredLat = targetLat + (chandinaLat - targetLat) * outP;
         desiredZoom = 14.45 - outP * 3.85;
@@ -1104,7 +1157,7 @@
 
       const intZoom = Math.floor(zoomLevel);
       const zoomFraction = zoomLevel - intZoom;
-      const baseSpan = Math.max(width, height) / 1.85;
+      const baseSpan = Math.max(width, height) / 1.75;
       const scalePxPerTile = baseSpan * Math.pow(2, zoomFraction);
       const centerTile = lonLatToTileXY(focusLon, focusLat, intZoom);
 
@@ -1115,10 +1168,10 @@
         return { x: px, y: py };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 2;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 2;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 2;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 2;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 3;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 3;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 3;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 3;
 
       const gridColors = ['rgba(0, 240, 255, 0.16)', 'rgba(255, 210, 76, 0.14)', 'rgba(52, 211, 153, 0.14)'];
 
@@ -1131,7 +1184,7 @@
           if (tileImg.complete && tileImg.naturalWidth > 0) {
             ctx.save();
             ctx.globalAlpha = 1.0;
-            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 1.2, scalePxPerTile + 1.2);
+            ctx.drawImage(tileImg, drawX, drawY, scalePxPerTile + 1.5, scalePxPerTile + 1.5);
             ctx.restore();
           }
 
@@ -1299,6 +1352,7 @@
       birdGrey: '#9ca3af'
     };
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
+    const SCROLL_ROLE_TEXT = 'Motion Graphics Designer , Web Developer';
 
     const logoFallbackCanvas = document.createElement('canvas');
     logoFallbackCanvas.width = 320;
@@ -1368,11 +1422,13 @@
     }
 
     let photoPop3Played = false;
+    let scrollOps75Played = false;
     let fbPop3Played = false;
     let twPop3Played = false;
 
     function resetLogoSceneAudioFlags() {
       photoPop3Played = false;
+      scrollOps75Played = false;
       fbPop3Played = false;
       twPop3Played = false;
     }
@@ -1658,13 +1714,18 @@
       const unseenAlpha = 1 - unseenProgress;
       const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
 
+      // ছবি জুম হওয়ার পর 0.25 স্কেলে উপরে যাবে
       const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
       if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
         photoPop3Played = true;
         playBadgePop3Sound(0.22);
       }
 
-      const scene1Scale = baseScale * 0.56 * 0.8;
+      const upShiftT = clampL((elapsedSec - (LOGO_PHOTO_START_SEC + 0.16)) / 0.24, 0, 1);
+      const upShiftEase = easeOutFastL(upShiftT);
+      const photoScaleMultiplier = lerpL(1.0, 0.25, upShiftEase);
+
+      const scene1Scale = baseScale * 0.56 * 0.8 * photoScaleMultiplier;
       const badgeScale = baseScale * 0.92;
       const p = easeOutFastL(photoZoomT);
 
@@ -1673,9 +1734,11 @@
       const oneInchPx = 96;
       const quarterInchPx = 24;
 
-      const photoRadiusPx = 112 * scene1Scale;
+      const basePhotoRadiusPx = 112 * (baseScale * 0.56 * 0.8);
+      const currentPhotoRadiusPx = 112 * scene1Scale;
       const photoCenterX = cx;
-      const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
+      const basePhotoCenterY = titleBottomY + oneInchPx + basePhotoRadiusPx;
+      const photoCenterY = lerpL(basePhotoCenterY, titleBottomY + 28 + currentPhotoRadiusPx, upShiftEase);
 
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
@@ -1740,11 +1803,51 @@
         logoCtx.restore();
       }
 
+      // ছবি উপরে যাওয়ার পর খালি জায়গায় (ছবির নিচে) "Motion Graphics Designer , Web Developer" স্ক্রল করে এসে বসবে
+      const scrollProgress = clampL((elapsedSec - LOGO_SCROLL_ROLE_START_SEC) / 0.48, 0, 1);
+      if (scrollProgress > 0 && unseenAlpha > 0.01) {
+        if (!scrollOps75Played) {
+          scrollOps75Played = true;
+          playSmallScrollOpsSound75();
+        }
+        const sEase = easeOutFastL(scrollProgress);
+        const roleCenterY = photoCenterY + currentPhotoRadiusPx + 22;
+        const startX = cx + Math.min(w * 0.42, 240);
+        const roleX = lerpL(startX, cx, sEase);
+
+        logoCtx.save();
+        logoCtx.translate(roleX, roleCenterY + lerpL(0, -18, bounceOutEase));
+        logoCtx.scale(
+          baseScale * 0.86 * lerpL(1.0, 0.35, bounceOutEase),
+          baseScale * 0.86 * lerpL(1.0, 0.35, bounceOutEase)
+        );
+        logoCtx.globalAlpha = clampL(sEase * 1.6) * unseenAlpha;
+
+        logoCtx.font = '700 15px "Segoe UI", Roboto, system-ui, sans-serif';
+        const pillW = Math.min(logoCtx.measureText(SCROLL_ROLE_TEXT).width + 28, 420);
+        const pillH = 30;
+
+        logoCtx.fillStyle = 'rgba(9, 13, 22, 0.72)';
+        logoCtx.beginPath();
+        logoCtx.roundRect(-pillW * 0.5, -pillH * 0.5, pillW, pillH, pillH * 0.5);
+        logoCtx.fill();
+
+        logoCtx.strokeStyle = '#ffd24c';
+        logoCtx.lineWidth = 1.6;
+        logoCtx.stroke();
+
+        logoCtx.fillStyle = '#ffd24c';
+        logoCtx.textAlign = 'center';
+        logoCtx.textBaseline = 'middle';
+        logoCtx.fillText(SCROLL_ROLE_TEXT, 0, 0.5);
+        logoCtx.restore();
+      }
+
       drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
 
       const badgeHalfHeightPx = 25 * badgeScale;
-      const photoBottomY = photoCenterY + photoRadiusPx;
-      const fbCenterY = photoBottomY + quarterInchPx + badgeHalfHeightPx;
+      const roleBottomY = photoCenterY + currentPhotoRadiusPx + 22 + 16;
+      const fbCenterY = Math.max(basePhotoCenterY + basePhotoRadiusPx + quarterInchPx + badgeHalfHeightPx, roleBottomY + quarterInchPx + badgeHalfHeightPx);
 
       if (elapsedSec >= LOGO_FB_START_SEC) {
         if (!fbPop3Played) {
@@ -2239,8 +2342,8 @@
       const { width, height } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const stageW = width * 1.48;
-      const stageH = height * 1.48;
+      const stageW = width * 1.7;
+      const stageH = height * 1.7;
       geoMapCanvas.width = Math.max(1, Math.floor(stageW * dpr));
       geoMapCanvas.height = Math.max(1, Math.floor(stageH * dpr));
       geoMapCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2262,6 +2365,7 @@
       const sc = SCENES[idx];
 
       startBackgroundMusic();
+      stopTrackingOpsSound();
 
       if (withBounce) {
         triggerStageBounce();
@@ -2271,7 +2375,7 @@
         smoothFocusLon = null;
         smoothFocusLat = null;
         smoothZoomLevel = null;
-        firstSceneTrackingOpsPlayed = false;
+        firstSceneTrackingOpsStarted = false;
       } else {
         playShortSceneTransitionSound(idx);
       }
@@ -2410,53 +2514,76 @@
 
       if (activeScene.type === 'map_geo') {
         const { width, height } = getStageSize();
-        const stageW = width * 1.48;
-        const stageH = height * 1.48;
+        const stageW = width * 1.7;
+        const stageH = height * 1.7;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const ctx = geoMapCanvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const dur = currentSceneDuration; // 15.0s
-        const tLowPhaseEnd = FIRST_SCENE_LOW_ROT_END_SEC; // 5.0s
-        const tZoomInDone = 7.2;
-        const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 12.0s
+        const dur = currentSceneDuration; // 20.0s
+        const tStopRot = FIRST_SCENE_STOP_ROT_SEC; // 5.0s
+        const tTrackStart = FIRST_SCENE_TRACK_START_SEC; // 7.0s
+        const tTrackEnd = FIRST_SCENE_TRACK_END_SEC; // 11.5s
+        const tZoomOutStart = FIRST_SCENE_ZOOM_OUT_START_SEC; // 15.0s
+        const tDropStart = FIRST_SCENE_DROP_START_SEC; // 17.0s
 
-        let scaleVal = 0.88;
+        // কোনো রোটেশন নেই; শুধু 10° টিল্ট/স্কেল ডানে গিয়ে আবার নিজের অবস্থানে ফিরে আসে ও পুরো স্ক্রিন কভার করে
+        let scaleVal = 1.05;
         let translateXpx = 0;
-        let translateYpx = 52;
-        let zAxisPx = -12;
-        let tiltAngleDeg = 7.0;
-        let rotYDeg = 4.5;
-        let rotZDeg = Math.sin(sceneTimer * 0.65) * 6.5 + sceneTimer * 2.4;
+        let translateYpx = 36;
+        let zAxisPx = -8;
+        let tiltAngleDeg = 0;
+        let rotYDeg = 0;
 
-        if (sceneTimer < tLowPhaseEnd) {
-          const lowWave = Math.sin(sceneTimer * 0.85);
-          scaleVal = 0.84 + lowWave * 0.025;
-          translateXpx = Math.cos(sceneTimer * 0.55) * 14;
-          translateYpx = 58 + lowWave * 8;
-          zAxisPx = -16;
-          tiltAngleDeg = 7.5;
-          rotYDeg = 5.0;
-          rotZDeg = sceneTimer * 9.5;
+        if (sceneTimer < tStopRot) {
+          // 0.0s - 5.0s: নিচে ছোট স্কেলে ডানে গিয়ে আবার নিজের অবস্থানে ফিরে থেমে যাবে
+          const p = clampL(sceneTimer / tStopRot, 0, 1);
+          const rightSwing = Math.sin(p * Math.PI);
+          scaleVal = lerpL(0.95, 1.03, p);
+          translateXpx = rightSwing * 28;
+          translateYpx = lerpL(52, 32, p);
+          tiltAngleDeg = rightSwing * 10;
+          rotYDeg = rightSwing * 10;
+        } else if (sceneTimer < tTrackStart) {
+          // 5.0s - 7.0s: থেমে থাকা অবস্থায় স্থির ও ডানে 10° স্কেল রেসপন্স
+          const p = clampL((sceneTimer - tStopRot) / (tTrackStart - tStopRot), 0, 1);
+          const rightPulse = Math.sin(p * Math.PI);
+          scaleVal = 1.03;
+          translateXpx = rightPulse * 18;
+          translateYpx = 32;
+          tiltAngleDeg = rightPulse * 10;
+          rotYDeg = rightPulse * 10;
         } else if (sceneTimer < tZoomOutStart) {
-          const upP = easeInOutQuint(Math.min((sceneTimer - tLowPhaseEnd) / Math.max(0.2, tZoomInDone - tLowPhaseEnd), 1));
-          const gentleFloat = Math.sin((sceneTimer - tLowPhaseEnd) * 0.9);
-          scaleVal = lerpL(0.86, 1.18, upP) + gentleFloat * 0.015;
-          translateXpx = lerpL(0, -14, upP) + Math.cos(sceneTimer * 0.5) * 8;
-          translateYpx = lerpL(58, -36, upP) + gentleFloat * 6;
-          zAxisPx = lerpL(-16, 26, upP);
-          tiltAngleDeg = lerpL(7.5, 5.5, upP);
-          rotYDeg = lerpL(5.0, -4.0, upP);
-          rotZDeg = 47.5 + (sceneTimer - tLowPhaseEnd) * 4.2 + gentleFloat * 2.5;
+          // 7.0s ট্র্যাকিং শুরু -> জুম-ইন হয়ে উপরে আসে ও 10° স্কেলে ডানে গিয়ে ফিরে আসে
+          const upP = easeInOutQuint(clampL((sceneTimer - tTrackStart) / (tTrackEnd - tTrackStart), 0, 1));
+          const swayPhase = clampL((sceneTimer - tTrackStart) / (tZoomOutStart - tTrackStart), 0, 1);
+          const rightBack = Math.sin(swayPhase * Math.PI);
+          scaleVal = lerpL(1.03, 1.24, upP);
+          translateXpx = rightBack * 26;
+          translateYpx = lerpL(32, -26, upP);
+          zAxisPx = lerpL(-8, 22, upP);
+          tiltAngleDeg = rightBack * 10;
+          rotYDeg = rightBack * 10;
+        } else if (sceneTimer < tDropStart) {
+          // 15.0s - 17.0s: জুম-আউট হয়ে নিচে নামে
+          const outP = easeInOutQuint(clampL((sceneTimer - tZoomOutStart) / (tDropStart - tZoomOutStart), 0, 1));
+          const rightBack = Math.sin(outP * Math.PI);
+          scaleVal = lerpL(1.24, 1.02, outP);
+          translateXpx = rightBack * 22;
+          translateYpx = lerpL(-26, 36, outP);
+          zAxisPx = lerpL(22, -10, outP);
+          tiltAngleDeg = rightBack * 10;
+          rotYDeg = rightBack * 10;
         } else {
-          const outP = easeInOutQuint(Math.min((sceneTimer - tZoomOutStart) / Math.max(0.2, dur - tZoomOutStart), 1));
-          scaleVal = lerpL(1.18, 0.86, outP);
-          translateXpx = lerpL(-14, 12, outP);
-          translateYpx = lerpL(-36, 56, outP);
-          zAxisPx = lerpL(26, -14, outP);
-          tiltAngleDeg = lerpL(5.5, 7.5, outP);
-          rotYDeg = lerpL(-4.0, 5.0, outP);
-          rotZDeg = 76.9 + (sceneTimer - tZoomOutStart) * 9.0;
+          // 17.0s - 20.0s (বাকি 3 সেকেন্ড): নিচে ড্রপ দেবে, ডানে 10° গিয়ে আবার নিজের অবস্থানে ফিরে আসবে
+          const dropP = easeInOutQuint(clampL((sceneTimer - tDropStart) / Math.max(0.2, dur - tDropStart), 0, 1));
+          const rightBack = Math.sin(dropP * Math.PI);
+          scaleVal = lerpL(1.02, 1.06, dropP);
+          translateXpx = rightBack * 24;
+          translateYpx = lerpL(36, 68, dropP);
+          zAxisPx = lerpL(-10, -24, dropP);
+          tiltAngleDeg = rightBack * 10;
+          rotYDeg = rightBack * 10;
         }
 
         const transformParams = {
@@ -2465,19 +2592,19 @@
           tz: zAxisPx,
           rotX: tiltAngleDeg,
           rotY: rotYDeg,
-          rotZ: rotZDeg,
+          rotZ: 0,
           scale: scaleVal
         };
 
         mapPngZStage.style.transform =
           `translate3d(${translateXpx.toFixed(2)}px, ${translateYpx.toFixed(2)}px, ${zAxisPx.toFixed(2)}px) ` +
-          `rotateX(${tiltAngleDeg.toFixed(2)}deg) rotateY(${rotYDeg.toFixed(2)}deg) rotateZ(${rotZDeg.toFixed(2)}deg) ` +
+          `rotateX(${tiltAngleDeg.toFixed(2)}deg) rotateY(${rotYDeg.toFixed(2)}deg) ` +
           `scale(${scaleVal.toFixed(4)})`;
 
         drawGeoGoogleMapScene(ctx, stageW, stageH, sceneTimer, dur, elapsed, transformParams, delta);
 
-        const stageOffsetX = -width * 0.24;
-        const stageOffsetY = -height * 0.24;
+        const stageOffsetX = -width * 0.35;
+        const stageOffsetY = -height * 0.35;
         const rawLeft = parseFloat(geoSingleCallout.style.left || '0');
         const rawTop = parseFloat(geoSingleCallout.style.top || '0');
         geoSingleCallout.style.left = `${(rawLeft + stageOffsetX).toFixed(2)}px`;
