@@ -36,6 +36,7 @@
       position: relative;
     }
 
+    /* পুরো স্ক্রিনজুড়ে 64px x 64px বর্গাকার সায়ান গ্রাফ গ্রিড ও রেডিয়াল গ্রেডিয়েন্ট */
     #full-bg {
       position: fixed;
       inset: 0;
@@ -49,6 +50,15 @@
       z-index: 0;
       pointer-events: none;
       transition: background 0.35s ease;
+    }
+
+    /* সিন ৩-এ 2x2 ইঞ্চি (192px) স্ক্রিনজুড়ে বর্গ গ্রিড ওভারলে */
+    #full-bg.mouza-2x2-grid {
+      background:
+        repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.16) 0 1.5px, transparent 1.5px 192px),
+        repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.16) 0 1.5px, transparent 1.5px 192px),
+        radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
+      background-size: 192px 192px, 192px 192px, 100% 100%;
     }
 
     #reel-stage {
@@ -72,7 +82,7 @@
       100% { transform: scale(1); }
     }
 
-    /* ==================== উপরের সার্চ বার / HUD + সারোয়ার সার্কেল অ্যাভাটার ==================== */
+    /* ==================== উপরের HUD বার + সারোয়ার সার্কেল অ্যাভাটার ==================== */
     #scene-hud {
       position: absolute;
       top: 14px;
@@ -713,18 +723,18 @@
       } catch (e) {}
     }
 
-    function playBoostedWhooshTransition(sceneIndex) {
+    function playBoostedWhooshTransition(sceneIndex, volScale = 1.75) {
       if (isPaused) return;
 
       if (whooshAudio) {
         try {
           ensureAudio();
           const clip = whooshAudio.cloneNode();
-          clip.volume = 1.0;
+          clip.volume = Math.min(1.0, 0.95 * (volScale / 1.75));
           if (audioCtx && typeof audioCtx.createMediaElementSource === 'function') {
             const srcNode = audioCtx.createMediaElementSource(clip);
             const boostGain = audioCtx.createGain();
-            boostGain.gain.value = 1.75;
+            boostGain.gain.value = volScale;
             srcNode.connect(boostGain);
             boostGain.connect(audioCtx.destination);
           }
@@ -763,8 +773,9 @@
         bandpass.frequency.exponentialRampToValueAtTime(340, now + maxSec);
 
         const whooshGain = audioCtx.createGain();
+        const peakGain = 0.24 * Math.min(1.0, volScale / 1.75);
         whooshGain.gain.setValueAtTime(0.001, now);
-        whooshGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
+        whooshGain.gain.linearRampToValueAtTime(peakGain, now + 0.14);
         whooshGain.gain.exponentialRampToValueAtTime(0.001, now + maxSec);
 
         noise.connect(bandpass);
@@ -844,12 +855,8 @@
     const FIRST_SCENE_TRACK_END_SEC = 11.5;
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
-    // শেষ সিনে টাইমিং (মোট ১০ সেকেন্ড):
-    // ১) ছবি জুম-ইন (নিচে কোনো লেখা নেই)
-    // ২) ফেসবুক ও টুইটার আইকন জুম-ইন -> ব্যাজবার বের হয়ে ডানদিকে এক্সপান্ড
-    // ৩) ৩টি কার্ড ক্রমান্বয়ে সাউন্ডসহ আসবে
-    // মাউস টাচ -> নিচের আইটেম ৫০% ঝাপসা হয়ে নিচে যাবে -> উপরে জুম হয়ে Follow বাটন -> ক্লিক -> ৩ সেকেন্ড পর বাউন্স ও ড্রপডাউন হয়ে ১ম সিনে
-    const LOGO_SCENE_DURATION_SEC = 10.0;
+    // সিন ৭ টাইমিং (মোট ১২.০ সেকেন্ড)
+    const LOGO_SCENE_DURATION_SEC = 12.0;
     const LOGO_PHOTO_START_SEC = 0.20;
     const LOGO_FB_START_SEC = 0.72;
     const LOGO_TW_START_SEC = 1.18;
@@ -860,7 +867,7 @@
     const LOGO_TOUCH_END_SEC = 4.35;
     const LOGO_FOLLOW_SHOW_SEC = 4.48;
     const LOGO_FOLLOW_CLICK_SEC = 5.10;
-    const LOGO_BOUNCE_DOWN_START_SEC = LOGO_FOLLOW_CLICK_SEC + 3.0; // ক্লিক করার ৩ সেকেন্ড পর (8.10s) বাউন্স ও ড্রপডাউন
+    const LOGO_BOUNCE_DOWN_START_SEC = 8.10;
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -880,7 +887,7 @@
       },
       {
         id: 'aerial_imagery',
-        shortName: 'UAV ড্রোন',
+        shortName: 'UAV সার্ভে ড্রোন (svg)',
         duration: 6.5,
         nextSceneIdx: 2,
         type: '3d',
@@ -888,7 +895,7 @@
         camPos: [4.9, 3.8, 4.9],
         target: [0, 0.4, 0],
         lerpSpeed: 0.06,
-        calloutLabel: 'UAV সার্ভে ড্রোন',
+        calloutLabel: 'UAV সার্ভে ড্রোন (svg)',
         headlineText: 'ড্রোন ও UAV থেকে Aerial Imagery',
         voiceoverSentence: 'ড্রোন থেকে হাই-রেজ ভিউ'
       },
@@ -922,7 +929,7 @@
       },
       {
         id: 'scanner_3d',
-        shortName: '3D Scanners',
+        shortName: '3D Scanners (svg)',
         duration: 4.5,
         nextSceneIdx: 5,
         type: '3d',
@@ -930,7 +937,7 @@
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
         lerpSpeed: 0.06,
-        calloutLabel: '3D লেজার স্ক্যানার',
+        calloutLabel: '3D লেজার স্ক্যানার (svg)',
         headlineText: 'লেজার স্ক্যানিংয়ে 3D Scanners',
         voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা'
       },
@@ -1214,7 +1221,7 @@
       ctx.fillStyle = '#0d1b2a';
       ctx.fillRect(0, 0, 1024, 1024);
 
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.24)';
       ctx.lineWidth = 2;
       for (let i = 0; i <= 1024; i += 64) {
         ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
@@ -1223,10 +1230,10 @@
 
       const plotCols = 5;
       const plotRows = 4;
-      const cellW = 720 / plotCols;
-      const cellH = 560 / plotRows;
-      const startX = 152;
-      const startY = 232;
+      const cellW = 740 / plotCols;
+      const cellH = 580 / plotRows;
+      const startX = 142;
+      const startY = 222;
       let plotNo = 120;
 
       for (let r = 0; r < plotRows; r++) {
@@ -1239,18 +1246,20 @@
           ctx.lineWidth = 2.5;
           ctx.strokeRect(px + 2, py + 2, cellW - 4, cellH - 4);
 
+          const labelText = plotNo >= 139 ? `দাগ ${plotNo}–৫০০…` : `দাগ ${plotNo}`;
+          plotNo++;
           ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 22px "Hind Siliguri", sans-serif';
+          ctx.font = '700 20px "Hind Siliguri", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`দাগ ${plotNo++}`, px + cellW * 0.5, py + cellH * 0.56);
+          ctx.fillText(labelText, px + cellW * 0.5, py + cellH * 0.56);
         }
       }
 
       ctx.save();
-      ctx.fillStyle = 'rgba(247, 175, 114, 0.52)';
-      ctx.font = '700 48px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(247, 175, 114, 0.58)';
+      ctx.font = '700 46px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('মৌজা : কাদুটি', 512, 130);
+      ctx.fillText('মৌজা : কাদুটি (১২০–৫০০…)', 512, 128);
       ctx.restore();
 
       const tex = new THREE.CanvasTexture(c);
@@ -1270,6 +1279,61 @@
     mouzaGround.receiveShadow = true;
     surveyGroup.add(mouzaGround);
 
+    function createDroneSvgTexture() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="256" height="192" viewBox="0 0 256 192">
+          <line x1="128" y1="96" x2="54" y2="52" stroke="#5ce5be" stroke-width="6" stroke-linecap="round"/>
+          <line x1="128" y1="96" x2="202" y2="52" stroke="#5ce5be" stroke-width="6" stroke-linecap="round"/>
+          <line x1="128" y1="96" x2="54" y2="140" stroke="#5ce5be" stroke-width="6" stroke-linecap="round"/>
+          <line x1="128" y1="96" x2="202" y2="140" stroke="#5ce5be" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="54" cy="52" rx="32" ry="7" fill="none" stroke="#22d3ee" stroke-width="4"/>
+          <ellipse cx="202" cy="52" rx="32" ry="7" fill="none" stroke="#22d3ee" stroke-width="4"/>
+          <ellipse cx="54" cy="140" rx="32" ry="7" fill="none" stroke="#22d3ee" stroke-width="4"/>
+          <ellipse cx="202" cy="140" rx="32" ry="7" fill="none" stroke="#22d3ee" stroke-width="4"/>
+          <rect x="92" y="76" width="72" height="40" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-width="3"/>
+          <circle cx="128" cy="122" r="14" fill="#0f172a" stroke="#5ce5be" stroke-width="3"/>
+          <circle cx="128" cy="122" r="6" fill="#22d3ee"/>
+        </svg>`;
+      const img = new Image();
+      const tex = new THREE.CanvasTexture(document.createElement('canvas'));
+      const c = tex.image;
+      c.width = 256;
+      c.height = 192;
+      img.onload = () => {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        tex.needsUpdate = true;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+      return tex;
+    }
+
+    function createScannerSvgTexture() {
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+          <rect x="74" y="138" width="72" height="18" rx="6" fill="#334155" stroke="#5ce5be" stroke-width="3"/>
+          <rect x="78" y="64" width="64" height="72" rx="14" fill="#f7af72" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="136" cy="96" r="11" fill="#0f172a" stroke="#5ce5be" stroke-width="3"/>
+          <circle cx="136" cy="96" r="5" fill="#5ce5be"/>
+          <line x1="147" y1="96" x2="206" y2="62" stroke="#5ce5be" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/>
+          <line x1="147" y1="96" x2="206" y2="132" stroke="#22d3ee" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+        </svg>`;
+      const img = new Image();
+      const tex = new THREE.CanvasTexture(document.createElement('canvas'));
+      const c = tex.image;
+      c.width = 220;
+      c.height = 220;
+      img.onload = () => {
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        tex.needsUpdate = true;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+      return tex;
+    }
+
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0, 2.2, 0);
     surveyGroup.add(droneGroup);
@@ -1287,6 +1351,13 @@
     );
     droneTopStripe.position.set(0, 0.105, 0);
     droneGroup.add(droneTopStripe);
+
+    const droneSvgSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: createDroneSvgTexture(), transparent: true, opacity: 0.96 })
+    );
+    droneSvgSprite.scale.set(1.15, 0.86, 1);
+    droneSvgSprite.position.set(0, 0.48, 0);
+    droneGroup.add(droneSvgSprite);
 
     const droneGimbal = new THREE.Mesh(
       new THREE.SphereGeometry(0.14, 20, 16),
@@ -1353,25 +1424,15 @@
     scannerGroup.position.set(-1.65, 0, -1.25);
     surveyGroup.add(scannerGroup);
 
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 });
-    for (let i = 0; i < 3; i++) {
-      const angle = (i * Math.PI * 2) / 3;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 1.05, 10), legMat);
-      leg.position.set(Math.cos(angle) * 0.22, 0.5, Math.sin(angle) * 0.22);
-      leg.rotation.z = -Math.cos(angle) * 0.22;
-      leg.rotation.x = Math.sin(angle) * 0.22;
-      scannerGroup.add(leg);
-    }
-
     const scannerBase = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.2, 0.12, 24),
       new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
     );
-    scannerBase.position.set(0, 0.98, 0);
+    scannerBase.position.set(0, 0.22, 0);
     scannerGroup.add(scannerBase);
 
     const scannerHead = new THREE.Group();
-    scannerHead.position.set(0, 1.18, 0);
+    scannerHead.position.set(0, 0.44, 0);
     scannerGroup.add(scannerHead);
 
     const scannerBodyMesh = new THREE.Mesh(
@@ -1394,6 +1455,13 @@
     laserBeamLine.rotation.z = -Math.PI / 2.4;
     laserBeamLine.position.set(0.72, -0.35, 0);
     scannerHead.add(laserBeamLine);
+
+    const scannerSvgSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: createScannerSvgTexture(), transparent: true, opacity: 0.96 })
+    );
+    scannerSvgSprite.scale.set(0.95, 0.95, 1);
+    scannerSvgSprite.position.set(0, 1.05, 0);
+    scannerGroup.add(scannerSvgSprite);
 
     const pointCount = 900;
     const pointPositions = new Float32Array(pointCount * 3);
@@ -1459,17 +1527,15 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো ও প্রোফাইল আউট্রো (১০ সেকেন্ড) ====================
+    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো ও প্রোফাইল আউট্রো (১২.০ সেকেন্ড) ====================
     let followClickedPlayed = false;
     let bounceDownWhooshPlayed = false;
     let touchedItemFlags = [false, false, false, false, false, false];
-    let itemEntranceSoundPlayed = [false, false, false, false, false, false];
 
     function resetLogoOutroFlags() {
       followClickedPlayed = false;
       bounceDownWhooshPlayed = false;
       touchedItemFlags = [false, false, false, false, false, false];
-      itemEntranceSoundPlayed = [false, false, false, false, false, false];
     }
 
     function resizeLogoCanvas() {
@@ -1489,7 +1555,7 @@
     function drawSquareGraphGrid(ctx, w, h) {
       const step = 64;
       ctx.save();
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.09)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
       ctx.lineWidth = 1;
       for (let x = 0; x <= w; x += step) {
         ctx.beginPath();
@@ -1536,7 +1602,6 @@
       ctx.restore();
     }
 
-    // ফেসবুক (f) আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
     function drawFacebookBannerBadge(ctx, x, y, zoomScale, expandP, active = false) {
       ctx.save();
       ctx.translate(x, y);
@@ -1583,7 +1648,6 @@
       ctx.restore();
     }
 
-    // টুইটার পাখি আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
     function drawTwitterBirdBannerBadge(ctx, x, y, zoomScale, expandP, active = false) {
       ctx.save();
       ctx.translate(x, y);
@@ -1686,14 +1750,14 @@
       const cx = w * 0.5;
       const cy = h * 0.5;
 
-      // ফলো বাটনে ক্লিক করার ৩ সেকেন্ড পর বাউন্স হয়ে ড্রপডাউন হয়ে প্রথম সিনে যাবে
+      // ৮.১০ সেকেন্ড থেকে বাউন্স ও ড্রপ-ডাউন হয়ে ১ম সিনে যাওয়ার অ্যানিমেশন + হালকা হুশ সাউন্ড
       const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_DOWN_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_DOWN_START_SEC));
       let bounceDownY = 0;
       let bounceExitAlpha = 1;
       if (bounceT > 0) {
         if (!bounceDownWhooshPlayed) {
           bounceDownWhooshPlayed = true;
-          playBoostedWhooshTransition(0);
+          playBoostedWhooshTransition(0, 0.65);
         }
         if (bounceT < 0.24) {
           const upP = bounceT / 0.24;
@@ -1705,39 +1769,39 @@
         }
       }
 
-      // মাউস টাচ শেষ হলে নিচের আইটেমগুলো 50% opacity-তে হালকা ঝাপসা হয়ে নিচে যাবে
+      // মাউস টাচ শেষ হলে নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হয়ে নিচে অপেক্ষা করবে (অ্যানিমেশন শেষ না হওয়া পর্যন্ত)
       const dimAfterTouchP = smoothstep(LOGO_TOUCH_END_SEC - 0.15, LOGO_TOUCH_END_SEC + 0.15, elapsedSec);
       const itemsOpacityAfterTouch = 1 - 0.5 * dimAfterTouchP;
-      const lowerWaitDropY = 20 * dimAfterTouchP;
+      const lowerWaitDropY = 22 * dimAfterTouchP;
 
-      const baseCardW = Math.min(340, w * 0.76);
+      const maxWidthRef = Math.min(420, w * 0.85);
       const cardH = 44;
 
-      const photoCenter = { x: cx, y: cy - 88 + lowerWaitDropY + bounceDownY };
-      const fbCenter = { x: cx - 102, y: cy - 22 + lowerWaitDropY + bounceDownY };
-      const twCenter = { x: cx - 102, y: cy + 28 + lowerWaitDropY + bounceDownY };
+      const photoCenter = { x: cx, y: cy - 86 + lowerWaitDropY + bounceDownY };
+      const fbCenter = { x: cx - 102, y: cy - 20 + lowerWaitDropY + bounceDownY };
+      const twCenter = { x: cx - 102, y: cy + 30 + lowerWaitDropY + bounceDownY };
 
       const cardSpecs = [
         {
           start: LOGO_CARD1_START_SEC,
-          w: baseCardW,
-          y: cy + 68 + lowerWaitDropY + bounceDownY,
+          w: maxWidthRef * 0.80,
+          y: cy + 72 + lowerWaitDropY + bounceDownY,
           label: 'Graphics Designer',
           accent: '#22d3ee',
           hasPhoto: true
         },
         {
           start: LOGO_CARD2_START_SEC,
-          w: baseCardW * 0.88,
-          y: cy + 120 + lowerWaitDropY + bounceDownY,
+          w: maxWidthRef * 0.75,
+          y: cy + 124 + lowerWaitDropY + bounceDownY,
           label: 'Web developer',
           accent: '#5ce5be',
           hasPhoto: false
         },
         {
           start: LOGO_CARD3_START_SEC,
-          w: baseCardW * 0.77,
-          y: cy + 172 + lowerWaitDropY + bounceDownY,
+          w: maxWidthRef * 0.70,
+          y: cy + 176 + lowerWaitDropY + bounceDownY,
           label: 'Land Surveyor',
           accent: '#f7af72',
           hasPhoto: false
@@ -1769,18 +1833,13 @@
         activeTouchIdx = Math.round(segFloat);
         if (!touchedItemFlags[activeTouchIdx]) {
           touchedItemFlags[activeTouchIdx] = true;
-          playBadgePop3Sound(0.28);
+          playBadgePop3Sound(0.24);
         }
       }
 
-      // ১) প্রথমে আপনার ছবি জুম-ইন হবে (ছবির নিচে কোনো লেখা থাকবে না)
       const photoP = clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.45);
       const photoZoom = 0.25 + 0.75 * easeOutBack(photoP);
       if (elapsedSec >= LOGO_PHOTO_START_SEC) {
-        if (!itemEntranceSoundPlayed[0]) {
-          itemEntranceSoundPlayed[0] = true;
-          playBadgePop3Sound(0.36);
-        }
         const isTouched = activeTouchIdx === 0;
         const r = 46 * photoZoom * (isTouched ? 1.08 : 1);
         logoOutroCtx.save();
@@ -1789,15 +1848,10 @@
         logoOutroCtx.restore();
       }
 
-      // ২) ফেসবুক আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
       const fbP = clamp01((elapsedSec - LOGO_FB_START_SEC) / 0.32);
       const fbZoom = 0.25 + 0.75 * easeOutBack(fbP);
       const fbExpand = smoothstep(LOGO_FB_START_SEC + 0.16, LOGO_FB_START_SEC + 0.56, elapsedSec);
       if (elapsedSec >= LOGO_FB_START_SEC) {
-        if (!itemEntranceSoundPlayed[1]) {
-          itemEntranceSoundPlayed[1] = true;
-          playBadgePop3Sound(0.34);
-        }
         const isTouched = activeTouchIdx === 1;
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(fbP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
@@ -1812,15 +1866,10 @@
         logoOutroCtx.restore();
       }
 
-      // ২) টুইটার পাখি আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
       const twP = clamp01((elapsedSec - LOGO_TW_START_SEC) / 0.32);
       const twZoom = 0.25 + 0.75 * easeOutBack(twP);
       const twExpand = smoothstep(LOGO_TW_START_SEC + 0.16, LOGO_TW_START_SEC + 0.56, elapsedSec);
       if (elapsedSec >= LOGO_TW_START_SEC) {
-        if (!itemEntranceSoundPlayed[2]) {
-          itemEntranceSoundPlayed[2] = true;
-          playBadgePop3Sound(0.34);
-        }
         const isTouched = activeTouchIdx === 2;
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(twP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
@@ -1835,14 +1884,9 @@
         logoOutroCtx.restore();
       }
 
-      // ৩) তিনটি কার্ড ক্রমান্বয়ে সাউন্ডসহ আসবে
       cardSpecs.forEach((c, idx) => {
         if (elapsedSec < c.start) return;
         const soundSlot = idx + 3;
-        if (!itemEntranceSoundPlayed[soundSlot]) {
-          itemEntranceSoundPlayed[soundSlot] = true;
-          playBadgePop3Sound(0.34);
-        }
         const p = clamp01((elapsedSec - c.start) / 0.35);
         const popScale = easeOutBack(p);
         const isTouched = activeTouchIdx === soundSlot;
@@ -1880,7 +1924,6 @@
         logoOutroCtx.restore();
       });
 
-      // উপরে জুম হয়ে আসবে Follow বাটন -> মাউস ক্লিক -> সাউন্ড ও ডানদিকে চেকমার্ক
       const followShowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_SHOW_SEC + 0.32, elapsedSec);
       const followZoom = 0.25 + 0.75 * easeOutBack(followShowP);
       const isFollowClicked = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
@@ -1888,13 +1931,13 @@
 
       if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickedPlayed) {
         followClickedPlayed = true;
-        playBadgePop3Sound(0.75);
+        playBadgePop3Sound(0.78);
       }
 
-      const followBtnW = 200;
-      const followBtnH = 48;
+      const followBtnW = 204;
+      const followBtnH = 50;
       const followBtnX = cx - followBtnW * 0.5;
-      const followBtnY = cy - 178 + bounceDownY;
+      const followBtnY = cy - 48 + bounceDownY;
 
       if (followShowP > 0.01) {
         logoOutroCtx.save();
@@ -1905,8 +1948,8 @@
         logoOutroCtx.scale(btnScale, btnScale);
         logoOutroCtx.translate(-cx, -(followBtnY + followBtnH * 0.5 - floatLift));
 
-        logoOutroCtx.shadowColor = 'rgba(34, 211, 238, 0.65)';
-        logoOutroCtx.shadowBlur = 22;
+        logoOutroCtx.shadowColor = 'rgba(34, 211, 238, 0.7)';
+        logoOutroCtx.shadowBlur = 24;
         logoOutroCtx.fillStyle = isFollowClicked ? '#5ce5be' : '#22d3ee';
         logoOutroCtx.beginPath();
         logoOutroCtx.roundRect(followBtnX, followBtnY, followBtnW, followBtnH, 999);
@@ -1922,14 +1965,13 @@
         logoOutroCtx.textAlign = 'center';
         logoOutroCtx.textBaseline = 'middle';
         logoOutroCtx.fillText(
-          isFollowClicked ? 'Follow  ✓' : '+ Follow',
+          isFollowClicked ? 'Follow  ✓' : 'Follow',
           cx,
           followBtnY + followBtnH * 0.5 + 1
         );
         logoOutroCtx.restore();
       }
 
-      // মাউস কার্সর
       if (elapsedSec > LOGO_TOUCH_END_SEC) {
         const lastWp = waypoints[waypoints.length - 1];
         const moveToFollowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_CLICK_SEC, elapsedSec);
@@ -2033,6 +2075,11 @@
       }
 
       const sceneObj = SCENES[currentSceneIdx];
+
+      if (fullBgEl) {
+        fullBgEl.classList.toggle('mouza-2x2-grid', sceneObj.id === 'kaduti_mouza_zoom');
+      }
+
       renderSceneHeadline(sceneObj);
       renderCallout(sceneObj);
       updateCaptionByElapsed(sceneObj, 0);
@@ -2061,8 +2108,8 @@
         stage.classList.add('bounce-switch');
       }
 
-      if (prevIdx !== nextIdx) {
-        playBoostedWhooshTransition(nextIdx);
+      if (prevIdx !== nextIdx && !(prevIdx === SCENES.length - 1 && nextIdx === 0)) {
+        playBoostedWhooshTransition(nextIdx, 1.75);
       }
     }
 
@@ -2134,4 +2181,4 @@
     requestAnimationFrame(animate);
   </script>
 </body>
-</html
+</html>
