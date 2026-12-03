@@ -704,7 +704,7 @@
       } catch (e) {}
     }
 
-    // ==================== ১. প্রথম সিন: স্ট্রিট জিওম্যাপ (অতিরিক্ত কোনো নাম নেই) ====================
+    // ==================== ১. প্রথম সিন: স্ট্রিট জিওম্যাপ ====================
     const mapTileCache = new Map();
     function getMapTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -766,11 +766,14 @@
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
     const LOGO_SCENE_DURATION_SEC = 7.0;
     const LOGO_PHOTO_START_SEC = 0.25;
-    const LOGO_FB_START_SEC = 1.15;
-    const LOGO_TW_START_SEC = 2.15;
-    const LOGO_UNSEEN_START_SEC = 6.25;
+    const LOGO_FB_START_SEC = 1.05;
+    const LOGO_TW_START_SEC = 1.85;
+    const LOGO_CARD1_START_SEC = 2.65;
+    const LOGO_CARD2_START_SEC = 3.25;
+    const LOGO_CARD3_START_SEC = 3.85;
+    const LOGO_UNSEEN_START_SEC = 6.35;
 
-    // ==================== SCENES (ড্রোন, হঠাৎ জুম-ইন মৌজা, 3D স্ক্যানার ও 3D সাইট ডেটা) ====================
+    // ==================== SCENES ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
@@ -1317,7 +1320,6 @@
         plotGroup.add(wall);
       });
 
-      // মাঝখানের হালকা বিভাজন লাইন
       const dividerLine = new THREE.Mesh(
         new THREE.BoxGeometry(0.025, 0.02, d - 0.1),
         new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
@@ -1325,7 +1327,6 @@
       dividerLine.position.set(0, 0.02, 0);
       plotGroup.add(dividerLine);
 
-      // ন্যানো পালস স্লাইড অ্যানিমেশন
       nanoPulseMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.22, 0.22, d + 0.06),
         new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65 })
@@ -1333,7 +1334,6 @@
       nanoPulseMesh.position.set(0, hWall / 2 + 0.01, 0);
       plotGroup.add(nanoPulseMesh);
 
-      // অনেক ছোট ছোট জমির প্লট ও শুয়ে থাকা প্লট নম্বর (120 থেকে 147 = 28টি প্লট)
       mouzaGroup = new THREE.Group();
       const cols = 7;
       const rows = 4;
@@ -1364,7 +1364,6 @@
           mouzaGroup.add(plotTile);
           mouzaMeshes.push(plotTile);
 
-          // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা প্লট নম্বর (120+)
           const numPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(cellW * 0.72, cellD * 0.72),
             new THREE.MeshBasicMaterial({
@@ -1379,7 +1378,6 @@
         }
       }
 
-      // বড় ও বোল্ড "মৌজা : কাদুটি" ওয়াটারমার্ক (XZ সমতলে শুয়ে থাকা)
       const watermarkPlane = new THREE.Mesh(
         new THREE.PlaneGeometry(4.8, 1.24),
         new THREE.MeshBasicMaterial({
@@ -1394,7 +1392,6 @@
 
       plotGroup.add(mouzaGroup);
 
-      // UAV ড্রোন ও স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান (Propellers)
       uavGroup = new THREE.Group();
       const droneBody = new THREE.Mesh(
         new THREE.BoxGeometry(0.62, 0.14, 0.42),
@@ -1431,7 +1428,6 @@
       uavGroup.position.set(0, 2.5, 0);
       threeScene.add(uavGroup);
 
-      // 3D লেজার স্ক্যানার ইউনিট
       scannerGroup = new THREE.Group();
       const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
       for (let i = 0; i < 3; i++) {
@@ -1451,7 +1447,6 @@
       scannerGroup.position.set(-1.45, 0.02, -1.1);
       threeScene.add(scannerGroup);
 
-      // 3D পয়েন্ট ক্লাউড ডেটা
       const pointCount = 900;
       const positions = new Float32Array(pointCount * 3);
       const colors = new Float32Array(pointCount * 3);
@@ -1510,7 +1505,7 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== ৩. শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন (পাখি ছাড়া) ====================
+    // ==================== ৩. শেষ সিন: ছবি ও ব্যাজ উপরে + নিচে ৩টি অ্যানিমেটেড কার্ড ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -1528,6 +1523,12 @@
       ink: '#ffffff'
     };
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
+
+    const ROLE_CARDS_DATA = [
+      { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', startSec: LOGO_CARD1_START_SEC },
+      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', startSec: LOGO_CARD2_START_SEC },
+      { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', startSec: LOGO_CARD3_START_SEC }
+    ];
 
     const logoFallbackCanvas = document.createElement('canvas');
     logoFallbackCanvas.width = 320;
@@ -1578,6 +1579,12 @@
     const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
     const lerpL = (a, b, t) => a + (b - a) * t;
     const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
+    const easeOutBackL = (t) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      const x = clampL(t, 0, 1);
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
 
     function easeBounceOutL(t) {
       const n1 = 7.5625;
@@ -1598,11 +1605,13 @@
     let photoPop3Played = false;
     let fbPop3Played = false;
     let twPop3Played = false;
+    let cardPopFlags = [false, false, false];
 
     function resetLogoSceneAudioFlags() {
       photoPop3Played = false;
       fbPop3Played = false;
       twPop3Played = false;
+      cardPopFlags = [false, false, false];
     }
 
     function drawLogoBg(w, h, norm) {
@@ -1704,9 +1713,9 @@
 
       if (alpha <= 0.01) return;
 
-      const circleR = 25;
-      const barHeight = 36;
-      const fontSize = 15.5;
+      const circleR = 23;
+      const barHeight = 34;
+      const fontSize = 15;
 
       const zEase = easeOutFastL(zoomProgress);
       const logoZoomScale = lerpL(0.22, 1.0, zEase);
@@ -1788,6 +1797,157 @@
       logoCtx.restore();
     }
 
+    function drawRoleLeftIcon(iconType, cx, cy, size, accentColor) {
+      logoCtx.save();
+      logoCtx.translate(cx, cy);
+      const s = size / 24;
+      logoCtx.scale(s, s);
+      logoCtx.strokeStyle = accentColor;
+      logoCtx.fillStyle = accentColor;
+      logoCtx.lineWidth = 2.1;
+      logoCtx.lineCap = 'round';
+      logoCtx.lineJoin = 'round';
+
+      if (iconType === 'graphics') {
+        // Pen nib / vector design icon
+        logoCtx.beginPath();
+        logoCtx.moveTo(0, -10);
+        logoCtx.lineTo(8, 3);
+        logoCtx.lineTo(3, 9);
+        logoCtx.lineTo(-3, 9);
+        logoCtx.lineTo(-8, 3);
+        logoCtx.closePath();
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        logoCtx.fill();
+      } else if (iconType === 'web') {
+        // Code brackets </> icon
+        logoCtx.beginPath();
+        logoCtx.moveTo(-4, -5);
+        logoCtx.lineTo(-9, 0);
+        logoCtx.lineTo(-4, 5);
+        logoCtx.moveTo(4, -5);
+        logoCtx.lineTo(9, 0);
+        logoCtx.lineTo(4, 5);
+        logoCtx.moveTo(1.5, -7);
+        logoCtx.lineTo(-1.5, 7);
+        logoCtx.stroke();
+      } else {
+        // Map / land survey grid & pin icon
+        logoCtx.beginPath();
+        logoCtx.rect(-8, -7, 16, 14);
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.moveTo(-8, -1);
+        logoCtx.lineTo(8, -1);
+        logoCtx.moveTo(-2, -7);
+        logoCtx.lineTo(-2, 7);
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.arc(3, 3, 2.6, 0, Math.PI * 2);
+        logoCtx.fill();
+      }
+      logoCtx.restore();
+    }
+
+    function drawAnimatedRoleCard(opts) {
+      const {
+        centerX,
+        centerY,
+        cardW,
+        cardH,
+        title,
+        iconType,
+        accentColor,
+        animT,
+        unseenAlpha,
+        bounceOutEase,
+        pulsePhase
+      } = opts;
+
+      if (animT <= 0.01 || unseenAlpha <= 0.01) return;
+
+      const popEase = easeOutBackL(clampL(animT / 0.55, 0, 1));
+      const slideX = lerpL(-28, 0, easeOutFastL(animT / 0.5));
+      const alpha = clampL(animT / 0.25, 0, 1) * unseenAlpha;
+      const hoverFloat = Math.sin(pulsePhase) * 1.4;
+      const outScale = lerpL(1.0, 0.35, bounceOutEase);
+      const outY = lerpL(0, -18, bounceOutEase);
+
+      logoCtx.save();
+      logoCtx.translate(centerX + slideX, centerY + hoverFloat + outY);
+      logoCtx.scale(popEase * outScale, popEase * outScale);
+      logoCtx.globalAlpha = alpha;
+
+      const radius = 12;
+      const left = -cardW / 2;
+      const top = -cardH / 2;
+
+      logoCtx.beginPath();
+      logoCtx.roundRect(left, top, cardW, cardH, radius);
+      logoCtx.fillStyle = 'rgba(11, 19, 36, 0.84)';
+      logoCtx.fill();
+
+      logoCtx.lineWidth = 1.6;
+      logoCtx.strokeStyle = 'rgba(226, 232, 240, 0.38)';
+      logoCtx.stroke();
+
+      // বামে আইকন বক্স
+      const iconBoxSize = 32;
+      const iconBoxX = left + 12;
+      const iconBoxY = -iconBoxSize / 2;
+      logoCtx.beginPath();
+      logoCtx.roundRect(iconBoxX, iconBoxY, iconBoxSize, iconBoxSize, 8);
+      logoCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      logoCtx.fill();
+      logoCtx.lineWidth = 1.1;
+      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      logoCtx.stroke();
+
+      drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 20, accentColor);
+
+      // কার্ডের টাইটেল
+      logoCtx.fillStyle = '#f8fafc';
+      logoCtx.font = '700 15.5px "Segoe UI", Roboto, system-ui, sans-serif';
+      logoCtx.textAlign = 'left';
+      logoCtx.textBaseline = 'middle';
+      logoCtx.fillText(title, iconBoxX + iconBoxSize + 12, 0.5);
+
+      // ডানপাশে ছোট নীল গোলাকারের ভেতর সাদা টিকমার্ক
+      const checkR = 11;
+      const checkCx = left + cardW - 14 - checkR;
+      const checkCy = 0;
+      const checkPop = easeOutBackL(clampL((animT - 0.14) / 0.4, 0, 1));
+
+      logoCtx.save();
+      logoCtx.translate(checkCx, checkCy);
+      logoCtx.scale(checkPop, checkPop);
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, checkR, 0, Math.PI * 2);
+      logoCtx.fillStyle = '#1877F2';
+      logoCtx.fill();
+
+      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      logoCtx.lineWidth = 1.3;
+      logoCtx.stroke();
+
+      // সাদা টিকমার্ক (✓)
+      logoCtx.beginPath();
+      logoCtx.moveTo(-4.8, 0.2);
+      logoCtx.lineTo(-1.3, 3.8);
+      logoCtx.lineTo(5.2, -3.5);
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.lineWidth = 2.2;
+      logoCtx.lineCap = 'round';
+      logoCtx.lineJoin = 'round';
+      logoCtx.stroke();
+
+      logoCtx.restore();
+      logoCtx.restore();
+    }
+
     function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
       if (elapsedSec < 0.04) {
         resetLogoSceneAudioFlags();
@@ -1809,18 +1969,19 @@
         playBadgePop3Sound(0.22);
       }
 
-      const scene1Scale = baseScale * 0.56 * 0.8;
-      const badgeScale = baseScale * 0.92;
+      // ছবি ও ফেসবুক/টুইটার ব্যাজ একটু উপরে সরিয়ে আনা হয়েছে
+      const scene1Scale = baseScale * 0.50 * 0.8;
+      const badgeScale = baseScale * 0.84;
       const p = easeOutFastL(photoZoomT);
 
       const titleRect = sceneTitleWrap.getBoundingClientRect();
       const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
-      const oneInchPx = 96;
-      const quarterInchPx = 24;
+      const topGapPx = 38;
+      const badgeGapPx = 14;
 
       const photoRadiusPx = 112 * scene1Scale;
       const photoCenterX = cx;
-      const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
+      const photoCenterY = titleBottomY + topGapPx + photoRadiusPx;
 
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
@@ -1885,8 +2046,8 @@
         logoCtx.restore();
       }
 
-      const badgeHalfHeightPx = 25 * badgeScale;
-      const fbCenterY = photoCenterY + photoRadiusPx + quarterInchPx + badgeHalfHeightPx;
+      const badgeHalfHeightPx = 23 * badgeScale;
+      const fbCenterY = photoCenterY + photoRadiusPx + badgeGapPx + badgeHalfHeightPx;
 
       if (elapsedSec >= LOGO_FB_START_SEC) {
         if (!fbPop3Played) {
@@ -1910,7 +2071,7 @@
         });
       }
 
-      const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
+      const twCenterY = fbCenterY + badgeHalfHeightPx + badgeGapPx + badgeHalfHeightPx;
 
       if (elapsedSec >= LOGO_TW_START_SEC) {
         if (!twPop3Played) {
@@ -1933,6 +2094,36 @@
           iconType: 'twitter'
         });
       }
+
+      // নিচে ৩টি অ্যানিমেটেড কার্ড: Graphics Designer, Web developer, Land Surveyor
+      const cardW = Math.min(290, w * 0.78);
+      const cardH = 48;
+      const cardSpacing = 12;
+      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 24 + cardH / 2;
+
+      ROLE_CARDS_DATA.forEach((cardItem, idx) => {
+        if (elapsedSec >= cardItem.startSec) {
+          if (!cardPopFlags[idx]) {
+            cardPopFlags[idx] = true;
+            playBadgePop3Sound(0.35 + idx * 0.08);
+          }
+          const animT = elapsedSec - cardItem.startSec;
+          const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
+          drawAnimatedRoleCard({
+            centerX: cx,
+            centerY: cardY,
+            cardW,
+            cardH,
+            title: cardItem.title,
+            iconType: cardItem.iconType,
+            accentColor: cardItem.accent,
+            animT,
+            unseenAlpha,
+            bounceOutEase,
+            pulsePhase: elapsedSec * 3.2 + idx * 1.1
+          });
+        }
+      });
     }
 
     // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
