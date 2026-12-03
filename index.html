@@ -507,7 +507,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== ক্রস-ব্রাউজার রাউন্ডেড রেকট্যাঙ্গেল হেল্পার ====================
     if (!CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
         const rArr = Array.isArray(radii)
@@ -690,7 +689,7 @@
       } catch (e) {}
     }
 
-    // ==================== ম্যাপ টাইল লোডার ও চান্দিনা GeoJSON ====================
+    // ==================== ১. প্রথম সিন: ম্যাপ টাইল, চান্দিনা GeoJSON ও লোকাল নাম ====================
     const mapTileCache = new Map();
     function getMapTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -738,7 +737,25 @@
       lat: 23.4060625
     };
 
-    // ==================== ৬টি সিন কনফিগারেশন ====================
+    const LOCAL_LANDMARKS = [
+      {
+        name: 'চান্দিনা কেন্দ্র',
+        where: 'চান্দিনা উপজেলা এলাকা',
+        what: 'উপজেলার মূল রেফারেন্স পয়েন্ট',
+        lon: 90.9505935360121,
+        lat: 23.443272719875775,
+        showAfterSec: 0
+      },
+      {
+        name: 'কাদুটি বাজার',
+        where: 'কাদুটি, চান্দিনা',
+        what: 'স্থানীয় বাজার ও ট্র্যাকিং লক্ষ্যস্থল',
+        lon: 90.9653125,
+        lat: 23.4060625,
+        showAfterSec: 9.0
+      }
+    ];
+
     const FIRST_SCENE_DURATION_SEC = 20.0;
     const FIRST_SCENE_GROW_START_SEC = 5.0;
     const FIRST_SCENE_TRACK_START_SEC = 9.0;
@@ -837,7 +854,6 @@
       }
     ];
 
-    // ==================== গ্লোবাল স্টেট ও DOM রেফারেন্স ====================
     const hudEl = document.getElementById('scene-hud');
     const hudSceneLabel = document.getElementById('hud-scene-label');
     const hudTimeLabel = document.getElementById('hud-time-label');
@@ -976,7 +992,25 @@
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
 
-    // ==================== সিন ১: চান্দিনা জিও ম্যাপ ও কাদুটি বাজার ট্র্যাকিং ====================
+    function drawLocalLandmarksOnMap(ctx, projectLonLat, sceneElapsed) {
+      LOCAL_LANDMARKS.forEach((spot) => {
+        if (sceneElapsed < spot.showAfterSec) return;
+        const pt = projectLonLat(spot.lon, spot.lat);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#5ce5be';
+        ctx.fill();
+
+        ctx.font = '600 12px "Hind Siliguri", sans-serif';
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spot.name, pt.x + 8, pt.y);
+        ctx.restore();
+      });
+    }
+
     function drawChandinaGeoMapScene(ctx, width, height, sceneElapsed, sceneDuration, tNow, delta) {
       ctx.clearRect(0, 0, width, height);
 
@@ -1003,15 +1037,11 @@
       let stageScale = 1.0;
 
       if (sceneElapsed < tGrowStart) {
-        desiredLon = chandinaLon;
-        desiredLat = chandinaLat;
         desiredZoom = baseZoom + Math.sin(tNow * 1.4) * 0.12;
         rotZ = Math.sin(tNow * 0.9) * 1.4;
         stageScale = 0.98 + (sceneElapsed / tGrowStart) * 0.04;
       } else if (sceneElapsed < tTrackStart) {
         const gp = easeInOutQuint(Math.min((sceneElapsed - tGrowStart) / (tTrackStart - tGrowStart), 1));
-        desiredLon = chandinaLon;
-        desiredLat = chandinaLat;
         desiredZoom = baseZoom + gp * 0.85;
         rotZ = Math.sin(gp * Math.PI) * 3.5;
         stageScale = 1.02 + gp * 0.05;
@@ -1089,13 +1119,10 @@
             ctx.fillStyle = '#0b192e';
             ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
           }
-
-          ctx.strokeStyle = 'rgba(92, 229, 190, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
         }
       }
 
+      // চিকন চান্দিনা উপজেলা সীমানা (1.25px)
       const polyCoords = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
       if (polyCoords && polyCoords.length > 0) {
         ctx.save();
@@ -1106,12 +1133,12 @@
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle = 'rgba(92, 229, 190, 0.14)';
+        ctx.fillStyle = 'rgba(92, 229, 190, 0.08)';
         ctx.fill();
-        ctx.setLineDash([10, 6]);
-        ctx.lineDashOffset = -(tNow * 36) % 16;
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = '#f7af72';
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -(tNow * 32) % 12;
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = 'rgba(247, 175, 114, 0.9)';
         ctx.stroke();
         ctx.restore();
       }
@@ -1123,10 +1150,10 @@
       ctx.beginPath();
       ctx.moveTo(chandinaPt.x, chandinaPt.y);
       ctx.lineTo(targetPt.x, targetPt.y);
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -(tNow * 48) % 14;
-      ctx.strokeStyle = '#f7af72';
-      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -(tNow * 44) % 12;
+      ctx.strokeStyle = 'rgba(247, 175, 114, 0.85)';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
 
@@ -1135,64 +1162,24 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(targetPt.x, targetPt.y, 10 + wave * 56, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(92, 229, 190, ${(1 - wave) * 0.9})`;
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = `rgba(92, 229, 190, ${(1 - wave) * 0.85})`;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
       }
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(chandinaPt.x, chandinaPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#5ce5be';
-      ctx.fill();
-      ctx.strokeStyle = '#f7af72';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(targetPt.x, targetPt.y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#f7af72';
-      ctx.fill();
-      ctx.strokeStyle = '#ec5337';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.restore();
-
-      const drawBadge = (pt, text, accent) => {
-        ctx.save();
-        ctx.font = '700 13px "Hind Siliguri", sans-serif';
-        const tw = ctx.measureText(text).width;
-        const bx = pt.x + 12;
-        const by = pt.y - 26;
-        ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, tw + 16, 24, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx + 8, by + 12);
-        ctx.restore();
-      };
+      drawLocalLandmarksOnMap(ctx, projectLonLat, sceneElapsed);
 
       if (sceneElapsed < tTrackEnd) {
-        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', '#5ce5be');
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
       } else {
-        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, '#f7af72');
         setGeoSingleCalloutMode('kaduti');
         positionGeoCalloutExact(geoSingleCallout, targetPt);
       }
     }
 
-    // ==================== সিন ২–৫: Three.js 3D জরিপ সিনগুলো ====================
+    // ==================== ২. সিন ২–৫: Three.js 3D জরিপ সিনগুলো ====================
     let threeScene = null;
     let camera = null;
     let renderer = null;
@@ -1394,7 +1381,7 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    // ==================== ৩. শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -1908,7 +1895,7 @@
       }
     }
 
-    // ==================== টাইটেল ও ক্যাপশন ====================
+    // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
     function renderSceneHeadline(text) {
       if (!text) {
         sceneTitleWrap.innerHTML = '';
