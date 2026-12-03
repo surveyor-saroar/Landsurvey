@@ -36,7 +36,7 @@
       position: relative;
     }
 
-    /* পুরো স্ক্রিনজুড়ে 64px x 64px বর্গাকার সায়ান গ্রাফ গ্রিড ও রেডিয়াল গ্রেডিয়েন্ট */
+    /* পুরো স্ক্রিনজুড়ে ব্যাকগ্রাউন্ডের একমাত্র গ্রাফ গ্রিড */
     #full-bg {
       position: fixed;
       inset: 0;
@@ -49,16 +49,6 @@
       background-size: 64px 64px, 64px 64px, 100% 100%;
       z-index: 0;
       pointer-events: none;
-      transition: background 0.35s ease;
-    }
-
-    /* সিন ৩-এ 2x2 ইঞ্চি (192px) স্ক্রিনজুড়ে বর্গ গ্রিড ওভারলে */
-    #full-bg.mouza-2x2-grid {
-      background:
-        repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.16) 0 1.5px, transparent 1.5px 192px),
-        repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.16) 0 1.5px, transparent 1.5px 192px),
-        radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
-      background-size: 192px 192px, 192px 192px, 100% 100%;
     }
 
     #reel-stage {
@@ -110,7 +100,7 @@
       height: 24px;
       border-radius: 50%;
       overflow: hidden;
-      border: 1.5px solid var(--nano-cyan);
+      border: 1px solid rgba(148, 163, 184, 0.55);
       background: #0f172a;
       display: inline-flex;
       align-items: center;
@@ -268,7 +258,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* প্রথম অংশ তুলনামূলক ছোট */
     .title-prefix {
       font-size: 0.80em;
       font-weight: 600;
@@ -279,7 +268,6 @@
       white-space: nowrap;
     }
 
-    /* দ্বিতীয় অংশ (ইয়োলো হাইলাইট বার সুইপ) একটু বড় সাইজে */
     .hl-words {
       position: relative;
       display: inline-block;
@@ -562,7 +550,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ==================== প্রোফাইল ছবি রেফারেন্স ====================
     const SAROAR_PHOTO_URL = "saroar01.png";
 
     const saroarCirclePhotoEl = document.getElementById("saroarCirclePhoto");
@@ -870,7 +857,6 @@
     const FIRST_SCENE_TRACK_END_SEC = 11.6;
     const FIRST_SCENE_UNZOOM_START_SEC = 17.8;
 
-    // সিন ৭ টাইমিং (ফলো বাটন ছাড়া, ৮.১০ সেকেন্ডে ড্রপ-ডাউন বাউন্স করে ১ম সিনে ফিরে যাবে)
     const LOGO_SCENE_DURATION_SEC = 10.5;
     const LOGO_PHOTO_START_SEC = 0.20;
     const LOGO_FB_START_SEC = 0.72;
@@ -880,7 +866,7 @@
     const LOGO_CARD3_START_SEC = 2.39;
     const LOGO_TOUCH_START_SEC = 2.85;
     const LOGO_TOUCH_END_SEC = 4.45;
-    const LOGO_BOUNCE_DOWN_START_SEC = 7.40;
+    const LOGO_BOUNCE_CENTER_START_SEC = 7.40;
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -941,18 +927,18 @@
         voiceoverSentence: 'কাদুটি মৌজার প্লট ও সীমানা'
       },
       {
-        id: 'scanner_3d',
-        shortName: '3D লেজার স্ক্যানার',
+        id: 'site_survey_3d',
+        shortName: '3D প্লট জরিপ',
         duration: 4.5,
         nextSceneIdx: 5,
         type: '3d',
-        partKey: 'scanner',
-        camPos: [-3.4, 3.3, 3.8],
-        target: [-1.35, 0.55, -1.05],
+        partKey: 'survey',
+        camPos: [4.4, 3.6, 4.4],
+        target: [0, 0.35, 0],
         lerpSpeed: 0.06,
-        calloutLabel: '3D লেজার স্ক্যানার (svg)',
-        headlineText: 'স্থলভাগ জরিপে লেজার স্ক্যানার',
-        voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা'
+        calloutLabel: 'মৌজা প্লট ও ড্রোন জরিপ',
+        headlineText: 'স্থলভাগ ও আকাশ জরিপ',
+        voiceoverSentence: 'নিখুঁত প্লট সার্ভে ডেটা'
       },
       {
         id: 'site_data_3d',
@@ -991,7 +977,6 @@
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
     const calloutLayer = document.getElementById('callout-layer');
     const stage = document.getElementById('reel-stage');
-    const fullBgEl = document.getElementById('full-bg');
     const canvasContainer = document.getElementById('canvas-container');
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
@@ -1295,7 +1280,7 @@
       }
     }
 
-    // ==================== ২. থ্রিডি জরিপ সিন ====================
+    // ==================== ২. থ্রিডি জরিপ সিন (একটি করে ফ্যান, ৩ডি স্ক্যানার ও লাঠি ছাড়া) ====================
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x060a12, 0.045);
 
@@ -1340,7 +1325,6 @@
     }
     surveyGroup.add(squareGrid);
 
-    // ছোট ছোট জমিন ও প্লট নম্বর (120 থেকে শুরু, কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা 120–143 প্লট নম্বর ও হালকা বিভাজন লাইন)
     function createMouzaTexture() {
       const c = document.createElement('canvas');
       c.width = 1024;
@@ -1356,7 +1340,6 @@
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
       }
 
-      // ৬ কলাম × ৪ সারি = ২৪টি ছোট ছোট সমতল জমির প্লট (120 থেকে 143)
       const plotCols = 6;
       const plotRows = 4;
       const cellW = 820 / plotCols;
@@ -1370,7 +1353,6 @@
           const px = startX + col * cellW;
           const py = startY + r * cellH;
 
-          // সমতল প্লটের হালকা রঙ ও মাঝখানের হালকা বিভাজন লাইন
           ctx.fillStyle = (r + col) % 2 === 0 ? 'rgba(34, 211, 238, 0.06)' : 'rgba(92, 229, 190, 0.05)';
           ctx.fillRect(px, py, cellW, cellH);
 
@@ -1378,7 +1360,6 @@
           ctx.lineWidth = 1.6;
           ctx.strokeRect(px, py, cellW, cellH);
 
-          // কার্ড ছাড়া সরাসরি প্লটের সাথে মিশে থাকা নম্বর (120–143)
           ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
           ctx.font = '700 24px "Hind Siliguri", sans-serif';
           ctx.textAlign = 'center';
@@ -1442,31 +1423,6 @@
       return tex;
     }
 
-    function createScannerSvgTexture() {
-      const svgMarkup = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-          <rect x="74" y="138" width="72" height="18" rx="6" fill="#334155" stroke="#5ce5be" stroke-width="3"/>
-          <rect x="78" y="64" width="64" height="72" rx="14" fill="#f7af72" stroke="#ffffff" stroke-width="3"/>
-          <circle cx="136" cy="96" r="11" fill="#0f172a" stroke="#5ce5be" stroke-width="3"/>
-          <circle cx="136" cy="96" r="5" fill="#5ce5be"/>
-          <line x1="147" y1="96" x2="206" y2="62" stroke="#5ce5be" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/>
-          <line x1="147" y1="96" x2="206" y2="132" stroke="#22d3ee" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/>
-        </svg>`;
-      const img = new Image();
-      const tex = new THREE.CanvasTexture(document.createElement('canvas'));
-      const c = tex.image;
-      c.width = 220;
-      c.height = 220;
-      img.onload = () => {
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        tex.needsUpdate = true;
-      };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
-      return tex;
-    }
-
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0, 2.2, 0);
     surveyGroup.add(droneGroup);
@@ -1507,7 +1463,7 @@
     cameraLens.position.set(0, -0.11, 0.22);
     droneGroup.add(cameraLens);
 
-    // প্রতিটি রোটার আর্মের মাথায় সেন্টার হাব ও একাধিক ৩ডি ব্লেডসহ স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
+    // প্রতিটি রোটার আর্মের মাথায় সেন্টার হাব ও ৩টি ৩ডি ব্লেডসহ একটিমাত্র স্মুথ ঘূর্ণায়মান প্রপেলার ফ্যান
     const rotors = [];
     const armOffsets = [
       [-0.56, 0.04, -0.46],
@@ -1532,15 +1488,14 @@
       motorCap.position.set(ax, ay + 0.02, az);
       droneGroup.add(motorCap);
 
-      // সেন্টার হাব ও ৩টি ৩ডি ব্লেডসহ প্রপেলার অ্যাসেম্বলি
-      const propellerAssembly = new THREE.Group();
-      propellerAssembly.position.set(ax, ay + 0.058, az);
+      const singleFanAssembly = new THREE.Group();
+      singleFanAssembly.position.set(ax, ay + 0.058, az);
 
       const centerHub = new THREE.Mesh(
         new THREE.CylinderGeometry(0.036, 0.045, 0.035, 16),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.2 })
       );
-      propellerAssembly.add(centerHub);
+      singleFanAssembly.add(centerHub);
 
       const bladeCount = 3;
       for (let bIdx = 0; bIdx < bladeCount; bIdx++) {
@@ -1558,13 +1513,13 @@
           })
         );
         bladeMesh.position.set(0.13, 0, 0);
-        bladeMesh.rotation.x = 0.22; // অ্যারোডাইনামিক পিচ অ্যাঙ্গেল
+        bladeMesh.rotation.x = 0.22;
         bladePivot.add(bladeMesh);
-        propellerAssembly.add(bladePivot);
+        singleFanAssembly.add(bladePivot);
       }
 
-      droneGroup.add(propellerAssembly);
-      rotors.push(propellerAssembly);
+      droneGroup.add(singleFanAssembly);
+      rotors.push(singleFanAssembly);
     });
 
     const scanCone = new THREE.Mesh(
@@ -1579,43 +1534,6 @@
     );
     scanCone.position.set(0, -1.1, 0);
     droneGroup.add(scanCone);
-
-    // একক 3D লেজার স্ক্যানার (উপরেরটি রাখা হয়েছে, নিচের বাড়তি স্ক্যানার ও নিচের লাঠি/পা বাদ দেওয়া হয়েছে)
-    const scannerGroup = new THREE.Group();
-    scannerGroup.position.set(-1.35, 0.42, -1.05);
-    surveyGroup.add(scannerGroup);
-
-    const scannerHead = new THREE.Group();
-    scannerHead.position.set(0, 0.2, 0);
-    scannerGroup.add(scannerHead);
-
-    const scannerBodyMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.18, 0.28, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf7af72, metalness: 0.55, roughness: 0.28 })
-    );
-    scannerHead.add(scannerBodyMesh);
-
-    const laserEmitter = new THREE.Mesh(
-      new THREE.SphereGeometry(0.065, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x5ce5be, emissiveIntensity: 0.85 })
-    );
-    laserEmitter.position.set(0.16, 0.02, 0);
-    scannerHead.add(laserEmitter);
-
-    const laserBeamLine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.012, 0.012, 1.45, 12),
-      new THREE.MeshBasicMaterial({ color: 0x5ce5be, transparent: true, opacity: 0.65 })
-    );
-    laserBeamLine.rotation.z = -Math.PI / 2.4;
-    laserBeamLine.position.set(0.72, -0.35, 0);
-    scannerHead.add(laserBeamLine);
-
-    const scannerSvgSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: createScannerSvgTexture(), transparent: true, opacity: 0.96 })
-    );
-    scannerSvgSprite.scale.set(0.95, 0.95, 1);
-    scannerSvgSprite.position.set(0, 0.82, 0);
-    scannerGroup.add(scannerSvgSprite);
 
     const pointCount = 900;
     const pointPositions = new Float32Array(pointCount * 3);
@@ -1655,7 +1573,6 @@
       const moveFactor = isScene2To6 ? 1.0 : 0.35;
       const t = elapsedSec * (0.95 + currentSceneIdx * 0.16);
 
-      // ফ্রেম-রেট অনুযায়ী স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
       rotors.forEach((propeller, idx) => {
         propeller.rotation.y += dt * (idx % 2 === 0 ? 46 : -46);
       });
@@ -1667,11 +1584,7 @@
       droneGimbal.rotation.x = Math.sin(t * 2.4) * (0.22 * moveFactor);
       scanCone.rotation.z = Math.sin(t * 2.4) * (0.14 * moveFactor);
 
-      scannerGroup.position.x = -1.35 + Math.sin(t * 0.9) * (0.55 * moveFactor);
-      scannerGroup.position.z = -1.05 + Math.cos(t * 0.9) * (0.45 * moveFactor);
-      scannerHead.rotation.y = elapsedSec * (1.9 * moveFactor);
-
-      pointCloud.visible = sceneObj.partKey === 'pointcloud' || sceneObj.partKey === 'scanner';
+      pointCloud.visible = sceneObj.partKey === 'pointcloud';
       scanCone.visible = sceneObj.partKey === 'uav';
 
       const desiredPos = new THREE.Vector3(...sceneObj.camPos);
@@ -1683,8 +1596,8 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো (ফলো বাটন ছাড়া, ঘূর্ণায়মান ২ স্তরের স্ট্রোক রিং ও ড্রপ-ডাউন বাউন্স) ====================
-    let bounceDownWhooshPlayed = false;
+    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো ====================
+    let bounceCenterWhooshPlayed = false;
     let touchedItemFlags = [false, false, false, false, false, false];
 
     const OUTRO_BIRDS = Array.from({ length: 12 }, (_, idx) => ({
@@ -1696,7 +1609,7 @@
     }));
 
     function resetLogoOutroFlags() {
-      bounceDownWhooshPlayed = false;
+      bounceCenterWhooshPlayed = false;
       touchedItemFlags = [false, false, false, false, false, false];
     }
 
@@ -1744,26 +1657,6 @@
       ctx.restore();
     }
 
-    function drawSquareGraphGrid(ctx, w, h) {
-      const step = 64;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(94, 234, 212, 0.08)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= w; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= h; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
     function drawAnimatedBirdFlock(ctx, w, baseCenterY, elapsedSec, alpha) {
       if (alpha <= 0.01) return;
       ctx.save();
@@ -1790,7 +1683,7 @@
       ctx.restore();
     }
 
-    // ছবির চারপাশে ঘূর্ণায়মান ছোট দুই স্তরের স্ট্রোক লাইনসহ প্রোফাইল ছবি
+    // ছবির কালার সার্কেল মুছে শুধু হালকা চিকন গ্রে বর্ডার
     function drawCircularPhoto(ctx, x, y, r, fallbackText = 'SAS', elapsedSec = 0, enableMotion = false) {
       ctx.save();
       let drawX = x;
@@ -1806,48 +1699,13 @@
       }
 
       ctx.translate(drawX, drawY);
-
-      // ছবির চারপাশে ঘূর্ণায়মান ছোট দুই স্তরের স্ট্রোক লাইন (Inner & Outer Rotating Stroke Rings)
-      if (enableMotion) {
-        // প্রথম স্তর (Inner rotating dashed stroke ring)
-        ctx.save();
-        ctx.rotate(elapsedSec * 1.65);
-        ctx.beginPath();
-        ctx.arc(0, 0, drawR + 7.5, 0, Math.PI * 2);
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 2.0;
-        ctx.setLineDash([7, 5, 2, 5]);
-        ctx.stroke();
-        ctx.restore();
-
-        // দ্বিতীয় স্তর (Outer counter-rotating dashed stroke ring)
-        ctx.save();
-        ctx.rotate(-elapsedSec * 1.25);
-        ctx.beginPath();
-        ctx.arc(0, 0, drawR + 13.5, 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffd24c';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([10, 7, 3, 7]);
-        ctx.stroke();
-        ctx.restore();
-      }
-
       ctx.rotate(tiltAngle);
-
-      const grad = ctx.createLinearGradient(-drawR, -drawR, drawR, drawR);
-      grad.addColorStop(0, '#a78bfa');
-      grad.addColorStop(0.5, '#2dd4bf');
-      grad.addColorStop(1, '#ffd24c');
-
-      ctx.beginPath();
-      ctx.arc(0, 0, drawR + 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
 
       ctx.beginPath();
       ctx.arc(0, 0, drawR, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
       ctx.fill();
+      ctx.save();
       ctx.clip();
 
       if (saroarPhotoLoaded && saroarPhotoImg.complete && saroarPhotoImg.naturalWidth > 0) {
@@ -1859,6 +1717,69 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(fallbackText, 0, 1);
       }
+      ctx.restore();
+
+      // হালকা চিকন গ্রে বর্ডার
+      ctx.beginPath();
+      ctx.arc(0, 0, drawR, 0, Math.PI * 2);
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // কার্ডের বাম পাশে অ্যানিমেশন আইকন
+    function drawAnimatedSkillIcon(ctx, iconType, cx, cy, elapsedSec, accentColor) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = accentColor;
+      ctx.fillStyle = accentColor;
+      ctx.lineWidth = 1.8;
+
+      if (iconType === 'design') {
+        // ঘূর্ণায়মান/দোদুল্যমান ডিজাইন পেন-নিব আইকন
+        const angle = Math.sin(elapsedSec * 4.2) * 0.28;
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(6, 3);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-6, 3);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (iconType === 'web') {
+        // স্পন্দনশীল কোড ব্র্যাকেট আইকন
+        const pulseS = 1 + Math.sin(elapsedSec * 5.0) * 0.14;
+        ctx.scale(pulseS, pulseS);
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(-8, 0);
+        ctx.lineTo(-4, 5);
+        ctx.moveTo(4, -5);
+        ctx.lineTo(8, 0);
+        ctx.lineTo(4, 5);
+        ctx.stroke();
+      } else {
+        // ঘূর্ণায়মান সার্ভে কম্পাস/রাডার আইকন
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.rotate(elapsedSec * 3.2);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(6.5, 0);
+        ctx.stroke();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(0, 0, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
 
@@ -1999,64 +1920,74 @@
       logoOutroCtx.clearRect(0, 0, w, h);
 
       drawVioletTealGradientFlow(logoOutroCtx, w, h, elapsedSec);
-      drawSquareGraphGrid(logoOutroCtx, w, h);
 
       const UPLIFT_PX = 96;
       const cx = w * 0.5;
       const cy = h * 0.5 - UPLIFT_PX;
 
-      // নির্ধারিত সময় শেষ হওয়ার পর ড্রপ-ডাউন বাউন্স করে প্রথম এনিমেশনে চলে যাওয়া
-      const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_DOWN_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_DOWN_START_SEC));
-      let bounceDownY = 0;
-      let bounceExitAlpha = 1;
+      // সকল মাউস টাচের পর নিচে না নিয়ে সেন্টারের দিকে ড্রপ বাউন্স হয়ে ১ম সিনে যাবে
+      const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_CENTER_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_CENTER_START_SEC));
+      let centerBounceScale = 1.0;
+      let centerBounceOffsetY = 0;
+      let bounceExitAlpha = 1.0;
+
       if (bounceT > 0) {
-        if (!bounceDownWhooshPlayed) {
-          bounceDownWhooshPlayed = true;
+        if (!bounceCenterWhooshPlayed) {
+          bounceCenterWhooshPlayed = true;
           playBoostedWhooshTransition(0, 0.75);
         }
-        if (bounceT < 0.24) {
-          const upP = bounceT / 0.24;
-          bounceDownY = -38 * Math.sin(upP * Math.PI * 0.5);
+        if (bounceT < 0.25) {
+          const p1 = bounceT / 0.25;
+          centerBounceScale = 1 + 0.08 * Math.sin(p1 * Math.PI * 0.5);
+          centerBounceOffsetY = -14 * Math.sin(p1 * Math.PI * 0.5);
         } else {
-          const downP = (bounceT - 0.24) / 0.76;
-          bounceDownY = -38 + (h * 0.92 + 38) * (downP * downP);
-          bounceExitAlpha = 1 - smoothstep(0.55, 1.0, downP);
+          const p2 = (bounceT - 0.25) / 0.75;
+          centerBounceScale = 1.08 - 0.78 * (p2 * p2);
+          centerBounceOffsetY = -14 + (UPLIFT_PX + 14) * p2;
+          bounceExitAlpha = 1 - smoothstep(0.55, 1.0, p2);
         }
       }
 
-      drawAnimatedBirdFlock(logoOutroCtx, w, cy + bounceDownY, elapsedSec, bounceExitAlpha);
+      const activeCenterY = cy + centerBounceOffsetY;
+
+      drawAnimatedBirdFlock(logoOutroCtx, w, activeCenterY, elapsedSec, bounceExitAlpha);
+
+      logoOutroCtx.save();
+      logoOutroCtx.translate(cx, activeCenterY);
+      logoOutroCtx.scale(centerBounceScale, centerBounceScale);
+      logoOutroCtx.translate(-cx, -activeCenterY);
 
       const maxWidthRef = Math.min(420, w * 0.85);
       const cardH = 44;
 
-      const photoCenter = { x: cx, y: cy - 82 + bounceDownY };
-      const fbCenter = { x: cx - 102, y: cy - 12 + bounceDownY };
-      const twCenter = { x: cx - 102, y: cy + 38 + bounceDownY };
+      const photoCenter = { x: cx, y: activeCenterY - 82 };
+      const fbCenter = { x: cx - 102, y: activeCenterY - 12 };
+      const twCenter = { x: cx - 102, y: activeCenterY + 38 };
 
       const cardSpecs = [
         {
           start: LOGO_CARD1_START_SEC,
           w: maxWidthRef * 0.80,
-          y: cy + 80 + bounceDownY,
+          y: activeCenterY + 80,
           label: 'Graphics Designer',
           accent: '#a78bfa',
-          hasPhoto: true
+          iconType: 'design'
         },
         {
           start: LOGO_CARD2_START_SEC,
           w: maxWidthRef * 0.75,
-          y: cy + 132 + bounceDownY,
+          y: activeCenterY + 132,
           label: 'Web developer',
           accent: '#2dd4bf',
-          hasPhoto: false
+          iconType: 'web'
         },
         {
           start: LOGO_CARD3_START_SEC,
           w: maxWidthRef * 0.70,
-          y: cy + 184 + bounceDownY,
+          y: activeCenterY + 184,
           label: 'Land Surveyor',
           accent: '#ffd24c',
-          hasPhoto: false
+          iconType: 'survey'
         }
       ];
 
@@ -2158,21 +2089,14 @@
         logoOutroCtx.fill();
         logoOutroCtx.stroke();
 
-        if (c.hasPhoto) {
-          const thumbR = Math.max(8, ch * 0.34);
-          drawCircularPhoto(logoOutroCtx, bx + 22, by + ch * 0.5, thumbR, 'S', elapsedSec, false);
-        } else {
-          logoOutroCtx.beginPath();
-          logoOutroCtx.arc(bx + 18, by + ch * 0.5, 4.5, 0, Math.PI * 2);
-          logoOutroCtx.fillStyle = c.accent;
-          logoOutroCtx.fill();
-        }
+        // কার্ডের বাম পাশে অ্যানিমেশন আইকন
+        drawAnimatedSkillIcon(logoOutroCtx, c.iconType, bx + 22, by + ch * 0.5, elapsedSec, c.accent);
 
         logoOutroCtx.fillStyle = '#f8fafc';
         logoOutroCtx.font = '700 16px "Hind Siliguri", sans-serif';
         logoOutroCtx.textAlign = 'center';
         logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText(c.label, cx + (c.hasPhoto ? 10 : 0), by + ch * 0.5 + 1);
+        logoOutroCtx.fillText(c.label, cx + 10, by + ch * 0.5 + 1);
         logoOutroCtx.restore();
       });
 
@@ -2183,9 +2107,11 @@
         drawCursorPointer(logoOutroCtx, cursorX, cursorY, 1.05, false);
         logoOutroCtx.restore();
       }
+
+      logoOutroCtx.restore();
     }
 
-    // ==================== ৪. এক লাইনে হেডলাইন (১ম অংশ ছোট, ২য় ইয়োলো হাইলাইট অংশ বড়) ও ২-শব্দের ক্যাপশন ====================
+    // ==================== ৪. এক লাইনে হেডলাইন ও ২-শব্দের ক্যাপশন ====================
     function renderSceneHeadline(sceneObj) {
       if (!sceneTitleWrap) return;
       if (!sceneObj.headlineText) {
@@ -2273,10 +2199,6 @@
       }
 
       const sceneObj = SCENES[currentSceneIdx];
-
-      if (fullBgEl) {
-        fullBgEl.classList.toggle('mouza-2x2-grid', sceneObj.id === 'kaduti_mouza_zoom');
-      }
 
       renderSceneHeadline(sceneObj);
       renderCallout(sceneObj);
