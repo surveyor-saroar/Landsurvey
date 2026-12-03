@@ -12,7 +12,7 @@
     :root {
       --bg-dark: #060a12;
       --bg-radial-center: #0c182b;
-      --nano-cyan: #5ce5be;
+      --nano-cyan: #22d3ee;
       --accent-mint: #5ce5be;
       --accent-peach: #f7af72;
       --accent-coral: #ec5337;
@@ -80,7 +80,7 @@
       padding: 4px 14px;
       border-radius: 999px;
       background: rgba(9, 13, 22, 0.78);
-      border: 1px solid rgba(92, 229, 190, 0.45);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       backdrop-filter: blur(6px);
       font-size: 12px;
       font-weight: 700;
@@ -94,8 +94,8 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--accent-mint);
-      box-shadow: 0 0 8px var(--accent-mint);
+      background: var(--nano-cyan);
+      box-shadow: 0 0 8px var(--nano-cyan);
     }
 
     #scene-hud.paused .hud-dot {
@@ -250,7 +250,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, var(--accent-mint) 0%, var(--accent-peach) 55%, var(--accent-coral) 100%);
+      background: linear-gradient(90deg, var(--nano-cyan) 0%, var(--accent-mint) 50%, var(--accent-peach) 100%);
       border-radius: 4px;
       z-index: -1;
       transform: scaleX(0);
@@ -296,7 +296,7 @@
       background: rgba(9, 13, 22, 0.75);
       padding: 6px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(92, 229, 190, 0.25);
+      border: 1px solid rgba(34, 211, 238, 0.28);
     }
 
     .vo-word-left {
@@ -336,7 +336,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, var(--accent-mint) 0%, var(--accent-peach) 100%);
+      background: linear-gradient(90deg, var(--nano-cyan) 0%, var(--accent-mint) 100%);
       border-radius: 5px;
       z-index: -1;
       transform: scaleX(0);
@@ -349,6 +349,7 @@
       100% { color: var(--highlight-text); }
     }
 
+    /* ==================== কলআউট (অ্যাঙ্কর বক্স, লিডার লাইন ও সায়ান কর্নার ব্র্যাকেট) ==================== */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -374,21 +375,22 @@
       top: -6px;
       width: 12px;
       height: 12px;
-      border: 2px solid var(--accent-mint);
-      background: rgba(92, 229, 190, 0.38);
-      box-shadow: 0 0 12px var(--accent-mint), 0 0 22px rgba(247, 175, 114, 0.45);
+      border: 2px solid var(--nano-cyan);
+      background: rgba(34, 211, 238, 0.25);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
     }
 
     .anchor-square::after {
       content: '';
       position: absolute;
       inset: 2px;
-      background: var(--accent-peach);
-      animation: pulseDot 0.85s infinite ease-in-out;
+      border-radius: 50%;
+      background: var(--nano-cyan);
+      animation: pulseDot 0.95s infinite ease-in-out;
     }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(0.7); opacity: 0.75; }
+      0%, 100% { transform: scale(0.65); opacity: 0.45; }
       50% { transform: scale(1.25); opacity: 1; }
     }
 
@@ -404,8 +406,8 @@
 
     .leader-line {
       fill: none;
-      stroke: var(--accent-mint);
-      stroke-width: 1.6;
+      stroke: var(--nano-cyan);
+      stroke-width: 1.75;
       stroke-dasharray: 130;
       stroke-dashoffset: 130;
       transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -420,10 +422,11 @@
       margin-left: 56px;
       margin-top: -70px;
       background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(247, 175, 114, 0.55);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       padding: 7px 14px;
       backdrop-filter: blur(8px);
       white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.65);
     }
 
     .callout-box::before,
@@ -432,10 +435,10 @@
       position: absolute;
       width: 8px;
       height: 8px;
-      border-color: var(--accent-coral);
+      border-color: var(--nano-cyan);
       border-style: solid;
-      box-shadow: 0 0 10px rgba(236, 83, 55, 0.75);
-      animation: cornerBracketBlink 0.7s infinite alternate ease-in-out;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+      animation: cyanCornerBlink 1.3s infinite ease-in-out;
     }
 
     .callout-box::before {
@@ -448,13 +451,12 @@
       bottom: -4px;
       left: -4px;
       border-width: 0 0 2px 2px;
-      animation-delay: 0.35s;
+      animation-delay: 0.65s;
     }
 
-    @keyframes cornerBracketBlink {
-      0% { opacity: 1; transform: scale(1.08); }
-      50% { opacity: 0.15; transform: scale(0.88); }
-      100% { opacity: 1; transform: scale(1.12); }
+    @keyframes cyanCornerBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.32; transform: scale(0.92); }
     }
 
     .callout-title {
@@ -523,7 +525,7 @@
       };
     }
 
-    // ==================== অডিও সিস্টেম ====================
+    // ==================== অডিও ও বুস্টেড হুশ সাউন্ড সিস্টেম ====================
     let audioCtx = null;
     let isPaused = false;
 
@@ -543,6 +545,7 @@
     const bgMusicAudio = createSafeAudio('backgroundmusic.mp3', true, 0.22);
     const pop3Audio = createSafeAudio('pop-3.mp3', false, 0.44);
     const speedRullingAudio = createSafeAudio('speedrulling.mp3', false, 0.75);
+    const whooshAudio = createSafeAudio('whoosh.mp3.wav', false, 0.95);
     const activeSoundClips = new Set();
     let bgMusicStarted = false;
     let synthTransitionTimer = null;
@@ -629,8 +632,30 @@
       playAudioFile(pop3Audio, vol);
     }
 
-    function playShortSceneTransitionSound(sceneIndex) {
+    function playBoostedWhooshTransition(sceneIndex) {
       if (isPaused || sceneIndex === 0) return;
+
+      // বুস্টেড whoosh.mp3.wav প্লে করার চেষ্টা
+      if (whooshAudio) {
+        try {
+          ensureAudio();
+          const clip = whooshAudio.cloneNode();
+          clip.volume = 1.0;
+          if (audioCtx && typeof audioCtx.createMediaElementSource === 'function') {
+            const srcNode = audioCtx.createMediaElementSource(clip);
+            const boostGain = audioCtx.createGain();
+            boostGain.gain.value = 1.65;
+            srcNode.connect(boostGain);
+            boostGain.connect(audioCtx.destination);
+          }
+          activeSoundClips.add(clip);
+          clip.addEventListener('ended', () => activeSoundClips.delete(clip));
+          clip.addEventListener('error', () => activeSoundClips.delete(clip));
+          clip.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      // বুস্টেড হুশ ও সফট ট্রানজিশন সাউন্ড
       ensureAudio();
       if (!audioCtx) return;
 
@@ -641,55 +666,47 @@
 
       try {
         const now = audioCtx.currentTime;
-        const maxSec = 0.55;
-        const baseFreq = 260 + (sceneIndex % 4) * 45;
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
+        const maxSec = 0.58;
 
-        osc1.type = 'sine';
-        osc2.type = 'triangle';
+        // নয়েজ-ভিত্তিক বুস্টেড হুশ লেয়ার
+        const bufferSize = Math.floor(audioCtx.sampleRate * maxSec);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
 
-        osc1.frequency.setValueAtTime(baseFreq, now);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, now + 0.28);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + maxSec);
+        const bandpass = audioCtx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.Q.setValueAtTime(1.4, now);
+        bandpass.frequency.setValueAtTime(240 + (sceneIndex % 3) * 60, now);
+        bandpass.frequency.exponentialRampToValueAtTime(1450, now + 0.24);
+        bandpass.frequency.exponentialRampToValueAtTime(340, now + maxSec);
 
-        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.30);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + maxSec);
+        const whooshGain = audioCtx.createGain();
+        whooshGain.gain.setValueAtTime(0.001, now);
+        whooshGain.gain.linearRampToValueAtTime(0.22, now + 0.14);
+        whooshGain.gain.exponentialRampToValueAtTime(0.001, now + maxSec);
 
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(750, now);
-        filter.frequency.exponentialRampToValueAtTime(1850, now + 0.25);
-        filter.frequency.exponentialRampToValueAtTime(520, now + maxSec);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + maxSec + 0.02);
-        osc2.stop(now + maxSec + 0.02);
+        noise.connect(bandpass);
+        bandpass.connect(whooshGain);
+        whooshGain.connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + maxSec);
 
         synthTransitionTimer = setTimeout(() => {
           try {
-            osc1.disconnect();
-            osc2.disconnect();
-            filter.disconnect();
-            gain.disconnect();
+            noise.disconnect();
+            bandpass.disconnect();
+            whooshGain.disconnect();
           } catch (e) {}
-        }, 620);
+        }, 640);
       } catch (e) {}
     }
 
-    // ==================== ১. প্রথম সিন: স্ট্রিট ও লেবেল ম্যাপ, রুট ও লোকেশন পয়েন্ট ====================
+    // ==================== ১. প্রথম সিন: স্ট্রিট জিওম্যাপ (অতিরিক্ত কোনো নাম নেই) ====================
     const mapTileCache = new Map();
     function getMapTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -744,42 +761,6 @@
       lat: 23.4060625
     };
 
-    // লোকাল নেভিগেশন ও লোকেশন পয়েন্ট তালিকা (রাস্তা, মোড়, বাজার ও এলাকা)
-    const LOCAL_NAVIGATION_POINTS = [
-      {
-        name: 'চান্দিনা কেন্দ্র',
-        kind: 'উপজেলা কেন্দ্র',
-        lon: 90.9505935360121,
-        lat: 23.443272719875775,
-        color: '#0ea5e9',
-        showAfterSec: 0
-      },
-      {
-        name: 'চান্দিনা মোড় / করিডোর',
-        kind: 'সড়ক মোড়',
-        lon: 90.9578,
-        lat: 23.4285,
-        color: '#f59e0b',
-        showAfterSec: 0
-      },
-      {
-        name: 'কাদুটি সংযোগ মোড়',
-        kind: 'লোকাল মোড়',
-        lon: 90.9615,
-        lat: 23.4168,
-        color: '#10b981',
-        showAfterSec: 5.0
-      },
-      {
-        name: 'কাদুটি বাজার',
-        kind: 'বাজার এলাকা',
-        lon: 90.9653125,
-        lat: 23.4060625,
-        color: '#ec5337',
-        showAfterSec: 9.0
-      }
-    ];
-
     const FIRST_SCENE_DURATION_SEC = 20.0;
     const FIRST_SCENE_GROW_START_SEC = 5.0;
     const FIRST_SCENE_TRACK_START_SEC = 9.0;
@@ -803,7 +784,7 @@
         target: [0, 0.9, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
-        headlineText: 'চান্দিনা ও কাদুটি বাজার স্ট্রিট ম্যাপ',
+        headlineText: '',
         voiceoverSentence: 'চান্দিনা থেকে কাদুটি বাজার'
       },
       {
@@ -831,7 +812,7 @@
         target: [0, 0.05, 0],
         lerpSpeed: 0.055,
         calloutLabel: 'মৌজা : কাদুটি',
-        headlineText: 'ডিজিটাল জরিপ: কাদুটি মৌজা',
+        headlineText: 'ডিজিটাল জরিপ: মৌজা কাদুটি',
         voiceoverSentence: 'কাদুটি মৌজার প্লট ও সীমানা'
       },
       {
@@ -1016,60 +997,6 @@
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
 
-    function drawNavigationRouteAndPoints(ctx, projectLonLat, sceneElapsed, tNow) {
-      const activePts = LOCAL_NAVIGATION_POINTS.filter((p) => sceneElapsed >= p.showAfterSec);
-      if (activePts.length >= 2) {
-        ctx.save();
-        ctx.beginPath();
-        activePts.forEach((ptData, idx) => {
-          const sp = projectLonLat(ptData.lon, ptData.lat);
-          if (idx === 0) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
-        });
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 3.2;
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.stroke();
-
-        ctx.setLineDash([8, 6]);
-        ctx.lineDashOffset = -(tNow * 40) % 14;
-        ctx.lineWidth = 2.0;
-        ctx.strokeStyle = '#f97316';
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      activePts.forEach((spot) => {
-        const sp = projectLonLat(spot.lon, spot.lat);
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 5.2, 0, Math.PI * 2);
-        ctx.fillStyle = spot.color;
-        ctx.fill();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        ctx.font = '700 12px "Hind Siliguri", sans-serif';
-        const labelText = `${spot.name} (${spot.kind})`;
-        const tw = ctx.measureText(labelText).width;
-        const bx = sp.x + 9;
-        const by = sp.y - 10;
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-        ctx.beginPath();
-        ctx.roundRect(bx, by, tw + 12, 20, 4);
-        ctx.fill();
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(labelText, bx + 6, by + 10);
-        ctx.restore();
-      });
-    }
-
     function drawChandinaGeoMapScene(ctx, width, height, sceneElapsed, sceneDuration, tNow, delta) {
       ctx.clearRect(0, 0, width, height);
 
@@ -1192,12 +1119,12 @@
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.06)';
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.05)';
         ctx.fill();
         ctx.setLineDash([7, 5]);
         ctx.lineDashOffset = -(tNow * 32) % 12;
         ctx.lineWidth = 1.25;
-        ctx.strokeStyle = 'rgba(234, 88, 12, 0.88)';
+        ctx.strokeStyle = 'rgba(247, 175, 114, 0.88)';
         ctx.stroke();
         ctx.restore();
       }
@@ -1205,21 +1132,31 @@
       const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
       const targetPt = projectLonLat(targetLon, targetLat);
 
+      // সংযোগ ড্যাশড রুট লাইন (কোনো অতিরিক্ত নাম নেই)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(chandinaPt.x, chandinaPt.y);
+      ctx.lineTo(targetPt.x, targetPt.y);
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -(tNow * 44) % 14;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+
       // কাদুটি বাজারে পালস রিং
       for (let r = 0; r < 3; r++) {
         const wave = (tNow * 0.8 + r * 0.33) % 1;
         ctx.save();
         ctx.beginPath();
         ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(236, 83, 55, ${(1 - wave) * 0.8})`;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.8})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.restore();
       }
 
-      drawNavigationRouteAndPoints(ctx, projectLonLat, sceneElapsed, tNow);
-
-      // সময়মতো শুধু কলআউট সক্রিয়করণ (কাদুটি বাজারের ক্যানভাস কার্ড নেই)
+      // সময়মতো শুধু কলআউট সক্রিয়করণ
       if (sceneElapsed < tTrackEnd) {
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
@@ -1235,9 +1172,12 @@
     let renderer = null;
     let controls = null;
     let plotGroup = null;
+    let nanoPulseMesh = null;
     let mouzaGroup = null;
+    let mouzaMeshes = [];
     let uavGroup = null;
     let rotors = [];
+    let scanCone = null;
     let scannerGroup = null;
     let scannerHead = null;
     let pointCloud = null;
@@ -1270,7 +1210,7 @@
       dirLight.position.set(7, 11, 6);
       dirLight.castShadow = true;
       threeScene.add(dirLight);
-      const rimLight = new THREE.PointLight(0x5ce5be, 1.45, 22);
+      const rimLight = new THREE.PointLight(0x22d3ee, 1.5, 22);
       rimLight.position.set(-4, 4, -4);
       threeScene.add(rimLight);
 
@@ -1283,7 +1223,7 @@
       groundMesh.receiveShadow = true;
       plotGroup.add(groundMesh);
 
-      const gridHelper = new THREE.GridHelper(6.4, 16, 0x5ce5be, 0x1e3a5f);
+      const gridHelper = new THREE.GridHelper(6.4, 16, 0x22d3ee, 0x1e3a5f);
       gridHelper.position.y = 0.01;
       plotGroup.add(gridHelper);
 
@@ -1307,8 +1247,16 @@
         plotGroup.add(wall);
       });
 
+      // প্লট গ্রিড ফ্রেমের ওপর সায়ান ন্যানো পালস স্লাইড অ্যানিমেশন
+      nanoPulseMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.24, d + 0.08),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65 })
+      );
+      nanoPulseMesh.position.set(0, hWall / 2 + 0.01, 0);
+      plotGroup.add(nanoPulseMesh);
+
       mouzaGroup = new THREE.Group();
-      const plotColors = [0x5ce5be, 0xf7af72, 0xec5337, 0x1877F2];
+      const plotColors = [0x5ce5be, 0xf7af72, 0x22d3ee, 0x1877F2];
       const plotLayout = [
         [-1.5, -0.9, 1.8, 1.3, 0.14],
         [0.6, -0.9, 1.9, 1.3, 0.22],
@@ -1316,27 +1264,27 @@
         [0.6, 0.75, 1.9, 1.4, 0.26]
       ];
       plotLayout.forEach(([px, pz, pw, pd, ph], idx) => {
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(pw, ph, pd),
-          new THREE.MeshStandardMaterial({
-            color: plotColors[idx % plotColors.length],
-            transparent: true,
-            opacity: 0.42,
-            roughness: 0.35
-          })
-        );
+        const mat = new THREE.MeshStandardMaterial({
+          color: plotColors[idx % plotColors.length],
+          transparent: true,
+          opacity: 0.45,
+          roughness: 0.35
+        });
+        const m = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), mat);
         m.position.set(px, ph / 2 + 0.02, pz);
         mouzaGroup.add(m);
+        mouzaMeshes.push(m);
       });
       plotGroup.add(mouzaGroup);
 
+      // UAV ড্রোন, ৪টি রোটর ও নিচে স্ক্যান কোণ
       uavGroup = new THREE.Group();
       const droneBody = new THREE.Mesh(
         new THREE.BoxGeometry(0.62, 0.14, 0.42),
         new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
       );
       uavGroup.add(droneBody);
-      const armMat = new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x124d3d });
+      const armMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 });
       [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az]) => {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
         arm.position.set(ax * 0.6, 0.02, az * 0.6);
@@ -1345,12 +1293,25 @@
 
         const rotor = new THREE.Mesh(
           new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16),
-          new THREE.MeshBasicMaterial({ color: 0xf7af72, transparent: true, opacity: 0.75 })
+          new THREE.MeshBasicMaterial({ color: 0xf7af72, transparent: true, opacity: 0.78 })
         );
         rotor.position.set(ax, 0.06, az);
         uavGroup.add(rotor);
         rotors.push(rotor);
       });
+
+      const coneGeo = new THREE.ConeGeometry(1.15, 2.25, 24, 1, true);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      scanCone = new THREE.Mesh(coneGeo, coneMat);
+      scanCone.position.set(0, -1.15, 0);
+      uavGroup.add(scanCone);
+
       uavGroup.scale.set(1.35, 1.35, 1.35);
       uavGroup.position.set(0, 2.5, 0);
       threeScene.add(uavGroup);
@@ -1367,7 +1328,7 @@
       }
       scannerHead = new THREE.Mesh(
         new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
-        new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x124d3d, metalness: 0.5, roughness: 0.2 })
+        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, metalness: 0.5, roughness: 0.2 })
       );
       scannerHead.position.y = 1.0;
       scannerGroup.add(scannerHead);
@@ -1377,7 +1338,7 @@
       const pointCount = 900;
       const positions = new Float32Array(pointCount * 3);
       const colors = new Float32Array(pointCount * 3);
-      const cMint = new THREE.Color(0x5ce5be);
+      const cMint = new THREE.Color(0x22d3ee);
       const cPeach = new THREE.Color(0xf7af72);
       const cCoral = new THREE.Color(0xec5337);
       for (let i = 0; i < pointCount; i++) {
@@ -1431,7 +1392,7 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== ৩. শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    // ==================== ৩. শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন (পাখি ছাড়া) ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -1446,10 +1407,7 @@
       mint: '#5ce5be',
       peach: '#f7af72',
       coral: '#ec5337',
-      ink: '#ffffff',
-      birdRedLight: '#ff1000',
-      birdRedDeep: '#c80000',
-      birdGrey: '#9ca3af'
+      ink: '#ffffff'
     };
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
 
@@ -1502,7 +1460,6 @@
     const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
     const lerpL = (a, b, t) => a + (b - a) * t;
     const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
-    const easeOutSinL = (t) => Math.sin((t * Math.PI) / 2);
 
     function easeBounceOutL(t) {
       const n1 = 7.5625;
@@ -1713,89 +1670,6 @@
       logoCtx.restore();
     }
 
-    function drawLogoBirdsFlock(cx, cy, w, baseScale, elapsedSec, unseenProgress) {
-      if (elapsedSec < LOGO_FB_START_SEC || unseenProgress >= 1) return;
-      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.2, 0, 1);
-      const easeTravel = lerpL(travel, easeOutSinL(travel), 0.35);
-      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, easeTravel);
-      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, easeTravel) + Math.sin(travel * Math.PI * 7) * 6 * baseScale;
-      const alpha = clampL(travel / 0.12, 0, 1) * (1 - unseenProgress);
-      if (alpha <= 0.01) return;
-
-      const flap = Math.sin(travel * Math.PI * 18);
-      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(travel, 0.92));
-
-      logoCtx.save();
-      logoCtx.translate(flockX, flockY);
-      logoCtx.scale(s, s);
-      logoCtx.globalAlpha *= alpha;
-
-      logoCtx.save();
-      logoCtx.translate(-52, -2 + flap * 3.5);
-      logoCtx.scale(0.68, 0.68);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-14, -12);
-      logoCtx.quadraticCurveTo(-2, -4, 14, 0);
-      logoCtx.quadraticCurveTo(-2, 5, -12, 16);
-      logoCtx.quadraticCurveTo(-5, 3, -4, 0);
-      logoCtx.quadraticCurveTo(-5, -4, -14, -12);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.translate(-22, 4 - flap * 3);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-16, -15);
-      logoCtx.quadraticCurveTo(-1, -4, 16, 1);
-      logoCtx.quadraticCurveTo(-2, 7, -14, 20);
-      logoCtx.quadraticCurveTo(-6, 4, -5, 1);
-      logoCtx.quadraticCurveTo(-6, -4, -16, -15);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.rotate(-0.06 * flap);
-      logoCtx.fillStyle = LOGO_COLORS.birdGrey;
-      logoCtx.beginPath();
-      logoCtx.moveTo(10, -40);
-      logoCtx.bezierCurveTo(32, -36, 40, -8, 60, 4);
-      logoCtx.bezierCurveTo(44, 14, 30, -4, 10, -40);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.fillStyle = LOGO_COLORS.birdRedDeep;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-4, 14);
-      logoCtx.bezierCurveTo(14, 36, 42, 24, 66, 2);
-      logoCtx.bezierCurveTo(86, -14, 108, -16, 122, -10);
-      logoCtx.bezierCurveTo(100, -10, 82, 4, 62, 22);
-      logoCtx.bezierCurveTo(34, 46, 6, 36, -4, 14);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.save();
-      logoCtx.rotate(0.08 * flap);
-      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
-      logoCtx.beginPath();
-      logoCtx.moveTo(-24, -36);
-      logoCtx.bezierCurveTo(4, -44, 24, -6, 56, 4);
-      logoCtx.bezierCurveTo(68, 7, 80, 4, 90, -2);
-      logoCtx.bezierCurveTo(72, 12, 46, 16, 26, 2);
-      logoCtx.bezierCurveTo(8, -12, -4, -34, -24, -36);
-      logoCtx.closePath();
-      logoCtx.fill();
-      logoCtx.restore();
-
-      logoCtx.restore();
-    }
-
     function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
       if (elapsedSec < 0.04) {
         resetLogoSceneAudioFlags();
@@ -1893,8 +1767,6 @@
         logoCtx.restore();
       }
 
-      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
-
       const badgeHalfHeightPx = 25 * badgeScale;
       const fbCenterY = photoCenterY + photoRadiusPx + quarterInchPx + badgeHalfHeightPx;
 
@@ -1947,7 +1819,7 @@
 
     // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
     function renderSceneHeadline(text) {
-      if (!text) {
+      if (!text || !text.trim()) {
         sceneTitleWrap.innerHTML = '';
         return;
       }
@@ -2068,7 +1940,7 @@
       stage.classList.add('bounce-switch');
 
       if (withSound) {
-        playShortSceneTransitionSound(currentSceneIdx);
+        playBoostedWhooshTransition(currentSceneIdx);
         playBadgePop3Sound(0.38);
       }
     }
@@ -2152,8 +2024,48 @@
       } else {
         if (webglReady && renderer && threeScene && camera) {
           if (!isPaused) {
-            camera.position.lerp(desiredCamPos, scene.lerpSpeed);
-            if (controls) controls.target.lerp(desiredTarget, scene.lerpSpeed);
+            // ন্যানো পালস স্লাইড অ্যানিমেশন
+            if (nanoPulseMesh) {
+              nanoPulseMesh.position.x = Math.sin(globalTime * 2.2) * 2.4;
+              nanoPulseMesh.material.opacity = 0.35 + Math.abs(Math.cos(globalTime * 2.2)) * 0.45;
+            }
+
+            if (scene.partKey === 'mouza') {
+              // মৌজা কাদুটি: স্মুথ অপাসিটি ফোকাস (1.0) ও স্মুথ অরবিটাল প্যান/টিল্ট
+              const orbitAngle = globalTime * 0.45;
+              const targetX = Math.cos(orbitAngle) * 3.8;
+              const targetZ = Math.sin(orbitAngle) * 3.9;
+              const targetY = 3.8 + Math.sin(globalTime * 0.7) * 0.45;
+              camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.055);
+              if (controls) {
+                controls.target.lerp(new THREE.Vector3(Math.sin(orbitAngle) * 0.25, 0.1, Math.cos(orbitAngle) * 0.2), 0.055);
+              }
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.08;
+              });
+            } else if (scene.partKey === 'scanner') {
+              // 3D লেজার স্ক্যানার: স্ক্যানার পজিশনের চারপাশে ক্যামেরা অরবিট ও হেডের রোটেশন
+              const scanAngle = globalTime * 0.65;
+              const scanCenter = new THREE.Vector3(-1.45, 0.75, -1.1);
+              const orbitCam = new THREE.Vector3(
+                scanCenter.x + Math.cos(scanAngle) * 2.9,
+                scanCenter.y + 1.85 + Math.sin(globalTime * 0.8) * 0.25,
+                scanCenter.z + Math.sin(scanAngle) * 2.9
+              );
+              camera.position.lerp(orbitCam, 0.06);
+              if (controls) {
+                controls.target.lerp(scanCenter, 0.065);
+              }
+              if (scannerHead) {
+                scannerHead.rotation.y = globalTime * 3.2;
+              }
+            } else {
+              camera.position.lerp(desiredCamPos, scene.lerpSpeed);
+              if (controls) controls.target.lerp(desiredTarget, scene.lerpSpeed);
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (0.45 - mesh.material.opacity) * 0.06;
+              });
+            }
 
             if (uavGroup && uavGroup.visible) {
               uavGroup.position.x = Math.cos(globalTime * 1.1) * 1.25;
@@ -2161,12 +2073,12 @@
               uavGroup.position.y = 2.4 + Math.sin(globalTime * 2.5) * 0.16;
               uavGroup.rotation.y = -globalTime * 1.1;
               rotors.forEach((r) => { r.rotation.y += 0.65; });
+              if (scanCone) {
+                scanCone.material.opacity = 0.1 + Math.abs(Math.sin(globalTime * 3.4)) * 0.12;
+              }
             }
             if (mouzaGroup && mouzaGroup.visible) {
               mouzaGroup.position.y = Math.sin(globalTime * 2.0) * 0.03;
-            }
-            if (scannerGroup && scannerGroup.visible && scannerHead) {
-              scannerHead.rotation.y = globalTime * 2.8;
             }
             if (pointCloud && pointCloud.visible) {
               pointCloud.rotation.y = globalTime * 0.35;
