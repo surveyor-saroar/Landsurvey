@@ -1,1 +1,712 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>চান্দিনা–কাদুটি, 3D লেজার ড্রোন ও Saroar Alam Saboj</title>
+  <style>
+    :root {
+      --bg-dark: #060a12;
+      --bg-radial-center: #0c182b;
+      --nano-cyan: #22d3ee;
+      --accent-mint: #5ce5be;
+      --accent-peach: #f7af72;
+      --accent-coral: #ec5337;
+      --highlight-yellow: #ffd24c;
+      --highlight-text: #090d16;
+    }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-dark);
+      font-family: 'Segoe UI', 'Nirmala UI', 'Kalpurush', Arial, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #full-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background:
+        repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.08) 0 1px, transparent 1px 64px),
+        repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.08) 0 1px, transparent 1px 64px),
+        radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
+      background-size: 64px 64px, 64px 64px, 100% 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #reel-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    #main-stage-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 2;
+    }
+
+    #scene-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--nano-cyan);
+      box-shadow: 0 0 8px var(--nano-cyan);
+    }
+
+    .hud-time {
+      color: var(--accent-peach);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #top-headline {
+      position: absolute;
+      top: 56px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .headline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.84);
+      border: 1px solid rgba(255, 210, 76, 0.45);
+      color: #f8fafc;
+      font-size: clamp(14px, 2.2vw, 20px);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .headline-yellow {
+      background: linear-gradient(90deg, #ffd24c 0%, #ffbe1a 100%);
+      color: var(--highlight-text);
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    #bottom-caption {
+      position: absolute;
+      bottom: 26px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .caption-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #f8fafc;
+      font-size: clamp(14px, 2vw, 19px);
+      font-weight: 700;
+    }
+
+    .caption-yellow {
+      background: #ffd24c;
+      color: #090d16;
+      padding: 1px 9px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="full-bg"></div>
+
+  <div id="reel-stage">
+    <div id="scene-hud">
+      <span class="hud-dot"></span>
+      <span id="hud-scene-label">SCENE 1/7</span>
+      <span>•</span>
+      <span id="hud-time-label" class="hud-time">12.0s</span>
+    </div>
+
+    <div id="top-headline"></div>
+    <canvas id="main-stage-canvas"></canvas>
+    <div id="bottom-caption"></div>
+  </div>
+
+  <script>
+    const SAROAR_PHOTO_URL = "saroar01.png";
+    const saroarImg = new Image();
+    let saroarImgReady = false;
+    saroarImg.src = SAROAR_PHOTO_URL;
+    saroarImg.onload = () => { saroarImgReady = true; };
+    saroarImg.onerror = () => { saroarImgReady = false; };
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function smoothstep(a, b, x) {
+      const t = clamp01((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    }
+    function easeOutBack(t) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    const SCENES = [
+      {
+        mode: 'map',
+        shortName: 'চান্দিনা ও কাদুটি বাজার',
+        duration: 8.0,
+        prefix: 'চান্দিনা থেকে',
+        highlight: 'কাদুটি বাজার',
+        capLeft: 'চান্দিনা',
+        capRight: 'কাদুটি বাজার'
+      },
+      {
+        mode: 'drone_laser',
+        shortName: '3D লেজার সার্ভে ড্রোন',
+        duration: 6.0,
+        prefix: 'কোয়াড-রোটর',
+        highlight: '3D লেজার ড্রোন',
+        capLeft: 'লেজার',
+        capRight: 'স্ক্যানিং'
+      },
+      {
+        mode: 'drone_laser',
+        shortName: 'মৌজা : কাদুটি জুম',
+        duration: 5.0,
+        prefix: 'জুম-ইন প্লট',
+        highlight: 'মৌজা : কাদুটি',
+        capLeft: 'মৌজা',
+        capRight: 'কাদুটি'
+      },
+      {
+        mode: 'drone_laser',
+        shortName: 'Orthomosaics',
+        duration: 5.0,
+        prefix: 'নিখুঁত জিও',
+        highlight: 'Orthomosaics ম্যাপ',
+        capLeft: 'প্লট',
+        capRight: 'সীমানা'
+      },
+      {
+        mode: 'drone_laser',
+        shortName: '3D প্লট জরিপ',
+        duration: 5.0,
+        prefix: 'ভূমি ও আকাশ',
+        highlight: '3D প্লট জরিপ',
+        capLeft: 'লেজার',
+        capRight: 'জরিপ'
+      },
+      {
+        mode: 'drone_laser',
+        shortName: '3D Site Data',
+        duration: 5.0,
+        prefix: 'পয়েন্ট ক্লাউড',
+        highlight: '3D Site Data',
+        capLeft: 'সার্ভে',
+        capRight: 'ডেটা'
+      },
+      {
+        mode: 'outro',
+        shortName: 'Saroar Alam Saboj',
+        duration: 9.0,
+        prefix: 'ডিজিটাল প্রোফাইল',
+        highlight: 'Saroar Alam Saboj',
+        capLeft: 'Saroar Alam',
+        capRight: 'Saboj'
+      }
+    ];
+
+    const canvas = document.getElementById('main-stage-canvas');
+    const ctx = canvas.getContext('2d');
+    const hudSceneLabel = document.getElementById('hud-scene-label');
+    const hudTimeLabel = document.getElementById('hud-time-label');
+    const topHeadlineEl = document.getElementById('top-headline');
+    const bottomCaptionEl = document.getElementById('bottom-caption');
+    const stageEl = document.getElementById('reel-stage');
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // ১. চান্দিনা থেকে কাদুটি বাজার ম্যাপ সিন
+    function renderMapScene(t) {
+      const trackP = smoothstep(1.2, 6.2, t);
+      const cx = viewW * (0.34 + trackP * 0.28);
+      const cy = viewH * (0.46 + trackP * 0.06);
+
+      ctx.save();
+      ctx.fillStyle = '#0b1628';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // স্ট্রিট ও গ্রিড ব্লক
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.lineWidth = 1;
+      for (let gx = -120; gx < viewW + 120; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, viewH);
+        ctx.stroke();
+      }
+      for (let gy = -120; gy < viewH + 120; gy += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(viewW, gy);
+        ctx.stroke();
+      }
+
+      // চান্দিনা অঞ্চল বৃত্ত
+      const startX = viewW * 0.30;
+      const startY = viewH * 0.42;
+      const endX = viewW * 0.64;
+      const endY = viewH * 0.56;
+
+      ctx.beginPath();
+      ctx.arc(startX, startY, Math.min(viewW, viewH) * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+      ctx.fill();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // সংযোগ পথ রেখা
+      const curX = startX + (endX - startX) * trackP;
+      const curY = startY + (endY - startY) * trackP;
+
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(curX, curY);
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -t * 36;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // চান্দিনা পয়েন্ট
+      ctx.beginPath();
+      ctx.arc(startX, startY, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 14px sans-serif';
+      ctx.fillText('চান্দিনা', startX - 24, startY - 14);
+
+      // কাদুটি বাজার পয়েন্ট ও পালস রিং
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+      ctx.beginPath();
+      ctx.arc(endX, endY, 12 + pulse * 14, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(236, 83, 55, ${0.8 - pulse * 0.5})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(endX, endY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ec5337';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd24c';
+      ctx.font = '700 15px sans-serif';
+      ctx.fillText('কাদুটি বাজার', endX - 38, endY - 18);
+
+      // ভাসমান কো-অর্ডিনেট কার্ড
+      const cardX = Math.min(viewW - 210, Math.max(20, cx - 80));
+      const cardY = Math.min(viewH - 120, Math.max(115, cy + 45));
+      drawRoundedRect(ctx, cardX, cardY, 190, 46, 8);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#5ce5be';
+      ctx.font = '700 13px sans-serif';
+      ctx.fillText('CX48+C4X • Kaduti', cardX + 14, cardY + 20);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 12px sans-serif';
+      ctx.fillText('মৌজা কাদুটি জিও ট্র্যাকিং', cardX + 14, cardY + 37);
+
+      ctx.restore();
+    }
+
+    // ২. কোয়াড-রোটর সার্ভে ড্রোন + 3D লেজার লাইট অ্যানিমেশন (কোনো লাঠি/রড নেই)
+    function renderDroneLaserScene(t, sceneIdx) {
+      const zoomBoost = sceneIdx === 2 ? 1.28 : (sceneIdx === 5 ? 0.88 : 1.0);
+      const centerX = viewW * 0.5;
+      const groundY = viewH * 0.66;
+
+      ctx.save();
+
+      // নিচের মৌজা কাদুটি প্লট গ্রিড
+      const plotW = Math.min(420, viewW * 0.78) * zoomBoost;
+      const plotH = Math.min(190, viewH * 0.24) * zoomBoost;
+      const px0 = centerX - plotW * 0.5;
+      const py0 = groundY - plotH * 0.5;
+
+      drawRoundedRect(ctx, px0, py0, plotW, plotH, 12);
+      ctx.fillStyle = 'rgba(13, 27, 42, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // মৌজা দাগ ঘর ও নম্বর
+      const cols = 6;
+      const rows = 3;
+      const cw = plotW / cols;
+      const ch = plotH / rows;
+      let dagNo = 120;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const rx = px0 + c * cw;
+          const ry = py0 + r * ch;
+          ctx.strokeStyle = 'rgba(92, 229, 190, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(rx, ry, cw, ch);
+
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+          ctx.font = '700 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${dagNo++}`, rx + cw * 0.5, ry + ch * 0.5 + 4);
+        }
+      }
+
+      ctx.fillStyle = '#f7af72';
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('মৌজা : কাদুটি (3D লেজার সার্ভে)', centerX, py0 - 10);
+
+      // ড্রোনের গতিপথ
+      const droneX = centerX + Math.cos(t * 1.4) * Math.min(130, viewW * 0.22);
+      const droneY = viewH * 0.32 + Math.sin(t * 2.4) * 12;
+
+      // লেজার লেন্স থেকে ভূমির মৌজা প্লটে অ্যানিমেটেড 3D লেজার বিম লাইট
+      const targetX = centerX + Math.cos(t * 1.4) * (plotW * 0.22);
+      const targetY = groundY + Math.sin(t * 1.9) * (plotH * 0.18);
+
+      const beamCount = 7;
+      for (let i = 0; i < beamCount; i++) {
+        const ang = (i / beamCount) * Math.PI * 2 + t * 2.6;
+        const spreadX = targetX + Math.cos(ang) * (44 + Math.sin(t * 4) * 12);
+        const spreadY = targetY + Math.sin(ang) * (20 + Math.cos(t * 4) * 6);
+
+        ctx.beginPath();
+        ctx.moveTo(droneX, droneY + 14);
+        ctx.lineTo(spreadX, spreadY);
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(92, 229, 190, 0.75)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // ভূমির ওপর 3D লেজার পালস রিং ও ক্রস-গ্রিড
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
+      for (let ring = 0; ring < 2; ring++) {
+        const rPhase = (t * 1.2 + ring * 0.5) % 1;
+        ctx.beginPath();
+        ctx.ellipse(targetX, targetY, 16 + rPhase * 42, 8 + rPhase * 20, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - rPhase) * 0.85})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(targetX, targetY, 14 + pulse * 4, 7 + pulse * 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(92, 229, 190, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // কোয়াড-রোটর ড্রোন বডি, ৪টি আর্ম ও ঘূর্ণায়মান রোটর (কোনো লাঠি বা স্ক্যান কোণ নেই)
+      ctx.save();
+      ctx.translate(droneX, droneY);
+
+      const armOffsets = [
+        [-38, -16],
+        [38, -16],
+        [-38, 16],
+        [38, 16]
+      ];
+
+      armOffsets.forEach(([ax, ay], idx) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ax, ay);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // ঘূর্ণায়মান প্রপেলার ব্লেড
+        const spinW = 18 * Math.abs(Math.cos(t * 28 + idx));
+        ctx.beginPath();
+        ctx.moveTo(ax - spinW, ay - 6);
+        ctx.lineTo(ax + spinW, ay - 6);
+        ctx.strokeStyle = idx % 2 === 0 ? '#22d3ee' : '#5ce5be';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+
+      // সেন্টার বডি
+      drawRoundedRect(ctx, -22, -10, 44, 20, 8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // নিচে জিম্বাল ও 3D লেজার ক্যামেরা লেন্স
+      ctx.beginPath();
+      ctx.arc(0, 12, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fill();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // ৩. শেষ সিন: ৩টি কার্ড 75%, 65%, 60% সাইজে ও বাম-ডানে আরও ছোট (0.56, 0.46, 0.40)
+    function renderOutroScene(t) {
+      const cx = viewW * 0.5;
+      const cy = viewH * 0.46;
+
+      ctx.save();
+
+      // সার্কেল প্রোফাইল ছবি বা লোগো ব্যাজ
+      const photoY = cy - 78;
+      const r = 42;
+      ctx.beginPath();
+      ctx.arc(cx, photoY, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      if (saroarImgReady && saroarImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(saroarImg, cx - r, photoY - r, r * 2, r * 2);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#ffd24c';
+        ctx.font = '700 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SAS', cx, photoY);
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, photoY, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Saroar Alam Saboj', cx, photoY + r + 24);
+
+      const maxWidthRef = Math.min(420, viewW * 0.85);
+      const baseCardH = 44;
+
+      const cards = [
+        {
+          start: 0.4,
+          w: maxWidthRef * 0.56,
+          h: baseCardH * 0.75,
+          y: cy + 44,
+          label: 'Graphics Designer',
+          fontSize: 12.5,
+          accent: '#a78bfa'
+        },
+        {
+          start: 0.75,
+          w: maxWidthRef * 0.46,
+          h: baseCardH * 0.65,
+          y: cy + 88,
+          label: 'Web developer',
+          fontSize: 11,
+          accent: '#2dd4bf'
+        },
+        {
+          start: 1.1,
+          w: maxWidthRef * 0.40,
+          h: baseCardH * 0.60,
+          y: cy + 130,
+          label: 'Land Surveyor',
+          fontSize: 10,
+          accent: '#ffd24c'
+        }
+      ];
+
+      cards.forEach((c) => {
+        if (t < c.start) return;
+        const p = clamp01((t - c.start) / 0.35);
+        const pop = easeOutBack(p);
+        const cw = c.w * pop;
+        const ch = c.h * pop;
+        const bx = cx - cw * 0.5;
+        const by = c.y + (1 - p) * 14;
+
+        ctx.globalAlpha = p;
+        drawRoundedRect(ctx, bx, by, cw, ch, 8);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `700 ${Math.max(9, Math.round(c.fontSize * pop))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.label, cx, by + ch * 0.5 + 0.5);
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.restore();
+    }
+
+    let sceneIdx = 0;
+    let sceneElapsed = 0;
+    let lastNow = performance.now();
+    let paused = false;
+
+    function syncTextOverlays(sc) {
+      topHeadlineEl.innerHTML = `
+        <div class="headline-pill">
+          <span>${sc.prefix}</span>
+          <span class="headline-yellow">${sc.highlight}</span>
+        </div>
+      `;
+      bottomCaptionEl.innerHTML = `
+        <div class="caption-pill">
+          <span>${sc.capLeft}</span>
+          <span class="caption-yellow">${sc.capRight}</span>
+        </div>
+      `;
+    }
+
+    function setScene(nextIdx) {
+      sceneIdx = ((nextIdx % SCENES.length) + SCENES.length) % SCENES.length;
+      sceneElapsed = 0;
+      syncTextOverlays(SCENES[sceneIdx]);
+    }
+
+    stageEl.addEventListener('click', () => {
+      paused = !paused;
+      lastNow = performance.now();
+    });
+
+    stageEl.addEventListener('dblclick', () => {
+      setScene(sceneIdx + 1);
+    });
+
+    setScene(0);
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastNow) / 1000, 0.1);
+      lastNow = now;
+
+      const curScene = SCENES[sceneIdx];
+      if (!paused) {
+        sceneElapsed += dt;
+        if (sceneElapsed >= curScene.duration) {
+          setScene(sceneIdx + 1);
+        }
+      }
+
+      const active = SCENES[sceneIdx];
+      const rem = Math.max(0, active.duration - sceneElapsed);
+      hudSceneLabel.textContent = `SCENE ${sceneIdx + 1}/${SCENES.length} • ${active.shortName}`;
+      hudTimeLabel.textContent = `${rem.toFixed(1)}s`;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      if (active.mode === 'map') {
+        renderMapScene(sceneElapsed);
+      } else if (active.mode === 'drone_laser') {
+        renderDroneLaserScene(sceneElapsed, sceneIdx);
+      } else if (active.mode === 'outro') {
+        renderOutroScene(sceneElapsed);
+      }
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
