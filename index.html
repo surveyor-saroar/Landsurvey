@@ -759,29 +759,26 @@
       lat: 23.4060625
     };
 
-    // ==================== টাইমিং ধ্রুবক ====================
     const FIRST_SCENE_DURATION_SEC = 20.0;
     const FIRST_SCENE_GROW_START_SEC = 5.0;
     const FIRST_SCENE_TRACK_START_SEC = 9.0;
     const FIRST_SCENE_TRACK_END_SEC = 11.5;
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
-    // শেষ সিন: ৩টি কার্ড -> রঙিন মাউস দিয়ে ছবির ওপর থেকে নিচে দ্রুত চেক -> আইকন চলে যাবে -> Follow বাটন ভেসে উঠবে ও ক্লিক হবে -> ৫ সেকেন্ডে বাকি এনিমেশন শেষ করে প্রথম সিনে ফিরবে
+    // শেষ সিনে টাইমিং: দ্রুত চেক -> আইকন বিদায় -> ফলো বাটন ক্লিক -> ৫ সেকেন্ডের মধ্যে প্রথম সিনে ফিরে যাওয়া
+    const LOGO_SCENE_DURATION_SEC = 7.8;
     const LOGO_PHOTO_START_SEC = 0.20;
-    const LOGO_FB_START_SEC = 0.70;
-    const LOGO_TW_START_SEC = 1.15;
-    const LOGO_CARD1_START_SEC = 1.55;
-    const LOGO_CARD2_START_SEC = 1.95;
-    const LOGO_CARD3_START_SEC = 2.35;
-
-    const LOGO_MOUSE_CHECK_START_SEC = 2.85;
-    const LOGO_MOUSE_CHECK_END_SEC = 3.85;
-
-    const LOGO_ICONS_EXIT_START_SEC = 3.90;
-    const LOGO_FOLLOW_APPEAR_SEC = 4.25;
-    const LOGO_FOLLOW_CLICK_SEC = 5.05;
-    const LOGO_POST_CLICK_HOLD_SEC = 5.0; // ক্লিকের পর ৫ সেকেন্ডের মধ্যে বাকি এনিমেশন শেষ করে প্রথম সিনে যাবে
-    const LOGO_SCENE_DURATION_SEC = LOGO_FOLLOW_CLICK_SEC + LOGO_POST_CLICK_HOLD_SEC; // 10.05s
+    const LOGO_FB_START_SEC = 0.85;
+    const LOGO_TW_START_SEC = 1.45;
+    const LOGO_CARD1_START_SEC = 2.00;
+    const LOGO_CARD2_START_SEC = 2.38;
+    const LOGO_CARD3_START_SEC = 2.76;
+    const LOGO_SCAN_START_SEC = 3.15;      // মাউস ছবির ওপর থেকে নিচ পর্যন্ত দ্রুত চেক দিয়ে আসবে
+    const LOGO_SCAN_END_SEC = 3.75;        // দ্রুত চেক শেষ
+    const LOGO_ICONS_EXIT_SEC = 3.80;      // সবগুলো আইকন ও কার্ড চলে যাবে
+    const LOGO_FOLLOW_SHOW_SEC = 4.05;     // হঠাৎ করে ফলো বাটন ভেসে উঠবে
+    const LOGO_FOLLOW_CLICK_SEC = 4.55;    // মাউস ফলো বাটনে ক্লিক করবে
+    const LOGO_RETURN_TO_SCENE1_SEC = 7.45;// ক্লিকের ~2.9s (5 সেকেন্ডের মধ্যে) বাকি এনিমেশন শেষ করে প্রথম সিনে আসবে
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -1515,7 +1512,7 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== ৩. শেষ সিন: কার্ড, গ্রেডিয়েন্ট মাউস চেক, আইকন প্রস্থান ও ফলো বাটন ক্লিক ====================
+    // ==================== ৩. শেষ সিন: গ্রেডিয়েন্ট মাউস চেক, আইকন বিদায় ও ফলো বাটন ক্লিক ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -1589,10 +1586,6 @@
     const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
     const lerpL = (a, b, t) => a + (b - a) * t;
     const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
-    const easeInOutCubicL = (t) => {
-      const x = clampL(t, 0, 1);
-      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    };
     const easeOutBackL = (t) => {
       const c1 = 1.70158;
       const c3 = c1 + 1;
@@ -1743,7 +1736,7 @@
       let bounceYOffset = 0;
       if (bounceOutProgress > 0) {
         const bOut = easeBounceOutL(clampL(bounceOutProgress, 0, 1));
-        bounceScale = lerpL(1.0, 0.35, bOut);
+        bounceScale = lerpL(1.0, 0.2, bOut);
         bounceYOffset = lerpL(0, -18, bOut);
       }
 
@@ -1886,7 +1879,7 @@
       const slideY = lerpL(14, 0, easeOutFastL(animT / 0.5));
       const alpha = clampL(animT / 0.25, 0, 1) * unseenAlpha;
       const hoverFloat = Math.sin(pulsePhase) * 1.4;
-      const outScale = lerpL(1.0, 0.35, bounceOutEase);
+      const outScale = lerpL(1.0, 0.25, bounceOutEase);
       const outY = lerpL(0, -18, bounceOutEase);
 
       logoCtx.save();
@@ -1959,45 +1952,39 @@
       logoCtx.restore();
     }
 
-    // কালার গ্রেডিয়েন্ট মাউস কার্সর (দ্রুত চেক ও ফলো বাটন ক্লিকের জন্য)
-    function drawGradientMouseCursor(x, y, scale = 1.0, clickPress = 0, angleRad = -0.25) {
+    function drawGradientMouseCursor(x, y, scale = 1.0, alpha = 1.0, isClicking = false) {
+      if (alpha <= 0.01) return;
+      const pressScale = isClicking ? 0.84 : 1.0;
+
       logoCtx.save();
       logoCtx.translate(x, y);
-      logoCtx.rotate(angleRad);
-      const pressScale = 1 - Math.sin(clampL(clickPress, 0, 1) * Math.PI) * 0.22;
       logoCtx.scale(scale * pressScale, scale * pressScale);
+      logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
-      // নিয়ন গ্রেডিয়েন্ট আভা
-      const glow = logoCtx.createRadialGradient(4, 8, 2, 4, 8, 34);
-      glow.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
-      glow.addColorStop(0.5, 'rgba(139, 44, 245, 0.28)');
-      glow.addColorStop(1, 'rgba(236, 83, 55, 0)');
-      logoCtx.fillStyle = glow;
-      logoCtx.beginPath();
-      logoCtx.arc(4, 8, 34, 0, Math.PI * 2);
-      logoCtx.fill();
+      logoCtx.shadowColor = 'rgba(34, 211, 238, 0.65)';
+      logoCtx.shadowBlur = 14;
+      logoCtx.shadowOffsetY = 4;
 
-      // মাউস পয়েন্টার শেপ
+      const bodyGrad = logoCtx.createLinearGradient(0, 0, 22, 32);
+      bodyGrad.addColorStop(0, '#22d3ee');
+      bodyGrad.addColorStop(0.55, '#5ce5be');
+      bodyGrad.addColorStop(1, '#f7af72');
+
       logoCtx.beginPath();
       logoCtx.moveTo(0, 0);
-      logoCtx.lineTo(0, 27);
-      logoCtx.lineTo(6.8, 21.2);
-      logoCtx.lineTo(11.6, 31.5);
-      logoCtx.lineTo(16.8, 29.1);
-      logoCtx.lineTo(12.0, 18.9);
-      logoCtx.lineTo(20.5, 18.9);
+      logoCtx.lineTo(0, 26);
+      logoCtx.lineTo(6.6, 20.4);
+      logoCtx.lineTo(11.4, 31.2);
+      logoCtx.lineTo(16.4, 29.0);
+      logoCtx.lineTo(11.6, 18.2);
+      logoCtx.lineTo(20.5, 18.2);
       logoCtx.closePath();
 
-      const pointerGrad = logoCtx.createLinearGradient(0, 0, 20, 32);
-      pointerGrad.addColorStop(0, '#22d3ee');
-      pointerGrad.addColorStop(0.45, '#5ce5be');
-      pointerGrad.addColorStop(0.78, '#f7af72');
-      pointerGrad.addColorStop(1, '#ec5337');
-
-      logoCtx.fillStyle = pointerGrad;
+      logoCtx.fillStyle = bodyGrad;
       logoCtx.fill();
 
-      logoCtx.lineWidth = 2.2;
+      logoCtx.shadowColor = 'transparent';
+      logoCtx.lineWidth = 2.1;
       logoCtx.strokeStyle = '#ffffff';
       logoCtx.lineJoin = 'round';
       logoCtx.stroke();
@@ -2005,65 +1992,67 @@
       logoCtx.restore();
     }
 
-    // ফলো বাটন ড্রয়িং ফাংশন
-    function drawFollowButton(centerX, centerY, appearEase, isClicked, clickAnimT, elapsedSec) {
-      if (appearEase <= 0.01) return;
+    function drawFollowButton(cx, cy, wBtn, hBtn, showProgress, clickProgress, exitProgress) {
+      if (showProgress <= 0.01 || exitProgress >= 0.99) return;
 
-      const btnW = 178;
-      const btnH = 48;
-      const popScale = easeOutBackL(appearEase);
-      const pressScale = isClicked ? (1 - Math.sin(clampL(clickAnimT / 0.25, 0, 1) * Math.PI) * 0.12) : 1.0;
-      const pulse = !isClicked ? (1 + Math.sin(elapsedSec * 7) * 0.025) : 1.0;
+      const popIn = easeOutBackL(clampL(showProgress, 0, 1));
+      const exitEase = easeOutFastL(clampL(exitProgress, 0, 1));
+      const alpha = clampL(showProgress * 2.2, 0, 1) * (1 - exitEase);
+      const clickDip = clickProgress > 0 && clickProgress < 1
+        ? Math.sin(clickProgress * Math.PI) * 0.14
+        : 0;
+      const isFollowed = clickProgress >= 0.5;
+      const scale = popIn * (1 - clickDip) * lerpL(1.0, 0.55, exitEase);
 
-      // ক্লিক হলে ছড়িয়ে পড়া ওয়েভ রিং
-      if (isClicked && clickAnimT >= 0 && clickAnimT <= 0.75) {
-        const waveP = clickAnimT / 0.75;
+      logoCtx.save();
+      logoCtx.translate(cx, cy + lerpL(0, -14, exitEase));
+      logoCtx.scale(scale, scale);
+      logoCtx.globalAlpha = alpha;
+
+      if (clickProgress > 0.25) {
+        const rippleT = clampL((clickProgress - 0.25) / 0.75, 0, 1);
         logoCtx.save();
-        logoCtx.translate(centerX, centerY);
-        logoCtx.strokeStyle = `rgba(92, 229, 190, ${(1 - waveP) * 0.85})`;
-        logoCtx.lineWidth = 3;
         logoCtx.beginPath();
         logoCtx.roundRect(
-          -(btnW * (1 + waveP * 0.35)) / 2,
-          -(btnH * (1 + waveP * 0.45)) / 2,
-          btnW * (1 + waveP * 0.35),
-          btnH * (1 + waveP * 0.45),
-          24
+          -wBtn / 2 - rippleT * 24,
+          -hBtn / 2 - rippleT * 12,
+          wBtn + rippleT * 48,
+          hBtn + rippleT * 24,
+          hBtn / 2 + rippleT * 12
         );
+        logoCtx.strokeStyle = `rgba(92, 229, 190, ${(1 - rippleT) * 0.85})`;
+        logoCtx.lineWidth = 3;
         logoCtx.stroke();
         logoCtx.restore();
       }
 
-      logoCtx.save();
-      logoCtx.translate(centerX, centerY + lerpL(18, 0, easeOutFastL(appearEase)));
-      logoCtx.scale(popScale * pressScale * pulse, popScale * pressScale * pulse);
-      logoCtx.globalAlpha = clampL(appearEase * 1.6, 0, 1);
-
-      const grad = logoCtx.createLinearGradient(-btnW / 2, -btnH / 2, btnW / 2, btnH / 2);
-      if (isClicked) {
-        grad.addColorStop(0, '#10b981');
-        grad.addColorStop(0.5, '#06b6d4');
-        grad.addColorStop(1, '#3b82f6');
+      const btnGrad = logoCtx.createLinearGradient(-wBtn / 2, 0, wBtn / 2, 0);
+      if (isFollowed) {
+        btnGrad.addColorStop(0, '#10b981');
+        btnGrad.addColorStop(1, '#22d3ee');
       } else {
-        grad.addColorStop(0, '#8b2cf5');
-        grad.addColorStop(0.5, '#22d3ee');
-        grad.addColorStop(1, '#ec5337');
+        btnGrad.addColorStop(0, '#22d3ee');
+        btnGrad.addColorStop(0.55, '#5ce5be');
+        btnGrad.addColorStop(1, '#f7af72');
       }
 
+      logoCtx.shadowColor = 'rgba(34, 211, 238, 0.5)';
+      logoCtx.shadowBlur = 20;
       logoCtx.beginPath();
-      logoCtx.roundRect(-btnW / 2, -btnH / 2, btnW, btnH, 999);
-      logoCtx.fillStyle = grad;
+      logoCtx.roundRect(-wBtn / 2, -hBtn / 2, wBtn, hBtn, hBtn / 2);
+      logoCtx.fillStyle = btnGrad;
       logoCtx.fill();
 
-      logoCtx.lineWidth = 2.2;
+      logoCtx.shadowColor = 'transparent';
+      logoCtx.lineWidth = 2;
       logoCtx.strokeStyle = '#ffffff';
       logoCtx.stroke();
 
-      logoCtx.fillStyle = '#ffffff';
+      logoCtx.fillStyle = '#07101d';
       logoCtx.font = '700 18px "Segoe UI", Roboto, system-ui, sans-serif';
       logoCtx.textAlign = 'center';
       logoCtx.textBaseline = 'middle';
-      logoCtx.fillText(isClicked ? '✓ Following' : '+ Follow', 0, 1);
+      logoCtx.fillText(isFollowed ? '✓ Following' : '+ Follow', 0, 1);
 
       logoCtx.restore();
     }
@@ -2079,13 +2068,10 @@
 
       drawLogoBg(w, h, norm);
 
-      // শেষ ১.২ সেকেন্ডে মসৃণ ফেইড-আউট করে প্রথম সিনে ফিরবে
-      const sceneFadeOut = clampL((LOGO_SCENE_DURATION_SEC - elapsedSec) / 1.1, 0, 1);
-
-      // চেক শেষ হলে সব আইকন ও কার্ড দ্রুত সরে যাবে
-      const iconsExitP = easeInOutCubicL(clampL((elapsedSec - LOGO_ICONS_EXIT_START_SEC) / 0.35, 0, 1));
-      const iconsAlpha = 1 - iconsExitP;
-      const iconsSlideY = iconsExitP * 36;
+      // সব আইকন ও কার্ড দ্রুত চেক শেষ হওয়ার পরপরই (LOGO_ICONS_EXIT_SEC) সরে যাবে
+      const iconsExitP = clampL((elapsedSec - LOGO_ICONS_EXIT_SEC) / 0.28, 0, 1);
+      const iconsAlpha = 1 - easeOutFastL(iconsExitP);
+      const bounceOutEase = iconsExitP > 0 ? easeBounceOutL(iconsExitP) : 0;
 
       const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
       if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
@@ -2106,11 +2092,10 @@
       const photoCenterX = cx;
       const photoCenterY = titleBottomY + topGapPx + photoRadiusPx;
 
-      // ছবির চারপাশের রিং ও ছবি
       logoCtx.save();
-      logoCtx.translate(photoCenterX, photoCenterY);
-      logoCtx.scale(scene1Scale, scene1Scale);
-      logoCtx.globalAlpha = sceneFadeOut;
+      logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+      logoCtx.scale(scene1Scale * lerpL(1.0, 0.2, bounceOutEase), scene1Scale * lerpL(1.0, 0.2, bounceOutEase));
+      logoCtx.globalAlpha = iconsAlpha;
 
       const mintSpin = elapsedSec * Math.PI * 3.2;
       logoCtx.strokeStyle = LOGO_COLORS.mint;
@@ -2141,12 +2126,15 @@
       logoCtx.stroke();
       logoCtx.restore();
 
-      if (photoZoomT > 0.005) {
+      if (photoZoomT > 0.005 && iconsAlpha > 0.01) {
         const r = lerpL(22, 112, p);
         logoCtx.save();
-        logoCtx.translate(photoCenterX, photoCenterY);
-        logoCtx.scale(scene1Scale * lerpL(0.32, 1.0, p), scene1Scale * lerpL(0.32, 1.0, p));
-        logoCtx.globalAlpha = clampL(p * 1.8) * sceneFadeOut;
+        logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+        logoCtx.scale(
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.2, bounceOutEase),
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.2, bounceOutEase)
+        );
+        logoCtx.globalAlpha = clampL(p * 1.8) * iconsAlpha;
         logoCtx.beginPath();
         logoCtx.arc(0, 0, r, 0, Math.PI * 2);
         logoCtx.fillStyle = '#1e1b4b';
@@ -2154,3 +2142,447 @@
 
         logoCtx.save();
         logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.clip();
+        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+        logoCtx.restore();
+
+        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+        logoCtx.lineWidth = 6.5;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.stroke();
+        logoCtx.restore();
+      }
+
+      const badgeHalfHeightPx = 23 * badgeScale;
+      const fbCenterY = photoCenterY + photoRadiusPx + badgeGapPx + badgeHalfHeightPx;
+
+      if (elapsedSec >= LOGO_FB_START_SEC) {
+        if (!fbPop3Played) {
+          fbPop3Played = true;
+          playBadgePop3Sound(0.44);
+        }
+        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
+        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
+        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
+
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: fbCenterY,
+          scale: badgeScale,
+          alpha: clampL(fbZoomT * 3.5) * iconsAlpha,
+          zoomProgress: fbZoomT,
+          moveProgress: fbMoveT,
+          barScaleProgress: fbBarScaleT,
+          bounceOutProgress: iconsExitP,
+          iconType: 'facebook'
+        });
+      }
+
+      const twCenterY = fbCenterY + badgeHalfHeightPx + badgeGapPx + badgeHalfHeightPx;
+
+      if (elapsedSec >= LOGO_TW_START_SEC) {
+        if (!twPop3Played) {
+          twPop3Played = true;
+          playBadgePop3Sound(0.62);
+        }
+        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
+        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
+        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
+
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: twCenterY,
+          scale: badgeScale,
+          alpha: clampL(twZoomT * 3.5) * iconsAlpha,
+          zoomProgress: twZoomT,
+          moveProgress: twMoveT,
+          barScaleProgress: twBarScaleT,
+          bounceOutProgress: iconsExitP,
+          iconType: 'twitter'
+        });
+      }
+
+      // সেন্টারে ৩টি কার্ড: ১ম কার্ড ঠিক আছে, ২য় কার্ড একটু ছোট, ৩য় কার্ড আরও একটু ছোট
+      const baseCardW = Math.min(286, w * 0.76);
+      const cardH = 46;
+      const cardSpacing = 12;
+      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 24 + cardH / 2;
+
+      ROLE_CARDS_DATA.forEach((cardItem, idx) => {
+        if (elapsedSec >= cardItem.startSec) {
+          if (!cardPopFlags[idx]) {
+            cardPopFlags[idx] = true;
+            playBadgePop3Sound(0.35 + idx * 0.08);
+          }
+          const animT = elapsedSec - cardItem.startSec;
+          const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
+          drawAnimatedRoleCard({
+            centerX: cx,
+            centerY: cardY,
+            cardW: baseCardW * cardItem.widthFactor,
+            cardH,
+            title: cardItem.title,
+            iconType: cardItem.iconType,
+            accentColor: cardItem.accent,
+            widthFactor: cardItem.widthFactor,
+            animT,
+            unseenAlpha: iconsAlpha,
+            bounceOutEase,
+            pulsePhase: elapsedSec * 3.2 + idx * 1.1
+          });
+        }
+      });
+
+      // ফলো বাটনের অবস্থান ও অ্যানিমেশন
+      const followBtnW = 168;
+      const followBtnH = 48;
+      const followBtnX = cx;
+      const followBtnY = cy + 20;
+
+      const followShowP = clampL((elapsedSec - LOGO_FOLLOW_SHOW_SEC) / 0.22, 0, 1);
+      const followClickP = clampL((elapsedSec - LOGO_FOLLOW_CLICK_SEC) / 0.35, 0, 1);
+      const followExitP = clampL((elapsedSec - (LOGO_RETURN_TO_SCENE1_SEC - 0.35)) / 0.35, 0, 1);
+
+      if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickSoundPlayed) {
+        followClickSoundPlayed = true;
+        playBadgePop3Sound(0.75);
+      }
+
+      drawFollowButton(followBtnX, followBtnY, followBtnW, followBtnH, followShowP, followClickP, followExitP);
+
+      // কালার গ্রেডিয়েন্ট মাউস: ছবির ওপর থেকে নিচ পর্যন্ত দ্রুত চেক দিয়ে আসবে -> তারপর ফলো বাটনে ক্লিক করবে
+      if (elapsedSec >= LOGO_SCAN_START_SEC && elapsedSec < LOGO_RETURN_TO_SCENE1_SEC - 0.1) {
+        let cursorX = cx;
+        let cursorY = photoCenterY - photoRadiusPx - 12;
+        let cursorAlpha = 1.0;
+        let isClicking = false;
+
+        if (elapsedSec < LOGO_SCAN_END_SEC) {
+          // ছবির ওপর থেকে নিচ পর্যন্ত দ্রুত চেক (zig-zag/sweep check)
+          const scanT = clampL((elapsedSec - LOGO_SCAN_START_SEC) / (LOGO_SCAN_END_SEC - LOGO_SCAN_START_SEC), 0, 1);
+          const topY = photoCenterY - photoRadiusPx - 8;
+          const botY = photoCenterY + photoRadiusPx + 10;
+          cursorY = lerpL(topY, botY, easeOutFastL(scanT));
+          cursorX = cx + Math.sin(scanT * Math.PI * 3) * (photoRadiusPx * 0.58);
+        } else if (elapsedSec < LOGO_FOLLOW_CLICK_SEC) {
+          // ফলো বাটনের দিকে দ্রুত সরে যাওয়া
+          const moveT = easeOutFastL(
+            clampL((elapsedSec - LOGO_SCAN_END_SEC) / Math.max(0.08, LOGO_FOLLOW_CLICK_SEC - LOGO_SCAN_END_SEC), 0, 1)
+          );
+          const startScanX = cx + Math.sin(Math.PI * 3) * (photoRadiusPx * 0.58);
+          const endScanY = photoCenterY + photoRadiusPx + 10;
+          cursorX = lerpL(startScanX, followBtnX + 12, moveT);
+          cursorY = lerpL(endScanY, followBtnY + 6, moveT);
+        } else {
+          // ফলো বাটনের ওপর ক্লিক ও এরপর শান্ত হয়ে সরে যাওয়া
+          cursorX = followBtnX + 12;
+          cursorY = followBtnY + 6;
+          isClicking = elapsedSec < LOGO_FOLLOW_CLICK_SEC + 0.22;
+          const fadeAfterClick = clampL((elapsedSec - (LOGO_FOLLOW_CLICK_SEC + 0.65)) / 0.4, 0, 1);
+          cursorAlpha = 1 - fadeAfterClick;
+        }
+
+        drawGradientMouseCursor(cursorX, cursorY, baseScale * 1.15, cursorAlpha, isClicking);
+      }
+    }
+
+    // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
+    function renderSceneHeadline(text) {
+      if (!text || !text.trim()) {
+        sceneTitleWrap.innerHTML = '';
+        return;
+      }
+      const words = text.trim().split(/\s+/);
+      let htmlContent = '';
+      if (words.length > 2) {
+        const prefix = words.slice(0, -2).join(' ');
+        const lastTwo = words.slice(-2).join(' ');
+        htmlContent = `<span class="title-prefix">${prefix}</span> <span class="hl-words">${lastTwo}</span>`;
+      } else {
+        htmlContent = `<span class="hl-words">${text}</span>`;
+      }
+
+      sceneTitleWrap.innerHTML = '';
+      const h1 = document.createElement('h1');
+      h1.className = 'scene-headline';
+      h1.innerHTML = htmlContent;
+      sceneTitleWrap.appendChild(h1);
+
+      void h1.offsetWidth;
+      h1.classList.add('animate-in');
+    }
+
+    let voChunks = [];
+    let currentChunkIdx = -1;
+    let chunkTimer = 0;
+    const CHUNK_DURATION = 1.15;
+
+    function setVoiceoverChunks(sentence) {
+      const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
+      voChunks = [];
+      for (let i = 0; i < words.length; i += 2) {
+        voChunks.push(words.slice(i, i + 2));
+      }
+      if (!voChunks.length) voChunks = [[]];
+      currentChunkIdx = 0;
+      chunkTimer = 0;
+      showVoiceoverChunk(voChunks[0]);
+    }
+
+    function showVoiceoverChunk(pairWords) {
+      voCaptionWrap.innerHTML = '';
+      if (!pairWords || !pairWords.length) return;
+
+      const row = document.createElement('div');
+      row.className = 'vo-two-word-row';
+
+      if (pairWords.length >= 2) {
+        const leftSpan = document.createElement('span');
+        leftSpan.className = 'vo-word-left';
+        leftSpan.textContent = pairWords[0];
+
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[1];
+
+        row.appendChild(leftSpan);
+        row.appendChild(rightSpan);
+      } else {
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[0];
+        row.appendChild(rightSpan);
+      }
+
+      voCaptionWrap.appendChild(row);
+    }
+
+    function applyScene(idx, withSound = true) {
+      currentSceneIdx = idx;
+      sceneTimer = 0;
+      const scene = SCENES[currentSceneIdx];
+      currentSceneDuration = scene.duration;
+
+      hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
+      updateHudTimeText();
+
+      if (scene.type === 'map_geo') {
+        resetTrackingSoundFlags();
+        userGeoLayerZoomDelta = 0;
+        smoothFocusLon = null;
+        smoothFocusLat = null;
+        smoothZoomLevel = null;
+        mapPngScene.classList.add('active');
+        container.classList.add('hidden-scene');
+        if (logoCanvas) logoCanvas.classList.remove('active');
+        calloutEl.classList.remove('visible');
+        fullBgEl.style.background = '#111827';
+        setGeoSingleCalloutMode('chandina', true);
+      } else if (scene.type === 'logo') {
+        resetLogoSceneAudioFlags();
+        mapPngScene.classList.remove('active');
+        container.classList.add('hidden-scene');
+        if (logoCanvas) logoCanvas.classList.add('active');
+        calloutEl.classList.remove('visible');
+        setGeoSingleCalloutMode('');
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10263e 0%, #060a12 78%)';
+      } else {
+        mapPngScene.classList.remove('active');
+        if (logoCanvas) logoCanvas.classList.remove('active');
+        container.classList.remove('hidden-scene');
+        setGeoSingleCalloutMode('');
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%)';
+
+        desiredCamPos.set(...scene.camPos);
+        desiredTarget.set(...scene.target);
+        if (uavGroup) uavGroup.visible = scene.partKey === 'uav';
+        if (mouzaGroup) {
+          mouzaGroup.visible =
+            scene.partKey === 'mouza' ||
+            scene.partKey === 'mouza_zoom' ||
+            scene.partKey === 'pointcloud';
+        }
+        if (scannerGroup) scannerGroup.visible = scene.partKey === 'scanner';
+        if (pointCloud) pointCloud.visible = scene.partKey === 'pointcloud';
+      }
+
+      renderSceneHeadline(scene.headlineText);
+      setVoiceoverChunks(scene.voiceoverSentence);
+
+      stage.classList.remove('bounce-switch');
+      void stage.offsetWidth;
+      stage.classList.add('bounce-switch');
+
+      if (withSound) {
+        playBoostedWhooshTransition(currentSceneIdx);
+        playBadgePop3Sound(0.38);
+      }
+    }
+
+    function resizeAll() {
+      const { width: w, height: h } = getStageSize();
+      const safeW = Math.max(320, w);
+      const safeH = Math.max(240, h);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (webglReady && camera && renderer) {
+        camera.aspect = safeW / safeH;
+        camera.updateProjectionMatrix();
+        renderer.setSize(safeW, safeH);
+        renderer.setPixelRatio(dpr);
+      }
+
+      if (geoMapCanvas) {
+        geoMapCanvas.width = Math.floor(safeW * dpr);
+        geoMapCanvas.height = Math.floor(safeH * dpr);
+      }
+
+      if (logoCanvas) {
+        logoCanvas.width = Math.floor(safeW * dpr);
+        logoCanvas.height = Math.floor(safeH * dpr);
+      }
+    }
+
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+    applyScene(0, false);
+
+    function animate(nowMs) {
+      requestAnimationFrame(animate);
+
+      const currentMs = typeof nowMs === 'number' ? nowMs : performance.now();
+      const rawDelta = (currentMs - lastFrameTimeMs) / 1000;
+      lastFrameTimeMs = currentMs;
+      const delta = isPaused ? 0 : Math.min(Math.max(rawDelta, 0.001), 0.08);
+
+      if (!isPaused) {
+        globalTime += delta;
+        sceneTimer += delta;
+
+        if (voChunks.length > 1) {
+          chunkTimer += delta;
+          if (chunkTimer >= CHUNK_DURATION) {
+            chunkTimer -= CHUNK_DURATION;
+            const nextChunk = (currentChunkIdx + 1) % voChunks.length;
+            if (nextChunk !== currentChunkIdx) {
+              currentChunkIdx = nextChunk;
+              showVoiceoverChunk(voChunks[currentChunkIdx]);
+            }
+          }
+        }
+
+        if (sceneTimer >= currentSceneDuration) {
+          const nextIdx = SCENES[currentSceneIdx].nextSceneIdx;
+          applyScene(nextIdx, true);
+        }
+      }
+
+      updateHudTimeText();
+      const scene = SCENES[currentSceneIdx];
+      const { width: w, height: h } = getStageSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (scene.type === 'map_geo') {
+        if (geoMapCanvas) {
+          const gCtx = geoMapCanvas.getContext('2d');
+          if (gCtx) {
+            gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawChandinaGeoMapScene(gCtx, w, h, sceneTimer, currentSceneDuration, globalTime, delta);
+          }
+        }
+      } else if (scene.type === 'logo') {
+        if (logoCtx) {
+          logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
+        }
+      } else {
+        if (webglReady && renderer && threeScene && camera) {
+          if (!isPaused) {
+            if (nanoPulseMesh) {
+              nanoPulseMesh.position.x = Math.sin(globalTime * 2.2) * 2.6;
+              nanoPulseMesh.material.opacity = 0.35 + Math.abs(Math.cos(globalTime * 2.2)) * 0.45;
+            }
+
+            if (scene.partKey === 'mouza_zoom') {
+              const zoomPulse = Math.sin(sceneTimer * Math.PI) * 0.14;
+              const camGoal = new THREE.Vector3(
+                1.35 + Math.cos(globalTime * 0.8) * 0.25,
+                1.75 - zoomPulse,
+                1.45 + Math.sin(globalTime * 0.8) * 0.25
+              );
+              camera.position.lerp(camGoal, 0.16);
+              if (controls) {
+                controls.target.lerp(new THREE.Vector3(0, 0.06, 0), 0.16);
+              }
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.12;
+              });
+            } else if (scene.partKey === 'mouza') {
+              const orbitAngle = globalTime * 0.45;
+              const targetX = Math.cos(orbitAngle) * 3.8;
+              const targetZ = Math.sin(orbitAngle) * 3.9;
+              const targetY = 3.8 + Math.sin(globalTime * 0.7) * 0.45;
+              camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.055);
+              if (controls) {
+                controls.target.lerp(new THREE.Vector3(Math.sin(orbitAngle) * 0.25, 0.1, Math.cos(orbitAngle) * 0.2), 0.055);
+              }
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.08;
+              });
+            } else if (scene.partKey === 'scanner') {
+              const scanAngle = globalTime * 0.65;
+              const scanCenter = new THREE.Vector3(-1.45, 0.75, -1.1);
+              const orbitCam = new THREE.Vector3(
+                scanCenter.x + Math.cos(scanAngle) * 2.9,
+                scanCenter.y + 1.85 + Math.sin(globalTime * 0.8) * 0.25,
+                scanCenter.z + Math.sin(scanAngle) * 2.9
+              );
+              camera.position.lerp(orbitCam, 0.06);
+              if (controls) {
+                controls.target.lerp(scanCenter, 0.065);
+              }
+              if (scannerHead) {
+                scannerHead.rotation.y = globalTime * 3.2;
+              }
+            } else {
+              camera.position.lerp(desiredCamPos, scene.lerpSpeed);
+              if (controls) controls.target.lerp(desiredTarget, scene.lerpSpeed);
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (0.65 - mesh.material.opacity) * 0.06;
+              });
+            }
+
+            if (uavGroup && uavGroup.visible) {
+              uavGroup.position.x = Math.cos(globalTime * 1.1) * 1.25;
+              uavGroup.position.z = Math.sin(globalTime * 1.1) * 0.95;
+              uavGroup.position.y = 2.35 + Math.sin(globalTime * 2.5) * 0.16;
+              uavGroup.rotation.y = -globalTime * 1.1;
+              propellerAssemblies.forEach((fan) => {
+                const dir = fan.userData.spinDir || 1;
+                fan.rotation.y += delta * 28.0 * dir;
+              });
+              if (scanCone) {
+                scanCone.material.opacity = 0.1 + Math.abs(Math.sin(globalTime * 3.4)) * 0.12;
+              }
+            }
+            if (mouzaGroup && mouzaGroup.visible) {
+              mouzaGroup.position.y = Math.sin(globalTime * 2.0) * 0.02;
+            }
+            if (pointCloud && pointCloud.visible) {
+              pointCloud.rotation.y = globalTime * 0.35;
+            }
+          }
+          if (controls) controls.update();
+          renderer.render(threeScene, camera);
+          updateCalloutScreenPosition();
+        }
+      }
+    }
+
+    lastFrameTimeMs = performance.now();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
