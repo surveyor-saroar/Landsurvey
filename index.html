@@ -15,7 +15,7 @@
       --nano-cyan: #5ce5be;
       --accent-mint: #5ce5be;
       --accent-peach: #f7af72;
-      --accent-coral: #ff6b6b;
+      --accent-coral: #ec5337;
       --highlight-yellow: #f7af72;
       --highlight-text: #090d16;
     }
@@ -434,7 +434,7 @@
       height: 8px;
       border-color: var(--accent-coral);
       border-style: solid;
-      box-shadow: 0 0 10px rgba(255, 107, 107, 0.75);
+      box-shadow: 0 0 10px rgba(236, 83, 55, 0.75);
       animation: cornerBracketBlink 0.7s infinite alternate ease-in-out;
     }
 
@@ -508,25 +508,21 @@
 
   <script>
     // ==================== ক্রস-ব্রাউজার রাউন্ডেড রেকট্যাঙ্গেল হেল্পার ====================
-    function drawRoundedRect(ctx, x, y, width, height, radius) {
-      const r = Math.min(radius, width / 2, height / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + width, y, x + width, y + height, r);
-      ctx.arcTo(x + width, y + height, x, y + height, r);
-      ctx.arcTo(x, y + height, x, y, r);
-      ctx.arcTo(x, y, x + width, y, r);
-      ctx.closePath();
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+        const rArr = Array.isArray(radii)
+          ? [radii[0] || 0, radii[1] || 0, radii[2] || 0, radii[3] || 0]
+          : [radii || 0, radii || 0, radii || 0, radii || 0];
+        this.beginPath();
+        this.moveTo(x + rArr[0], y);
+        this.arcTo(x + w, y, x + w, y + h, rArr[1]);
+        this.arcTo(x + w, y + h, x, y + h, rArr[2]);
+        this.arcTo(x, y + h, x, y, rArr[3]);
+        this.arcTo(x, y, x + w, y, rArr[0]);
+        this.closePath();
+        return this;
+      };
     }
-
-    // ==================== কালার কনস্ট্যান্টস ====================
-    const PALETTE = {
-      mint: '#5ce5be',
-      peach: '#f7af72',
-      coral: '#ff6b6b',
-      fbStops: ['#1877F2', '#125ec7', '#0b4394'],
-      twStops: ['#1DA1F2', '#1583c7', '#0d6399']
-    };
 
     // ==================== অডিও সিস্টেম ====================
     let audioCtx = null;
@@ -694,26 +690,7 @@
       } catch (e) {}
     }
 
-    // ==================== প্রোফাইল ছবি (saroar01) ও ম্যাপ টাইল লোডার ====================
-    const profileImg = new Image();
-    let profileImgLoaded = false;
-    const profileSrcCandidates = [
-      'saroar01.jpg',
-      'saroar01.png',
-      'saroar01.jpeg',
-      'saroar01.webp',
-      'saroar01'
-    ];
-    let profileCandidateIdx = 0;
-
-    function tryLoadNextProfileImage() {
-      if (profileCandidateIdx >= profileSrcCandidates.length) return;
-      profileImg.src = profileSrcCandidates[profileCandidateIdx++];
-    }
-    profileImg.onload = () => { profileImgLoaded = true; };
-    profileImg.onerror = () => { tryLoadNextProfileImage(); };
-    tryLoadNextProfileImage();
-
+    // ==================== ম্যাপ টাইল লোডার ও চান্দিনা GeoJSON ====================
     const mapTileCache = new Map();
     function getMapTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -732,7 +709,6 @@
       return entry;
     }
 
-    // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
     const CHANDINA_GEOJSON_FEATURE = {
       "type": "Feature",
       "id": "relation/14326820",
@@ -752,7 +728,7 @@
       },
       "geometry": {
         "type": "Polygon",
-        "coordinates": [[[90.95852,23.345919],[90.9592259,23.3484189],[90.961179,23.3505933],[90.9644369,23.3525654],[90.9663137,23.352573],[90.9684957,23.3523994],[90.9707769,23.3530822],[90.9725546,23.3538928],[90.9761862,23.3540816],[90.97833,23.3526548],[90.9797185,23.3510755],[90.9817404,23.3517088],[90.9814811,23.3569692],[90.9801383,23.3598016],[90.9792914,23.3607954],[90.9789863,23.3629163],[90.9783455,23.3660158],[90.9773614,23.3667272],[90.9773462,23.371755],[90.9762857,23.3737807],[90.9755991,23.3756842],[90.9721277,23.3766322],[90.9708232,23.3770079],[90.9689158,23.3779159],[90.9687251,23.3815189],[90.9671459,23.3830448],[90.9674664,23.3850342],[90.967909,23.3870788],[90.9675351,23.3890301],[90.9680844,23.3903881],[90.9665053,23.3918567],[90.9639418,23.3918664],[90.963278,23.3927972],[90.9629576,23.3944623],[90.9652769,23.3944584],[90.9685423,23.3946014],[90.9713499,23.3945269],[90.9731733,23.394649],[90.9740202,23.3957133],[90.9726623,23.3981471],[90.9714492,23.399322],[90.970053,23.4004989],[90.9696488,23.4034229],[90.9706024,23.4057956],[90.9712448,23.4077355],[90.9771593,23.4088474],[90.9781022,23.4090265],[90.9809404,23.4096369],[90.9842134,23.4101765],[90.9868608,23.4070218],[90.9888062,23.4052002],[90.9906067,23.4048111],[90.9928192,23.4054939],[90.9959398,23.4070101],[91.0024171,23.4078664],[91.005301,23.4079046],[91.0074144,23.4093903],[91.0085206,23.4105042],[91.0094897,23.4132756],[91.0086123,23.4150113],[91.0076969,23.4176644],[91.007117,23.420821],[91.0065373,23.424033],[91.0061636,23.4295834],[91.0058584,23.43159],[91.005332,23.4328603],[91.0067587,23.4341362],[91.0084906,23.4354619],[91.009574,23.4360608],[91.0125189,23.4360378],[91.0147696,23.435807],[91.0173026,23.4348266],[91.0184317,23.4331976],[91.0216436,23.4317976],[91.0229559,23.4335333],[91.0239325,23.4345919],[91.0263434,23.4356122],[91.0274498,23.4384961],[91.0282814,23.4408727],[91.0300744,23.4421372],[91.0331643,23.4426255],[91.0378029,23.4427875],[91.0415871,23.4436572],[91.042556,23.4408323],[91.0435325,23.4381792],[91.0453178,23.4371607],[91.0465918,23.4360983],[91.0519782,23.4361802],[91.0554649,23.4372292],[91.0587913,23.4374256],[91.0621177,23.4375628],[91.0641014,23.4408225],[91.0637429,23.4449443],[91.0634836,23.4483203],[91.0645212,23.4509772],[91.0650248,23.4529056],[91.0665747,23.4542398],[91.0649957,23.4574806],[91.0667657,23.4580602],[91.0678161,23.4578431],[91.0696268,23.4574688],[91.0710611,23.4572589],[91.0718776,23.4609495],[91.0718931,23.4631754],[91.0688245,23.4649675],[91.0665204,23.4636019],[91.0645596,23.4630832],[91.0619199,23.462984],[91.0600354,23.4644622],[91.0588376,23.4660931],[91.057411,23.4684162],[91.0545271,23.4702644],[91.0516279,23.471428],[91.0494306,23.4712583],[91.0475386,23.4710238],[91.0420912,23.470999],[91.0386579,23.4713767],[91.0367049,23.4729713],[91.0356597,23.4752831],[91.0363007,23.4775508],[91.0373489,23.482764],[91.0345183,23.4806127],[91.033412,23.479329],[91.0322829,23.4794148],[91.0302001,23.4807271],[91.0276138,23.4820528],[91.0247452,23.4825296],[91.021373,23.4846755],[91.0183517,23.4842425],[91.0147812,23.4842808],[91.0125458,23.4848549],[91.0069153,23.4851182],[91.0034286,23.4857249],[91.0002854,23.4872374],[90.9993012,23.4897189],[90.9969056,23.4910941],[90.9937852,23.4913498],[90.9865296,23.491884],[90.9843553,23.4922845],[90.9808763,23.4931754],[90.980513,23.4930913],[90.9777788,23.4924582],[90.9751238,23.4936695],[90.9739412,23.4937591],[90.9699739,23.4951764],[90.9670595,23.4960537],[90.9635882,23.4971162],[90.9596667,23.499901],[90.9596516,23.5030443],[90.9613071,23.505686],[90.9618794,23.5079538],[90.9592015,23.5082532],[90.9571874,23.5081351],[90.9552494,23.506243],[90.9546696,23.5040877],[90.9506488,23.5017952],[90.9491688,23.5044616],[90.944614,23.5050378],[90.9418522,23.5049958],[90.9409672,23.5026192],[90.9394717,23.5011164],[90.9379993,23.5021253],[90.9372043,23.5030965],[90.9356571,23.5049864],[90.9334065,23.5072715],[90.9325521,23.5078666],[90.9299733,23.5076472],[90.9268987,23.5075558],[90.920818,23.5074281],[90.9198643,23.5051679],[90.9188801,23.5037087],[90.9176441,23.5023717],[90.9164233,23.5014315],[90.913341,23.5011682],[90.9112353,23.5019083],[90.9087176,23.5015174],[90.9071383,23.5012141],[90.9050555,23.5007545],[90.903049,23.5007488],[90.9005542,23.501157],[90.8982043,23.5019029],[90.8961903,23.5055516],[90.89502,23.5039967],[90.89325,23.5035294],[90.8927236,23.5028562],[90.890656,23.5029668],[90.887589,23.5029897],[90.8852314,23.4999667],[90.8813328,23.4995509],[90.8773121,23.4991409],[90.8729557,23.5002244],[90.8693165,23.4999745],[90.8669895,23.4976934],[90.8643268,23.4968465],[90.8605121,23.4950595],[90.8584293,23.4926581],[90.8578798,23.4893584],[90.8578492,23.4864478],[90.8585282,23.4842028],[90.8582611,23.4818682],[90.8564072,23.4788891],[90.8557738,23.4767338],[90.8566054,23.4751735],[90.8557357,23.473537],[90.851189,23.468799],[90.852066,23.465009],[90.852501,23.46283],[90.853607,23.460179],[90.856583,23.45924],[90.859382,23.458431],[90.861602,23.457741],[90.862297,23.456011],[90.863038,23.453702],[90.865249,23.452341],[90.86776,23.452731],[90.871238,23.453549],[90.87429,23.453071],[90.8779,23.4523],[90.879249,23.449581],[90.881859,23.447001],[90.882379,23.44562],[90.883874,23.443179],[90.885323,23.44],[90.885291,23.43714],[90.885642,23.434391],[90.885886,23.430669],[90.88701,23.426482],[90.887871,23.423829],[90.889061,23.420431],[90.88977,23.41704],[90.890618,23.412621],[90.891053,23.41033],[90.893189,23.406791],[90.895057,23.404801],[90.896302,23.40625],[90.898057,23.406321],[90.899536,23.404051],[90.899308,23.400801],[90.899406,23.398059],[90.902412,23.39604],[90.902497,23.393132],[90.905083,23.393569],[90.907463,23.393681],[90.910248,23.39441],[90.913306,23.39039],[90.915146,23.38765],[90.919358,23.38629],[90.922997,23.38443],[90.925208,23.381289],[90.928253,23.378299],[90.931259,23.37473],[90.93251,23.37316],[90.933616,23.37063],[90.933876,23.367241],[90.933908,23.364442],[90.933112,23.361151],[90.933067,23.358129],[90.93486,23.355221],[90.935357,23.35321],[90.934434,23.35004],[90.935097,23.347451],[90.93969,23.344591],[90.94333,23.343009],[90.946557,23.342132],[90.949173,23.341261],[90.953727,23.344962],[90.95852,23.345919]]]
+        "coordinates": [[[90.95852,23.345919],[90.9592259,23.3484189],[90.961179,23.3505933],[90.9644369,23.3525654],[90.9663137,23.352573],[90.9684957,23.3523994],[90.9707769,23.3530822],[90.9725546,23.3538928],[90.9761862,23.3540816],[90.97833,23.3526548],[90.9797185,23.3510755],[90.9817404,23.3517088],[90.9814811,23.3569692],[90.9801383,23.3598016],[90.9792914,23.3607954],[90.9789863,23.3629163],[90.9783455,23.3660158],[90.9773614,23.3667272],[90.9773462,23.371755],[90.9762857,23.3737807],[90.9755991,23.3756842],[90.9721277,23.3766322],[90.9708232,23.3770079],[90.9689158,23.3779159],[90.9687251,23.3815189],[90.9671459,23.3830448],[90.9674664,23.3850342],[90.967909,23.3870788],[90.9675351,23.3890301],[90.9680844,23.3903881],[90.9665053,23.3918567],[90.9639418,23.3918664],[90.963278,23.3927972],[90.9629576,23.3944623],[90.9652769,23.3944584],[90.9685423,23.3946014],[90.9713499,23.3945269],[90.9731733,23.394649],[90.9740202,23.3957133],[90.9726623,23.3981471],[90.9714492,23.399322],[90.970053,23.4004989],[90.9696488,23.4034229],[90.9706024,23.4057956],[90.9712448,23.4077355],[90.9771593,23.4088474],[90.9781022,23.4090265],[90.9809404,23.4096369],[90.9842134,23.4101765],[90.9868608,23.4070218],[90.9888062,23.4052002],[90.9906067,23.4048111],[90.9928192,23.4054939],[90.9959398,23.4070101],[91.0024171,23.4078664],[91.005301,23.4079046],[91.0074144,23.4093903],[91.0085206,23.4105042],[91.0094897,23.4132756],[91.0086123,23.4150113],[91.0076969,23.4176644],[91.007117,23.420821],[91.0065373,23.424033],[91.0061636,23.4295834],[91.0058584,23.43159],[91.005332,23.4328603],[91.0067587,23.4341362],[91.0084906,23.4354619],[91.009574,23.4360608],[91.0125189,23.4360378],[91.0147696,23.435807],[91.0173026,23.4348266],[91.0184317,23.4331976],[91.0216436,23.4317976],[91.0229559,23.4335333],[91.0239325,23.4345919],[91.0263434,23.4356122],[91.0274498,23.4384961],[91.0282814,23.4408727],[91.0300744,23.4421372],[91.0331643,23.4426255],[91.0378029,23.4427875],[91.0415871,23.4436572],[91.042556,23.4408323],[91.0435325,23.4381792],[91.0453178,23.4371607],[91.0465918,23.4360983],[91.0519782,23.4361802],[91.0554649,23.4372292],[91.0587913,23.4374256],[91.0621177,23.4375628],[91.0641014,23.4408225],[91.0637429,23.4449443],[91.0634836,23.4483203],[91.0645212,23.4509772],[91.0650248,23.4529056],[91.0665747,23.4542398],[91.0649957,23.4574806],[91.0667657,23.4580602],[91.0678161,23.4578431],[91.0696268,23.4574688],[91.0710611,23.4572589],[91.0718776,23.4609495],[91.0718931,23.4631754],[91.0688245,23.4649675],[91.0665204,23.4636019],[91.0645596,23.4630832],[91.0619199,23.462984],[91.0600354,23.4644622],[91.0588376,23.4660931],[91.057411,23.4684162],[91.0545271,23.4702644],[91.0516279,23.471428],[91.0494306,23.4712583],[91.0475386,23.4710238],[91.0420912,23.470999],[91.0386579,23.4713767],[91.0367049,23.4729713],[91.0356597,23.4752831],[91.0363007,23.4775508],[91.0373489,23.482764],[91.0345183,23.4806127],[91.033412,23.479329],[91.0322829,23.4794148],[91.0302001,23.4807271],[91.0276138,23.4820528],[91.0247452,23.4825296],[91.021373,23.4846755],[91.0183517,23.4842425],[91.0147812,23.4842808],[91.0125458,23.4848549],[91.0069153,23.4851182],[91.0034286,23.4857249],[91.0002854,23.4872374],[90.9993012,23.4897189],[90.9969056,23.4910941],[90.9937852,23.4913498],[90.9865296,23.491884],[90.9843553,23.4922845],[90.9808763,23.4931754],[90.980513,23.4930913],[90.9777788,23.4924582],[90.9751238,23.4936695],[90.9739412,23.4937591],[90.9699739,23.4951764],[90.9670595,23.4960537],[90.9635882,23.4971162],[90.9596667,23.499901],[90.9596516,23.5030443],[90.9613071,23.505686],[90.9618794,23.5079538],[90.9592015,23.5082532],[90.9571874,23.5081351],[90.9552494,23.506243],[90.9546696,23.5040877],[90.9506488,23.5017952],[90.9491688,23.5044616],[90.944614,23.5050378],[90.9418522,23.5049958],[90.9409672,23.5026192],[90.9394717,23.5011164],[90.9379993,23.5021253],[90.9372043,23.5030965],[90.9356571,23.5049864],[90.9334065,23.5072715],[90.9325521,23.5078666],[90.9299733,23.5076472],[90.9268987,23.5075558],[90.920818,23.5074281],[90.9198643,23.5051679],[90.9188801,23.5037087],[90.9176441,23.5023717],[90.9164233,23.5014315],[90.913341,23.5011682],[90.9112353,23.5019083],[90.9087176,23.5015174],[90.9071383,23.5012141],[90.9050555,23.5007545],[90.903049,23.5007488],[90.9005542,23.501157],[90.8982043,23.5019029],[90.8961903,23.5055516],[90.89502,23.5039967],[90.89325,23.5035294],[90.8927236,23.5028562],[90.890656,23.5029668],[90.887589,23.5029897],[90.8852314,23.4999667],[90.8813328,23.4995509],[90.8773121,23.4991409],[90.8729557,23.5002244],[90.8693165,23.4999745],[90.8669895,23.4976934],[90.8643268,23.4968465],[90.8605121,23.4950595],[90.8584293,23.4926581],[90.8578798,23.4893584],[90.8578492,23.4864478],[90.8585282,23.4842028],[90.8582611,23.4818682],[90.8564072,23.4788891],[90.8557738,23.4767338],[90.8566054,23.4751735],[90.8557357,23.473537],[90.851189,23.468799],[90.852066,23.465009],[90.852501,23.46283],[90.853607,23.460179],[90.856583,23.45924],[90.859382,23.458431],[91.061602,23.457741],[90.862297,23.456011],[90.863038,23.453702],[90.865249,23.452341],[90.86776,23.452731],[90.871238,23.453549],[90.87429,23.453071],[90.8779,23.4523],[90.879249,23.449581],[90.881859,23.447001],[90.882379,23.44562],[90.883874,23.443179],[90.885323,23.44],[90.885291,23.43714],[90.885642,23.434391],[90.885886,23.430669],[90.88701,23.426482],[90.887871,23.423829],[90.889061,23.420431],[90.88977,23.41704],[90.890618,23.412621],[90.891053,23.41033],[90.893189,23.406791],[90.895057,23.404801],[90.896302,23.40625],[90.898057,23.406321],[90.899536,23.404051],[90.899308,23.400801],[90.899406,23.398059],[90.902412,23.39604],[90.902497,23.393132],[90.905083,23.393569],[90.907463,23.393681],[90.910248,23.39441],[90.913306,23.39039],[90.915146,23.38765],[90.919358,23.38629],[90.922997,23.38443],[90.925208,23.381289],[90.928253,23.378299],[90.931259,23.37473],[90.93251,23.37316],[90.933616,23.37063],[90.933876,23.367241],[90.933908,23.364442],[90.933112,23.361151],[90.933067,23.358129],[90.93486,23.355221],[90.935357,23.35321],[90.934434,23.35004],[90.935097,23.347451],[90.93969,23.344591],[90.94333,23.343009],[90.946557,23.342132],[90.949173,23.341261],[90.953727,23.344962],[90.95852,23.345919]]]
       }
     };
 
@@ -769,6 +745,10 @@
     const FIRST_SCENE_TRACK_END_SEC = 11.5;
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
     const LOGO_SCENE_DURATION_SEC = 7.0;
+    const LOGO_PHOTO_START_SEC = 0.25;
+    const LOGO_FB_START_SEC = 1.15;
+    const LOGO_TW_START_SEC = 2.15;
+    const LOGO_UNSEEN_START_SEC = 6.25;
 
     const SCENES = [
       {
@@ -782,10 +762,8 @@
         target: [0, 0.9, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
-        headlinePrefix: 'চান্দিনা ও কাদুটি',
-        headlineHighlight: 'বাজার ম্যাপ',
-        voiceoverLeft: 'চান্দিনা থেকে',
-        voiceoverRight: 'কাদুটি বাজার'
+        headlineText: 'চান্দিনা ও কাদুটি বাজার ম্যাপ',
+        voiceoverSentence: 'চান্দিনা থেকে কাদুটি বাজার'
       },
       {
         id: 'aerial_imagery',
@@ -798,10 +776,8 @@
         target: [0, 1.1, 0],
         lerpSpeed: 0.06,
         calloutLabel: 'UAV সার্ভে ড্রোন',
-        headlinePrefix: 'এরিয়াল ইমেজারি:',
-        headlineHighlight: 'UAV ড্রোন',
-        voiceoverLeft: 'ড্রোন থেকে',
-        voiceoverRight: 'হাই-রেজ ভিউ'
+        headlineText: 'এরিয়াল ইমেজারি: UAV ড্রোন',
+        voiceoverSentence: 'ড্রোন থেকে হাই-রেজ ভিউ'
       },
       {
         id: 'kaduti_mouza_zoom',
@@ -814,10 +790,8 @@
         target: [0, 0.05, 0],
         lerpSpeed: 0.055,
         calloutLabel: 'মৌজা : কাদুটি',
-        headlinePrefix: 'ডিজিটাল জরিপ:',
-        headlineHighlight: 'কাদুটি মৌজা',
-        voiceoverLeft: 'কাদুটি মৌজার',
-        voiceoverRight: 'প্লট ও সীমানা'
+        headlineText: 'ডিজিটাল জরিপ: কাদুটি মৌজা',
+        voiceoverSentence: 'কাদুটি মৌজার প্লট ও সীমানা'
       },
       {
         id: 'scanner_3d',
@@ -830,10 +804,8 @@
         target: [-1.45, 0.65, -1.1],
         lerpSpeed: 0.055,
         calloutLabel: '3D লেজার স্ক্যানার',
-        headlinePrefix: 'হাই-প্রিসিশন',
-        headlineHighlight: '3D লেজার স্ক্যানার',
-        voiceoverLeft: 'নিখুঁত স্থলভাগ',
-        voiceoverRight: '3D ডেটা ক্যাপচার'
+        headlineText: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
+        voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা ক্যাপচার'
       },
       {
         id: 'site_data_3d',
@@ -846,10 +818,8 @@
         target: [0, 0.35, 0],
         lerpSpeed: 0.055,
         calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
-        headlinePrefix: 'সম্পূর্ণ বিশ্লেষণে',
-        headlineHighlight: '3D সাইট ডেটা',
-        voiceoverLeft: 'পয়েন্ট ক্লাউড',
-        voiceoverRight: 'সার্ভে মডেল'
+        headlineText: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
+        voiceoverSentence: 'পয়েন্ট ক্লাউড সার্ভে মডেল'
       },
       {
         id: 'logo_outro',
@@ -862,10 +832,8 @@
         target: [0, 0.35, 0],
         lerpSpeed: 0.05,
         calloutLabel: '',
-        headlinePrefix: 'ডিজিটাল প্রোফাইল:',
-        headlineHighlight: 'Saroar Alam Saboj',
-        voiceoverLeft: 'Saroar Alam',
-        voiceoverRight: 'Saboj'
+        headlineText: 'ডিজিটাল প্রোফাইল: Saroar Alam Saboj',
+        voiceoverSentence: 'Saroar Alam Saboj'
       }
     ];
 
@@ -890,6 +858,13 @@
     let userGeoLayerZoomDelta = 0;
     let lastFrameTimeMs = performance.now();
     let globalTime = 0;
+
+    function getStageSize() {
+      return {
+        width: window.innerWidth || (stage && stage.clientWidth) || 1280,
+        height: window.innerHeight || (stage && stage.clientHeight) || 720
+      };
+    }
 
     stage.addEventListener('wheel', (e) => {
       if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === 'map_geo') {
@@ -1135,7 +1110,7 @@
         ctx.setLineDash([10, 6]);
         ctx.lineDashOffset = -(tNow * 36) % 16;
         ctx.lineWidth = 2.6;
-        ctx.strokeStyle = PALETTE.peach;
+        ctx.strokeStyle = '#f7af72';
         ctx.stroke();
         ctx.restore();
       }
@@ -1149,7 +1124,7 @@
       ctx.lineTo(targetPt.x, targetPt.y);
       ctx.setLineDash([8, 6]);
       ctx.lineDashOffset = -(tNow * 48) % 14;
-      ctx.strokeStyle = PALETTE.peach;
+      ctx.strokeStyle = '#f7af72';
       ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.restore();
@@ -1168,9 +1143,9 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(chandinaPt.x, chandinaPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = PALETTE.mint;
+      ctx.fillStyle = '#5ce5be';
       ctx.fill();
-      ctx.strokeStyle = PALETTE.peach;
+      ctx.strokeStyle = '#f7af72';
       ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
@@ -1178,9 +1153,9 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(targetPt.x, targetPt.y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = PALETTE.peach;
+      ctx.fillStyle = '#f7af72';
       ctx.fill();
-      ctx.strokeStyle = PALETTE.coral;
+      ctx.strokeStyle = '#ec5337';
       ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
@@ -1194,7 +1169,8 @@
         ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.6;
-        drawRoundedRect(ctx, bx, by, tw + 16, 24, 6);
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + 16, 24, 6);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#f8fafc';
@@ -1205,11 +1181,11 @@
       };
 
       if (sceneElapsed < tTrackEnd) {
-        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', PALETTE.mint);
+        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', '#5ce5be');
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
       } else {
-        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, PALETTE.peach);
+        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, '#f7af72');
         setGeoSingleCalloutMode('kaduti');
         positionGeoCalloutExact(geoSingleCallout, targetPt);
       }
@@ -1294,7 +1270,7 @@
       });
 
       mouzaGroup = new THREE.Group();
-      const plotColors = [0x5ce5be, 0xf7af72, 0xff6b6b, 0x1877F2];
+      const plotColors = [0x5ce5be, 0xf7af72, 0xec5337, 0x1877F2];
       const plotLayout = [
         [-1.5, -0.9, 1.8, 1.3, 0.14],
         [0.6, -0.9, 1.9, 1.3, 0.22],
@@ -1365,7 +1341,7 @@
       const colors = new Float32Array(pointCount * 3);
       const cMint = new THREE.Color(0x5ce5be);
       const cPeach = new THREE.Color(0xf7af72);
-      const cCoral = new THREE.Color(0xff6b6b);
+      const cCoral = new THREE.Color(0xec5337);
       for (let i = 0; i < pointCount; i++) {
         const px = (Math.random() - 0.5) * 5.2;
         const pz = (Math.random() - 0.5) * 3.6;
@@ -1417,183 +1393,595 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== সিন ৬: Saroar Alam Saboj লোগো, ব্যানার ও saroar01 প্রোফাইল ছবি ====================
-    function createSocialGradient(ctx, x0, y0, x1, y1, stops) {
-      const g = ctx.createLinearGradient(x0, y0, x1, y1);
-      g.addColorStop(0, stops[0]);
-      g.addColorStop(0.55, stops[1]);
-      g.addColorStop(1, stops[2]);
-      return g;
+    // ==================== শেষ সিন: Saroar Alam Saboj লোগো অ্যানিমেশন ====================
+    const LOGO_COLORS = {
+      leftViolet: '#8b2cf5',
+      centerViolet: '#8b2cf5',
+      deepTeal: '#006b76',
+      frameStroke: '#ffffff',
+      fbBlue: '#1877F2',
+      fbBlueMid: '#125ec7',
+      fbBlueDark: '#0b4394',
+      twBlue: '#1DA1F2',
+      twBlueMid: '#0d8ddb',
+      twBlueDark: '#086ba6',
+      mint: '#5ce5be',
+      peach: '#f7af72',
+      coral: '#ec5337',
+      ink: '#ffffff',
+      birdRedLight: '#ff1000',
+      birdRedDeep: '#c80000',
+      birdGrey: '#9ca3af'
+    };
+    const BADGE_USERNAME = '@ Saroar Alam Saboj';
+
+    const logoFallbackCanvas = document.createElement('canvas');
+    logoFallbackCanvas.width = 320;
+    logoFallbackCanvas.height = 320;
+    (() => {
+      const fctx = logoFallbackCanvas.getContext('2d');
+      const grad = fctx.createLinearGradient(0, 0, 320, 320);
+      grad.addColorStop(0, '#1d4ed8');
+      grad.addColorStop(0.55, '#6d28d9');
+      grad.addColorStop(1, '#0f766e');
+      fctx.fillStyle = grad;
+      fctx.fillRect(0, 0, 320, 320);
+      fctx.fillStyle = '#f8fafc';
+      fctx.beginPath();
+      fctx.arc(160, 118, 52, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.beginPath();
+      fctx.moveTo(64, 290);
+      fctx.bezierCurveTo(64, 212, 110, 186, 160, 186);
+      fctx.bezierCurveTo(210, 186, 256, 212, 256, 290);
+      fctx.closePath();
+      fctx.fill();
+    })();
+
+    let activeLogoPhoto = logoFallbackCanvas;
+    (() => {
+      try {
+        const saved = localStorage.getItem('saroar_saved_profile_photo');
+        if (saved) {
+          const img = new Image();
+          img.onload = () => { activeLogoPhoto = img; };
+          img.src = saved;
+          return;
+        }
+      } catch (e) {}
+      const files = ['saroar01.png', 'saroar01.jpg', 'saroar01.jpeg', 'saroar01.webp', 'photo.jpg', 'photo.png'];
+      let i = 0;
+      const tryNext = () => {
+        if (i >= files.length) return;
+        const img = new Image();
+        img.onload = () => { activeLogoPhoto = img; };
+        img.onerror = () => { i += 1; tryNext(); };
+        img.src = files[i];
+      };
+      tryNext();
+    })();
+
+    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerpL = (a, b, t) => a + (b - a) * t;
+    const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
+    const easeOutSinL = (t) => Math.sin((t * Math.PI) / 2);
+
+    function easeBounceOutL(t) {
+      const n1 = 7.5625;
+      const d1 = 2.75;
+      if (t < 1 / d1) return n1 * t * t;
+      if (t < 2 / d1) {
+        t -= 1.5 / d1;
+        return n1 * t * t + 0.75;
+      }
+      if (t < 2.5 / d1) {
+        t -= 2.25 / d1;
+        return n1 * t * t + 0.9375;
+      }
+      t -= 2.625 / d1;
+      return n1 * t * t + 0.984375;
     }
 
-    function drawSocialBannerCard(ctx, cx, cy, wCard, hCard, gradStops, accentBorder, platformMark, titleText, alpha) {
+    let photoPop3Played = false;
+    let fbPop3Played = false;
+    let twPop3Played = false;
+
+    function resetLogoSceneAudioFlags() {
+      photoPop3Played = false;
+      fbPop3Played = false;
+      twPop3Played = false;
+    }
+
+    function drawLogoBg(w, h, norm) {
+      const ph = norm * Math.PI * 2;
+      const sx = Math.sin(ph) * w * 0.22;
+      const sy = Math.cos(ph) * h * 0.06;
+      const g = logoCtx.createLinearGradient(sx, 0, w + sx, h);
+      g.addColorStop(0, LOGO_COLORS.leftViolet);
+      g.addColorStop(clampL(0.52 + Math.sin(ph) * 0.15, 0.25, 0.78), LOGO_COLORS.centerViolet);
+      g.addColorStop(1, LOGO_COLORS.deepTeal);
+      logoCtx.fillStyle = g;
+      logoCtx.fillRect(0, 0, w, h);
+
+      const rg = logoCtx.createRadialGradient(
+        w * 0.85 + sx,
+        h * 0.52 - sy,
+        12,
+        w * 0.78 + sx,
+        h * 0.52 - sy,
+        Math.max(w, h) * 0.52
+      );
+      rg.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
+      rg.addColorStop(1, 'rgba(0, 107, 118, 0)');
+      logoCtx.fillStyle = rg;
+      logoCtx.fillRect(0, 0, w, h);
+    }
+
+    function drawFacebookIcon(circleR) {
+      const s = circleR / 24;
+      logoCtx.save();
+      logoCtx.scale(s, s);
+      logoCtx.fillStyle = '#ffffff';
+      logoCtx.beginPath();
+      logoCtx.moveTo(4.0, 24);
+      logoCtx.lineTo(4.0, 2.8);
+      logoCtx.lineTo(10.6, 2.8);
+      logoCtx.lineTo(11.6, -4.0);
+      logoCtx.lineTo(4.0, -4.0);
+      logoCtx.lineTo(4.0, -8.2);
+      logoCtx.bezierCurveTo(4.0, -10.3, 4.7, -11.7, 7.6, -11.7);
+      logoCtx.lineTo(11.8, -11.7);
+      logoCtx.lineTo(11.8, -17.8);
+      logoCtx.bezierCurveTo(11.0, -17.9, 8.5, -18.1, 5.6, -18.1);
+      logoCtx.bezierCurveTo(-0.5, -18.1, -4.5, -14.3, -4.5, -7.6);
+      logoCtx.lineTo(-4.5, -4.0);
+      logoCtx.lineTo(-10.6, -4.0);
+      logoCtx.lineTo(-10.6, 2.8);
+      logoCtx.lineTo(-4.5, 2.8);
+      logoCtx.lineTo(-4.5, 24);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+    }
+
+    function drawTwitterIcon(circleR) {
+      const s = circleR / 24;
+      logoCtx.save();
+      logoCtx.scale(s, s);
+      logoCtx.fillStyle = '#ffffff';
+      logoCtx.beginPath();
+      logoCtx.moveTo(19.5, -6.5);
+      logoCtx.bezierCurveTo(18.2, -5.9, 16.8, -5.5, 15.3, -5.3);
+      logoCtx.bezierCurveTo(16.8, -6.2, 18.0, -7.7, 18.5, -9.4);
+      logoCtx.bezierCurveTo(17.1, -8.6, 15.5, -8.0, 13.8, -7.7);
+      logoCtx.bezierCurveTo(12.4, -9.2, 10.5, -10.1, 8.3, -10.1);
+      logoCtx.bezierCurveTo(4.2, -10.1, 0.9, -6.8, 0.9, -2.7);
+      logoCtx.bezierCurveTo(0.9, -2.1, 1.0, -1.6, 1.1, -1.0);
+      logoCtx.bezierCurveTo(-5.0, -1.3, -10.4, -4.2, -14.0, -8.7);
+      logoCtx.bezierCurveTo(-14.6, -7.6, -15.0, -6.4, -15.0, -5.0);
+      logoCtx.bezierCurveTo(-15.0, -2.4, -13.7, -0.2, -11.6, 1.1);
+      logoCtx.bezierCurveTo(-12.8, 1.1, -14.0, 0.7, -15.0, 0.2);
+      logoCtx.lineTo(-15.0, 0.3);
+      logoCtx.bezierCurveTo(-15.0, 3.9, -12.4, 6.9, -9.0, 7.6);
+      logoCtx.bezierCurveTo(-9.6, 7.8, -10.3, 7.9, -11.0, 7.9);
+      logoCtx.bezierCurveTo(-11.5, 7.9, -12.0, 7.8, -12.4, 7.7);
+      logoCtx.bezierCurveTo(-11.5, 10.7, -8.7, 12.8, -5.4, 12.9);
+      logoCtx.bezierCurveTo(-2.8, 15.0, 0.5, 16.2, 4.0, 16.2);
+      logoCtx.bezierCurveTo(15.5, 16.2, 21.8, 6.7, 21.8, -1.5);
+      logoCtx.bezierCurveTo(21.8, -1.8, 21.8, -2.0, 21.8, -2.3);
+      logoCtx.bezierCurveTo(23.0, -3.2, 24.1, -4.3, 24.9, -5.5);
+      logoCtx.bezierCurveTo(23.7, -6.0, 22.5, -6.3, 21.2, -6.5);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+    }
+
+    function drawCenteredSocialBannerBadge(opts) {
+      const {
+        centerX,
+        centerY,
+        scale,
+        alpha,
+        zoomProgress,
+        moveProgress,
+        barScaleProgress,
+        bounceOutProgress = 0,
+        iconType
+      } = opts;
+
       if (alpha <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, alpha);
 
-      const left = cx - wCard / 2;
-      const top = cy - hCard / 2;
-      const bannerGrad = createSocialGradient(ctx, left, top, left + wCard, top + hCard, gradStops);
+      const circleR = 25;
+      const barHeight = 36;
+      const fontSize = 15.5;
 
-      ctx.fillStyle = bannerGrad;
-      ctx.strokeStyle = accentBorder;
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, left, top, wCard, hCard, 12);
-      ctx.fill();
-      ctx.stroke();
+      const zEase = easeOutFastL(zoomProgress);
+      const logoZoomScale = lerpL(0.22, 1.0, zEase);
 
-      ctx.fillStyle = accentBorder;
-      drawRoundedRect(ctx, left + 10, top + 6, wCard - 20, 3, 2);
-      ctx.fill();
+      const mEase = easeOutFastL(moveProgress);
+      const bEase = easeOutFastL(barScaleProgress);
 
-      const iconX = left + 26;
-      const iconY = cy + 1;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(iconX, iconY, 13, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = gradStops[1];
-      ctx.font = '700 14px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(platformMark, iconX, iconY + 1);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 15px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(titleText, left + 47, cy + 1);
-
-      ctx.restore();
-    }
-
-    function drawLogoOutroCanvas(ctx, width, height, sceneElapsed, tNow) {
-      ctx.clearRect(0, 0, width, height);
-
-      const grad = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
-      grad.addColorStop(0, '#10263e');
-      grad.addColorStop(0.55, '#091424');
-      grad.addColorStop(1, '#05080f');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-
-      const pop = Math.min(1, sceneElapsed / 0.65);
-      const scale = 0.72 + 0.28 * (1 - Math.pow(1 - pop, 3)) + Math.sin(tNow * 2.5) * 0.02;
-      const centerX = width * 0.5;
-      const centerY = height * 0.36;
-      const radius = 58;
-
-      const accentRings = [PALETTE.mint, PALETTE.peach, PALETTE.coral];
-
-      ctx.save();
-      ctx.translate(centerX, centerY);
-      for (let i = 1; i <= 3; i++) {
-        ctx.beginPath();
-        ctx.arc(0, 0, radius + i * 24 + Math.sin(tNow * 2.4 + i) * 4, 0, Math.PI * 2);
-        ctx.strokeStyle = accentRings[i - 1];
-        ctx.globalAlpha = 0.32;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+      let bounceScale = 1.0;
+      let bounceYOffset = 0;
+      if (bounceOutProgress > 0) {
+        const bOut = easeBounceOutL(clampL(bounceOutProgress, 0, 1));
+        bounceScale = lerpL(1.0, 0.35, bOut);
+        bounceYOffset = lerpL(0, -18, bOut);
       }
-      ctx.globalAlpha = 1;
 
-      ctx.scale(scale, scale);
+      logoCtx.save();
+      logoCtx.translate(centerX, centerY + bounceYOffset);
+      logoCtx.scale(scale * bounceScale, scale * bounceScale);
+      logoCtx.globalAlpha = clampL(alpha, 0, 1);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.clip();
+      logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
+      const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
+      const fullBarWidth = circleR + textWidth + 24;
 
-      if (profileImgLoaded && profileImg.naturalWidth > 0) {
-        const iw = profileImg.naturalWidth;
-        const ih = profileImg.naturalHeight;
-        const sSize = Math.min(iw, ih);
-        const sx = (iw - sSize) / 2;
-        const sy = (ih - sSize) / 2;
-        ctx.drawImage(profileImg, sx, sy, sSize, sSize, -radius, -radius, radius * 2, radius * 2);
+      const targetLeftX = -fullBarWidth * 0.5;
+      const circleCenterX = lerpL(0, targetLeftX, mEase);
+
+      if (bEase > 0.01) {
+        const grad = logoCtx.createLinearGradient(circleCenterX, 0, circleCenterX + fullBarWidth, 0);
+        if (iconType === 'facebook') {
+          grad.addColorStop(0, LOGO_COLORS.fbBlue);
+          grad.addColorStop(0.55, LOGO_COLORS.fbBlueMid);
+          grad.addColorStop(1, LOGO_COLORS.fbBlueDark);
+        } else {
+          grad.addColorStop(0, LOGO_COLORS.twBlue);
+          grad.addColorStop(0.55, LOGO_COLORS.twBlueMid);
+          grad.addColorStop(1, LOGO_COLORS.twBlueDark);
+        }
+
+        logoCtx.save();
+        logoCtx.translate(circleCenterX, 0);
+        logoCtx.scale(bEase, 1);
+
+        logoCtx.beginPath();
+        logoCtx.roundRect(0, -barHeight / 2, fullBarWidth, barHeight, [0, barHeight / 2, barHeight / 2, 0]);
+        logoCtx.fillStyle = grad;
+        logoCtx.fill();
+
+        logoCtx.fillStyle = LOGO_COLORS.ink;
+        logoCtx.textAlign = 'left';
+        logoCtx.textBaseline = 'middle';
+        logoCtx.fillText(BADGE_USERNAME, circleR + 10, 1);
+        logoCtx.restore();
+      }
+
+      logoCtx.save();
+      logoCtx.translate(circleCenterX, 0);
+      logoCtx.scale(logoZoomScale, logoZoomScale);
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+      logoCtx.fillStyle = iconType === 'facebook' ? LOGO_COLORS.fbBlue : LOGO_COLORS.twBlue;
+      logoCtx.fill();
+
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.lineWidth = 2.2;
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+      logoCtx.clip();
+      if (iconType === 'facebook') {
+        drawFacebookIcon(circleR);
       } else {
-        ctx.fillStyle = createSocialGradient(ctx, -radius, -radius, radius, radius, PALETTE.fbStops);
-        ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-        ctx.fillStyle = PALETTE.mint;
-        ctx.font = '700 28px "Hind Siliguri", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('SAS', 0, 2);
+        drawTwitterIcon(circleR);
       }
-      ctx.restore();
+      logoCtx.restore();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = PALETTE.mint;
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 32px "Hind Siliguri", sans-serif';
-      ctx.fillText('Saroar Alam Saboj', centerX, height * 0.52);
-
-      ctx.fillStyle = PALETTE.peach;
-      ctx.font = '600 17px "Hind Siliguri", sans-serif';
-      ctx.fillText('গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার', centerX, height * 0.575);
-
-      const dots = [PALETTE.mint, PALETTE.peach, PALETTE.coral];
-      dots.forEach((col, idx) => {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(centerX - 24 + idx * 24, height * 0.615, 4.5 + Math.sin(tNow * 4 + idx) * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-
-      const fbAlpha = Math.max(0.25, Math.min(1, 0.25 + sceneElapsed / 0.8));
-      const twAlpha = Math.max(0.25, Math.min(1, 0.25 + (sceneElapsed - 0.6) / 0.8));
-      const cardY = height * 0.69;
-      const offsetX = Math.min(162, width * 0.2);
-
-      drawSocialBannerCard(
-        ctx,
-        centerX - offsetX,
-        cardY,
-        220,
-        46,
-        PALETTE.fbStops,
-        PALETTE.mint,
-        'f',
-        'Facebook • Saboj',
-        fbAlpha
-      );
-
-      drawSocialBannerCard(
-        ctx,
-        centerX + offsetX,
-        cardY,
-        220,
-        46,
-        PALETTE.twStops,
-        PALETTE.coral,
-        '𝕏',
-        'Twitter • SaroarSaboj',
-        twAlpha
-      );
+      logoCtx.restore();
     }
 
-    function renderSceneTitle(scene) {
+    function drawLogoBirdsFlock(cx, cy, w, baseScale, elapsedSec, unseenProgress) {
+      if (elapsedSec < LOGO_FB_START_SEC || unseenProgress >= 1) return;
+      const travel = clampL((elapsedSec - LOGO_FB_START_SEC) / 2.2, 0, 1);
+      const easeTravel = lerpL(travel, easeOutSinL(travel), 0.35);
+      const flockX = lerpL(cx + 36 * baseScale, cx + w * 0.55, easeTravel);
+      const flockY = lerpL(cy - 18 * baseScale, cy - 86 * baseScale, easeTravel) + Math.sin(travel * Math.PI * 7) * 6 * baseScale;
+      const alpha = clampL(travel / 0.12, 0, 1) * (1 - unseenProgress);
+      if (alpha <= 0.01) return;
+
+      const flap = Math.sin(travel * Math.PI * 18);
+      const s = baseScale * 0.74 * lerpL(1.06, 0.05, Math.pow(travel, 0.92));
+
+      logoCtx.save();
+      logoCtx.translate(flockX, flockY);
+      logoCtx.scale(s, s);
+      logoCtx.globalAlpha *= alpha;
+
+      logoCtx.save();
+      logoCtx.translate(-52, -2 + flap * 3.5);
+      logoCtx.scale(0.68, 0.68);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-14, -12);
+      logoCtx.quadraticCurveTo(-2, -4, 14, 0);
+      logoCtx.quadraticCurveTo(-2, 5, -12, 16);
+      logoCtx.quadraticCurveTo(-5, 3, -4, 0);
+      logoCtx.quadraticCurveTo(-5, -4, -14, -12);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.translate(-22, 4 - flap * 3);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-16, -15);
+      logoCtx.quadraticCurveTo(-1, -4, 16, 1);
+      logoCtx.quadraticCurveTo(-2, 7, -14, 20);
+      logoCtx.quadraticCurveTo(-6, 4, -5, 1);
+      logoCtx.quadraticCurveTo(-6, -4, -16, -15);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.rotate(-0.06 * flap);
+      logoCtx.fillStyle = LOGO_COLORS.birdGrey;
+      logoCtx.beginPath();
+      logoCtx.moveTo(10, -40);
+      logoCtx.bezierCurveTo(32, -36, 40, -8, 60, 4);
+      logoCtx.bezierCurveTo(44, 14, 30, -4, 10, -40);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.fillStyle = LOGO_COLORS.birdRedDeep;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-4, 14);
+      logoCtx.bezierCurveTo(14, 36, 42, 24, 66, 2);
+      logoCtx.bezierCurveTo(86, -14, 108, -16, 122, -10);
+      logoCtx.bezierCurveTo(100, -10, 82, 4, 62, 22);
+      logoCtx.bezierCurveTo(34, 46, 6, 36, -4, 14);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.save();
+      logoCtx.rotate(0.08 * flap);
+      logoCtx.fillStyle = LOGO_COLORS.birdRedLight;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-24, -36);
+      logoCtx.bezierCurveTo(4, -44, 24, -6, 56, 4);
+      logoCtx.bezierCurveTo(68, 7, 80, 4, 90, -2);
+      logoCtx.bezierCurveTo(72, 12, 46, 16, 26, 2);
+      logoCtx.bezierCurveTo(8, -12, -4, -34, -24, -36);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+
+      logoCtx.restore();
+    }
+
+    function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
+      if (elapsedSec < 0.04) {
+        resetLogoSceneAudioFlags();
+      }
+
+      const norm = clampL(elapsedSec / LOGO_SCENE_DURATION_SEC, 0, 1);
+      const frame916Width = Math.min(w, h * (9 / 16));
+      const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
+
+      drawLogoBg(w, h, norm);
+
+      const unseenProgress = clampL((elapsedSec - LOGO_UNSEEN_START_SEC) / 0.45, 0, 1);
+      const unseenAlpha = 1 - unseenProgress;
+      const bounceOutEase = unseenProgress > 0 ? easeBounceOutL(unseenProgress) : 0;
+
+      const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
+      if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
+        photoPop3Played = true;
+        playBadgePop3Sound(0.22);
+      }
+
+      const scene1Scale = baseScale * 0.56 * 0.8;
+      const badgeScale = baseScale * 0.92;
+      const p = easeOutFastL(photoZoomT);
+
+      const titleRect = sceneTitleWrap.getBoundingClientRect();
+      const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
+      const oneInchPx = 96;
+      const quarterInchPx = 24;
+
+      const photoRadiusPx = 112 * scene1Scale;
+      const photoCenterX = cx;
+      const photoCenterY = titleBottomY + oneInchPx + photoRadiusPx;
+
+      logoCtx.save();
+      logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+      logoCtx.scale(scene1Scale * lerpL(1.0, 0.35, bounceOutEase), scene1Scale * lerpL(1.0, 0.35, bounceOutEase));
+      logoCtx.globalAlpha = unseenAlpha;
+
+      const mintSpin = elapsedSec * Math.PI * 3.2;
+      logoCtx.strokeStyle = LOGO_COLORS.mint;
+      logoCtx.lineWidth = 14;
+      logoCtx.lineCap = 'round';
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
+      logoCtx.stroke();
+
+      const peachSpin = elapsedSec * Math.PI * 2.6;
+      logoCtx.strokeStyle = LOGO_COLORS.peach;
+      logoCtx.lineWidth = 16;
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
+      logoCtx.stroke();
+
+      const coralWave = Math.sin(elapsedSec * Math.PI * 3.8) * lerpL(24, 14, p);
+      const coralSwing = Math.cos(elapsedSec * Math.PI * 3.2) * lerpL(14, 10, p);
+      logoCtx.strokeStyle = LOGO_COLORS.coral;
+      logoCtx.lineWidth = 10;
+      logoCtx.beginPath();
+      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
+      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
+      logoCtx.stroke();
+      logoCtx.restore();
+
+      if (photoZoomT > 0.005 && unseenAlpha > 0.01) {
+        const r = lerpL(22, 112, p);
+        logoCtx.save();
+        logoCtx.translate(photoCenterX, photoCenterY + lerpL(0, -18, bounceOutEase));
+        logoCtx.scale(
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase),
+          scene1Scale * lerpL(0.32, 1.0, p) * lerpL(1.0, 0.35, bounceOutEase)
+        );
+        logoCtx.globalAlpha = clampL(p * 1.8) * unseenAlpha;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.fillStyle = '#1e1b4b';
+        logoCtx.fill();
+
+        logoCtx.save();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.clip();
+        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+        logoCtx.restore();
+
+        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+        logoCtx.lineWidth = 6.5;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.stroke();
+        logoCtx.restore();
+      }
+
+      drawLogoBirdsFlock(photoCenterX + 20, photoCenterY - 35, w, baseScale, elapsedSec, unseenProgress);
+
+      const badgeHalfHeightPx = 25 * badgeScale;
+      const fbCenterY = photoCenterY + photoRadiusPx + quarterInchPx + badgeHalfHeightPx;
+
+      if (elapsedSec >= LOGO_FB_START_SEC) {
+        if (!fbPop3Played) {
+          fbPop3Played = true;
+          playBadgePop3Sound(0.44);
+        }
+        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
+        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
+        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
+
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: fbCenterY,
+          scale: badgeScale,
+          alpha: clampL(fbZoomT * 3.5) * unseenAlpha,
+          zoomProgress: fbZoomT,
+          moveProgress: fbMoveT,
+          barScaleProgress: fbBarScaleT,
+          bounceOutProgress: unseenProgress,
+          iconType: 'facebook'
+        });
+      }
+
+      const twCenterY = fbCenterY + badgeHalfHeightPx + quarterInchPx + badgeHalfHeightPx;
+
+      if (elapsedSec >= LOGO_TW_START_SEC) {
+        if (!twPop3Played) {
+          twPop3Played = true;
+          playBadgePop3Sound(0.62);
+        }
+        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
+        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
+        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
+
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: twCenterY,
+          scale: badgeScale,
+          alpha: clampL(twZoomT * 3.5) * unseenAlpha,
+          zoomProgress: twZoomT,
+          moveProgress: twMoveT,
+          barScaleProgress: twBarScaleT,
+          bounceOutProgress: unseenProgress,
+          iconType: 'twitter'
+        });
+      }
+    }
+
+    // ==================== টাইটেল ও ক্যাপশন ====================
+    let currentSceneIdx = 0;
+    let sceneTimer = 0;
+    let currentSceneDuration = SCENES[0].duration;
+    let userGeoLayerZoomDelta = 0;
+    let lastFrameTimeMs = performance.now();
+    let globalTime = 0;
+
+    function renderSceneHeadline(text) {
+      if (!text) {
+        sceneTitleWrap.innerHTML = '';
+        return;
+      }
+      const words = text.trim().split(/\s+/);
+      let htmlContent = '';
+      if (words.length > 2) {
+        const prefix = words.slice(0, -2).join(' ');
+        const lastTwo = words.slice(-2).join(' ');
+        htmlContent = `<span class="title-prefix">${prefix}</span> <span class="hl-words">${lastTwo}</span>`;
+      } else {
+        htmlContent = `<span class="hl-words">${text}</span>`;
+      }
+
       sceneTitleWrap.innerHTML = '';
-      const h1 = document.createElement('div');
+      const h1 = document.createElement('h1');
       h1.className = 'scene-headline';
-      h1.innerHTML = `<span class="title-prefix">${scene.headlinePrefix}</span><span class="hl-words">${scene.headlineHighlight}</span>`;
+      h1.innerHTML = htmlContent;
       sceneTitleWrap.appendChild(h1);
-      requestAnimationFrame(() => h1.classList.add('animate-in'));
+
+      void h1.offsetWidth;
+      h1.classList.add('animate-in');
     }
 
-    function renderVoiceoverCaption(scene) {
+    let voChunks = [];
+    let currentChunkIdx = -1;
+    let chunkTimer = 0;
+    const CHUNK_DURATION = 1.15;
+
+    function setVoiceoverChunks(sentence) {
+      const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
+      voChunks = [];
+      for (let i = 0; i < words.length; i += 2) {
+        voChunks.push(words.slice(i, i + 2));
+      }
+      if (!voChunks.length) voChunks = [[]];
+      currentChunkIdx = 0;
+      chunkTimer = 0;
+      showVoiceoverChunk(voChunks[0]);
+    }
+
+    function showVoiceoverChunk(pairWords) {
       voCaptionWrap.innerHTML = '';
+      if (!pairWords || !pairWords.length) return;
+
       const row = document.createElement('div');
       row.className = 'vo-two-word-row';
-      row.innerHTML = `<span class="vo-word-left">${scene.voiceoverLeft}</span><span class="vo-word-right">${scene.voiceoverRight}</span>`;
+
+      if (pairWords.length >= 2) {
+        const leftSpan = document.createElement('span');
+        leftSpan.className = 'vo-word-left';
+        leftSpan.textContent = pairWords[0];
+
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[1];
+
+        row.appendChild(leftSpan);
+        row.appendChild(rightSpan);
+      } else {
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[0];
+        row.appendChild(rightSpan);
+      }
+
       voCaptionWrap.appendChild(row);
     }
 
@@ -1619,6 +2007,7 @@
         fullBgEl.style.background = '#071122';
         setGeoSingleCalloutMode('chandina', true);
       } else if (scene.type === 'logo') {
+        resetLogoSceneAudioFlags();
         mapPngScene.classList.remove('active');
         container.classList.add('hidden-scene');
         if (logoCanvas) logoCanvas.classList.add('active');
@@ -1640,8 +2029,8 @@
         if (pointCloud) pointCloud.visible = scene.partKey === 'pointcloud';
       }
 
-      renderSceneTitle(scene);
-      renderVoiceoverCaption(scene);
+      renderSceneHeadline(scene.headlineText);
+      setVoiceoverChunks(scene.voiceoverSentence);
 
       stage.classList.remove('bounce-switch');
       void stage.offsetWidth;
@@ -1654,25 +2043,26 @@
     }
 
     function resizeAll() {
-      const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
-      const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
+      const { width: w, height: h } = getStageSize();
+      const safeW = Math.max(320, w);
+      const safeH = Math.max(240, h);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (webglReady && camera && renderer) {
-        camera.aspect = w / h;
+        camera.aspect = safeW / safeH;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        renderer.setSize(safeW, safeH);
         renderer.setPixelRatio(dpr);
       }
 
       if (geoMapCanvas) {
-        geoMapCanvas.width = Math.floor(w * dpr);
-        geoMapCanvas.height = Math.floor(h * dpr);
+        geoMapCanvas.width = Math.floor(safeW * dpr);
+        geoMapCanvas.height = Math.floor(safeH * dpr);
       }
 
       if (logoCanvas) {
-        logoCanvas.width = Math.floor(w * dpr);
-        logoCanvas.height = Math.floor(h * dpr);
+        logoCanvas.width = Math.floor(safeW * dpr);
+        logoCanvas.height = Math.floor(safeH * dpr);
       }
     }
 
@@ -1692,6 +2082,18 @@
         globalTime += delta;
         sceneTimer += delta;
 
+        if (voChunks.length > 1) {
+          chunkTimer += delta;
+          if (chunkTimer >= CHUNK_DURATION) {
+            chunkTimer -= CHUNK_DURATION;
+            const nextChunk = (currentChunkIdx + 1) % voChunks.length;
+            if (nextChunk !== currentChunkIdx) {
+              currentChunkIdx = nextChunk;
+              showVoiceoverChunk(voChunks[currentChunkIdx]);
+            }
+          }
+        }
+
         if (sceneTimer >= currentSceneDuration) {
           const nextIdx = SCENES[currentSceneIdx].nextSceneIdx;
           applyScene(nextIdx, true);
@@ -1700,8 +2102,7 @@
 
       updateHudTimeText();
       const scene = SCENES[currentSceneIdx];
-      const w = window.innerWidth || 1280;
-      const h = window.innerHeight || 720;
+      const { width: w, height: h } = getStageSize();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (scene.type === 'map_geo') {
@@ -1715,7 +2116,7 @@
       } else if (scene.type === 'logo') {
         if (logoCtx) {
           logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          drawLogoOutroCanvas(logoCtx, w, h, sceneTimer, globalTime);
+          drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
         }
       } else {
         if (webglReady && renderer && threeScene && camera) {
