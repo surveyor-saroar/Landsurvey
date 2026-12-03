@@ -845,20 +845,22 @@
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
     // শেষ সিনে টাইমিং (মোট ১০ সেকেন্ড):
-    // নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হয়ে নিচে অপেক্ষা করবে -> উপরে Follow বাটন ভেসে উঠে ক্লিক হবে
-    // -> ক্লিক সাউন্ড ও চেকমার্ক -> ৫ সেকেন্ড পর নিচের দিকে বাউন্স/ড্রপ-ডাউন হয়ে ১ম সিনে যাবে
+    // ১) ছবি জুম-ইন (নিচে কোনো লেখা নেই)
+    // ২) ফেসবুক ও টুইটার আইকন জুম-ইন -> ব্যাজবার বের হয়ে ডানদিকে এক্সপান্ড
+    // ৩) ৩টি কার্ড ক্রমান্বয়ে সাউন্ডসহ আসবে
+    // মাউস টাচ -> নিচের আইটেম ৫০% ঝাপসা হয়ে নিচে যাবে -> উপরে জুম হয়ে Follow বাটন -> ক্লিক -> ৩ সেকেন্ড পর বাউন্স ও ড্রপডাউন হয়ে ১ম সিনে
     const LOGO_SCENE_DURATION_SEC = 10.0;
     const LOGO_PHOTO_START_SEC = 0.20;
-    const LOGO_FB_START_SEC = 0.60;
-    const LOGO_TW_START_SEC = 0.95;
-    const LOGO_CARD1_START_SEC = 1.30;
-    const LOGO_CARD2_START_SEC = 1.60;
-    const LOGO_CARD3_START_SEC = 1.90;
-    const LOGO_TOUCH_START_SEC = 2.30;
-    const LOGO_TOUCH_END_SEC = 3.65;
-    const LOGO_FOLLOW_SHOW_SEC = 3.75;
-    const LOGO_FOLLOW_CLICK_SEC = 4.30;
-    const LOGO_BOUNCE_DOWN_START_SEC = LOGO_FOLLOW_CLICK_SEC + 5.0; // ক্লিক হওয়ার ৫ সেকেন্ড পর বাউন্স হয়ে ১ম সিনে
+    const LOGO_FB_START_SEC = 0.72;
+    const LOGO_TW_START_SEC = 1.18;
+    const LOGO_CARD1_START_SEC = 1.65;
+    const LOGO_CARD2_START_SEC = 2.02;
+    const LOGO_CARD3_START_SEC = 2.39;
+    const LOGO_TOUCH_START_SEC = 2.85;
+    const LOGO_TOUCH_END_SEC = 4.35;
+    const LOGO_FOLLOW_SHOW_SEC = 4.48;
+    const LOGO_FOLLOW_CLICK_SEC = 5.10;
+    const LOGO_BOUNCE_DOWN_START_SEC = LOGO_FOLLOW_CLICK_SEC + 3.0; // ক্লিক করার ৩ সেকেন্ড পর (8.10s) বাউন্স ও ড্রপডাউন
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -1159,7 +1161,7 @@
       }
     }
 
-    // ==================== ২. থ্রিডি জরিপ সিন (২য় থেকে ৬ষ্ঠ সিনে ড্রোন ক্যামেরা ও 3D লেজার স্ক্যানার আইকন/মডেল মুভ) ====================
+    // ==================== ২. থ্রিডি জরিপ সিন ====================
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x060a12, 0.045);
 
@@ -1196,7 +1198,6 @@
     const surveyGroup = new THREE.Group();
     scene.add(surveyGroup);
 
-    // পুরো স্ক্রিন/ভূমিতে ২:২ সমান বর্গ গ্রাফ লাইন
     const squareGrid = new THREE.GridHelper(16, 16, 0x22d3ee, 0x1e3a5f);
     squareGrid.position.set(0, -0.09, 0);
     if (squareGrid.material) {
@@ -1213,7 +1214,6 @@
       ctx.fillStyle = '#0d1b2a';
       ctx.fillRect(0, 0, 1024, 1024);
 
-      // ২:২ সমান অনুপাত (বর্গ) গ্রাফ লাইন
       ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
       ctx.lineWidth = 2;
       for (let i = 0; i <= 1024; i += 64) {
@@ -1270,7 +1270,6 @@
     mouzaGround.receiveShadow = true;
     surveyGroup.add(mouzaGround);
 
-    // পরিচ্ছন্ন ৩ডি ড্রোন ক্যামেরা অ্যাসেম্বলি (কোনো ছবির ব্যাকগ্রাউন্ড নেই)
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0, 2.2, 0);
     surveyGroup.add(droneGroup);
@@ -1350,7 +1349,6 @@
     scanCone.position.set(0, -1.1, 0);
     droneGroup.add(scanCone);
 
-    // পরিচ্ছন্ন ৩ডি লেজার স্ক্যানার অ্যাসেম্বলি (কোনো ছবির ব্যাকগ্রাউন্ড নেই)
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.65, 0, -1.25);
     surveyGroup.add(scannerGroup);
@@ -1430,7 +1428,6 @@
     );
     surveyGroup.add(pointCloud);
 
-    // ২য় (idx 1) থেকে ৬ষ্ঠ (idx 5) সিন পর্যন্ত ড্রোন ক্যামেরা ও 3D লেজার স্ক্যানার মুভ করবে
     function updateThreeScene(sceneObj, elapsedSec, dt) {
       const isScene2To6 = currentSceneIdx >= 1 && currentSceneIdx <= 5;
       const moveFactor = isScene2To6 ? 1.0 : 0.35;
@@ -1466,11 +1463,13 @@
     let followClickedPlayed = false;
     let bounceDownWhooshPlayed = false;
     let touchedItemFlags = [false, false, false, false, false, false];
+    let itemEntranceSoundPlayed = [false, false, false, false, false, false];
 
     function resetLogoOutroFlags() {
       followClickedPlayed = false;
       bounceDownWhooshPlayed = false;
       touchedItemFlags = [false, false, false, false, false, false];
+      itemEntranceSoundPlayed = [false, false, false, false, false, false];
     }
 
     function resizeLogoCanvas() {
@@ -1487,7 +1486,6 @@
       }
     }
 
-    // পুরো স্ক্রিনজুড়ে ২:২ সমান বর্গ গ্রাফ লাইন
     function drawSquareGraphGrid(ctx, w, h) {
       const step = 64;
       ctx.save();
@@ -1538,20 +1536,20 @@
       ctx.restore();
     }
 
-    // ফেসবুক (f) আইকন + ডানদিকে @ Saroar Alam Saboj ব্যানার বার
-    function drawFacebookBannerBadge(ctx, x, y, expandP, scale = 1, active = false) {
+    // ফেসবুক (f) আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
+    function drawFacebookBannerBadge(ctx, x, y, zoomScale, expandP, active = false) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(scale, scale);
+      ctx.scale(zoomScale, zoomScale);
 
       const r = 20;
       const fullBarW = 198;
       const barW = Math.max(0, fullBarW * expandP);
 
-      if (barW > 4) {
+      if (barW > 2) {
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(r - 4, -15, barW, 30, [0, 15, 15, 0]);
+        ctx.roundRect(0, -15, r + barW, 30, [0, 15, 15, 0]);
         ctx.fillStyle = active ? 'rgba(24, 119, 242, 0.34)' : 'rgba(15, 23, 42, 0.92)';
         ctx.fill();
         ctx.lineWidth = 1.5;
@@ -1559,7 +1557,7 @@
         ctx.stroke();
         ctx.clip();
 
-        ctx.globalAlpha = clamp01((expandP - 0.25) / 0.75);
+        ctx.globalAlpha = clamp01((expandP - 0.2) / 0.8);
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 13px "Hind Siliguri", sans-serif';
         ctx.textAlign = 'left';
@@ -1585,20 +1583,20 @@
       ctx.restore();
     }
 
-    // টুইটার পাখি আইকন + এক্সপান্ড হওয়া @ Saroar Alam Saboj ব্যানার বার
-    function drawTwitterBirdBannerBadge(ctx, x, y, expandP, scale = 1, active = false) {
+    // টুইটার পাখি আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
+    function drawTwitterBirdBannerBadge(ctx, x, y, zoomScale, expandP, active = false) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(scale, scale);
+      ctx.scale(zoomScale, zoomScale);
 
       const r = 20;
       const fullBarW = 198;
       const barW = Math.max(0, fullBarW * expandP);
 
-      if (barW > 4) {
+      if (barW > 2) {
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(r - 4, -15, barW, 30, [0, 15, 15, 0]);
+        ctx.roundRect(0, -15, r + barW, 30, [0, 15, 15, 0]);
         ctx.fillStyle = active ? 'rgba(34, 211, 238, 0.24)' : 'rgba(15, 23, 42, 0.92)';
         ctx.fill();
         ctx.lineWidth = 1.5;
@@ -1606,7 +1604,7 @@
         ctx.stroke();
         ctx.clip();
 
-        ctx.globalAlpha = clamp01((expandP - 0.25) / 0.75);
+        ctx.globalAlpha = clamp01((expandP - 0.2) / 0.8);
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 13px "Hind Siliguri", sans-serif';
         ctx.textAlign = 'left';
@@ -1623,7 +1621,6 @@
       ctx.strokeStyle = active ? '#ffffff' : '#22d3ee';
       ctx.stroke();
 
-      // টুইটার পাখি ভেক্টর সিলুয়েট
       ctx.save();
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
@@ -1689,7 +1686,7 @@
       const cx = w * 0.5;
       const cy = h * 0.5;
 
-      // ফলো ক্লিক হওয়ার ৫ সেকেন্ড পর নিচের দিকে বাউন্স/ড্রপ-ডাউন হয়ে ১ম সিনে যাওয়ার হিসাব
+      // ফলো বাটনে ক্লিক করার ৩ সেকেন্ড পর বাউন্স হয়ে ড্রপডাউন হয়ে প্রথম সিনে যাবে
       const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_DOWN_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_DOWN_START_SEC));
       let bounceDownY = 0;
       let bounceExitAlpha = 1;
@@ -1700,23 +1697,23 @@
         }
         if (bounceT < 0.24) {
           const upP = bounceT / 0.24;
-          bounceDownY = -34 * Math.sin(upP * Math.PI * 0.5);
+          bounceDownY = -36 * Math.sin(upP * Math.PI * 0.5);
         } else {
           const downP = (bounceT - 0.24) / 0.76;
-          bounceDownY = -34 + (h * 0.85 + 34) * (downP * downP);
+          bounceDownY = -36 + (h * 0.88 + 36) * (downP * downP);
           bounceExitAlpha = 1 - smoothstep(0.55, 1.0, downP);
         }
       }
 
-      // মাউস টাচের পর নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হয়ে নিচে অপেক্ষা করবে
+      // মাউস টাচ শেষ হলে নিচের আইটেমগুলো 50% opacity-তে হালকা ঝাপসা হয়ে নিচে যাবে
       const dimAfterTouchP = smoothstep(LOGO_TOUCH_END_SEC - 0.15, LOGO_TOUCH_END_SEC + 0.15, elapsedSec);
       const itemsOpacityAfterTouch = 1 - 0.5 * dimAfterTouchP;
-      const lowerWaitDropY = 16 * dimAfterTouchP;
+      const lowerWaitDropY = 20 * dimAfterTouchP;
 
       const baseCardW = Math.min(340, w * 0.76);
       const cardH = 44;
 
-      const photoCenter = { x: cx, y: cy - 92 + lowerWaitDropY + bounceDownY };
+      const photoCenter = { x: cx, y: cy - 88 + lowerWaitDropY + bounceDownY };
       const fbCenter = { x: cx - 102, y: cy - 22 + lowerWaitDropY + bounceDownY };
       const twCenter = { x: cx - 102, y: cy + 28 + lowerWaitDropY + bounceDownY };
 
@@ -1748,9 +1745,9 @@
       ];
 
       const waypoints = [
-        { x: photoCenter.x, y: photoCenter.y + 8 },
-        { x: fbCenter.x + 65, y: fbCenter.y + 4 },
-        { x: twCenter.x + 65, y: twCenter.y + 4 },
+        { x: photoCenter.x, y: photoCenter.y },
+        { x: fbCenter.x + 70, y: fbCenter.y + 4 },
+        { x: twCenter.x + 70, y: twCenter.y + 4 },
         { x: cx, y: cardSpecs[0].y + cardH * 0.5 },
         { x: cx, y: cardSpecs[1].y + cardH * 0.5 },
         { x: cx, y: cardSpecs[2].y + cardH * 0.5 }
@@ -1776,65 +1773,79 @@
         }
       }
 
-      // ১. প্রথমে আপনার প্রোফাইল ছবি (Saroar Alam Saboj)
-      const photoAnim = easeOutBack(clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.42));
+      // ১) প্রথমে আপনার ছবি জুম-ইন হবে (ছবির নিচে কোনো লেখা থাকবে না)
+      const photoP = clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.45);
+      const photoZoom = 0.25 + 0.75 * easeOutBack(photoP);
       if (elapsedSec >= LOGO_PHOTO_START_SEC) {
+        if (!itemEntranceSoundPlayed[0]) {
+          itemEntranceSoundPlayed[0] = true;
+          playBadgePop3Sound(0.36);
+        }
         const isTouched = activeTouchIdx === 0;
-        const r = 42 * Math.max(0.01, photoAnim) * (isTouched ? 1.08 : 1);
+        const r = 46 * photoZoom * (isTouched ? 1.08 : 1);
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(photoAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(photoP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
         drawCircularPhoto(logoOutroCtx, photoCenter.x, photoCenter.y, r, 'SAS');
-
-        logoOutroCtx.fillStyle = '#f8fafc';
-        logoOutroCtx.font = '700 20px "Hind Siliguri", sans-serif';
-        logoOutroCtx.textAlign = 'center';
-        logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText('Saroar Alam Saboj', photoCenter.x, photoCenter.y + r + 20);
         logoOutroCtx.restore();
       }
 
-      // ২. ব্যানার ব্যাজ ১: ফেসবুক (f) আইকন + ডানদিকে @ Saroar Alam Saboj ব্যানার বার
-      const fbAnim = easeOutBack(clamp01((elapsedSec - LOGO_FB_START_SEC) / 0.36));
-      const fbExpand = smoothstep(LOGO_FB_START_SEC + 0.12, LOGO_FB_START_SEC + 0.55, elapsedSec);
+      // ২) ফেসবুক আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
+      const fbP = clamp01((elapsedSec - LOGO_FB_START_SEC) / 0.32);
+      const fbZoom = 0.25 + 0.75 * easeOutBack(fbP);
+      const fbExpand = smoothstep(LOGO_FB_START_SEC + 0.16, LOGO_FB_START_SEC + 0.56, elapsedSec);
       if (elapsedSec >= LOGO_FB_START_SEC) {
+        if (!itemEntranceSoundPlayed[1]) {
+          itemEntranceSoundPlayed[1] = true;
+          playBadgePop3Sound(0.34);
+        }
         const isTouched = activeTouchIdx === 1;
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(fbAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(fbP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
         drawFacebookBannerBadge(
           logoOutroCtx,
           fbCenter.x,
           fbCenter.y,
+          fbZoom * (isTouched ? 1.05 : 1),
           fbExpand,
-          Math.max(0.01, fbAnim) * (isTouched ? 1.06 : 1),
           isTouched
         );
         logoOutroCtx.restore();
       }
 
-      // ৩. ব্যানার ব্যাজ ২: টুইটার পাখি আইকন + এক্সপান্ড হওয়া @ Saroar Alam Saboj ব্যানার বার
-      const twAnim = easeOutBack(clamp01((elapsedSec - LOGO_TW_START_SEC) / 0.36));
-      const twExpand = smoothstep(LOGO_TW_START_SEC + 0.12, LOGO_TW_START_SEC + 0.55, elapsedSec);
+      // ২) টুইটার পাখি আইকন জুম-ইন -> ভেতর থেকে ব্যাজবার বের হয়ে ডানদিকে ক্রমান্বয়ে এক্সপান্ড
+      const twP = clamp01((elapsedSec - LOGO_TW_START_SEC) / 0.32);
+      const twZoom = 0.25 + 0.75 * easeOutBack(twP);
+      const twExpand = smoothstep(LOGO_TW_START_SEC + 0.16, LOGO_TW_START_SEC + 0.56, elapsedSec);
       if (elapsedSec >= LOGO_TW_START_SEC) {
+        if (!itemEntranceSoundPlayed[2]) {
+          itemEntranceSoundPlayed[2] = true;
+          playBadgePop3Sound(0.34);
+        }
         const isTouched = activeTouchIdx === 2;
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(twAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(twP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
         drawTwitterBirdBannerBadge(
           logoOutroCtx,
           twCenter.x,
           twCenter.y,
+          twZoom * (isTouched ? 1.05 : 1),
           twExpand,
-          Math.max(0.01, twAnim) * (isTouched ? 1.06 : 1),
           isTouched
         );
         logoOutroCtx.restore();
       }
 
-      // ৪. তিনটি প্রফেশনাল কার্ড (সঠিক অনুপাতে: baseCardW, baseCardW * 0.88, baseCardW * 0.77)
+      // ৩) তিনটি কার্ড ক্রমান্বয়ে সাউন্ডসহ আসবে
       cardSpecs.forEach((c, idx) => {
         if (elapsedSec < c.start) return;
+        const soundSlot = idx + 3;
+        if (!itemEntranceSoundPlayed[soundSlot]) {
+          itemEntranceSoundPlayed[soundSlot] = true;
+          playBadgePop3Sound(0.34);
+        }
         const p = clamp01((elapsedSec - c.start) / 0.35);
         const popScale = easeOutBack(p);
-        const isTouched = activeTouchIdx === idx + 3;
+        const isTouched = activeTouchIdx === soundSlot;
 
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = p * itemsOpacityAfterTouch * bounceExitAlpha;
@@ -1869,18 +1880,18 @@
         logoOutroCtx.restore();
       });
 
-      // ৫. উপরে Follow বাটন ভেসে ওঠা, ক্লিক ও সাউন্ড
+      // উপরে জুম হয়ে আসবে Follow বাটন -> মাউস ক্লিক -> সাউন্ড ও ডানদিকে চেকমার্ক
       const followShowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_SHOW_SEC + 0.32, elapsedSec);
-      const followPop = easeOutBack(followShowP);
+      const followZoom = 0.25 + 0.75 * easeOutBack(followShowP);
       const isFollowClicked = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
       const isClickingFollow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC && elapsedSec <= LOGO_FOLLOW_CLICK_SEC + 0.42;
 
       if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickedPlayed) {
         followClickedPlayed = true;
-        playBadgePop3Sound(0.72);
+        playBadgePop3Sound(0.75);
       }
 
-      const followBtnW = 196;
+      const followBtnW = 200;
       const followBtnH = 48;
       const followBtnX = cx - followBtnW * 0.5;
       const followBtnY = cy - 178 + bounceDownY;
@@ -1888,7 +1899,7 @@
       if (followShowP > 0.01) {
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = followShowP * bounceExitAlpha;
-        const btnScale = Math.max(0.01, followPop) * (isClickingFollow ? 0.92 : 1.0);
+        const btnScale = Math.max(0.01, followZoom) * (isClickingFollow ? 0.92 : 1.0);
         const floatLift = (1 - followShowP) * 14;
         logoOutroCtx.translate(cx, followBtnY + followBtnH * 0.5 - floatLift);
         logoOutroCtx.scale(btnScale, btnScale);
@@ -1918,7 +1929,7 @@
         logoOutroCtx.restore();
       }
 
-      // ৬. মাউস কার্সর
+      // মাউস কার্সর
       if (elapsedSec > LOGO_TOUCH_END_SEC) {
         const lastWp = waypoints[waypoints.length - 1];
         const moveToFollowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_CLICK_SEC, elapsedSec);
@@ -2123,4 +2134,4 @@
     requestAnimationFrame(animate);
   </script>
 </body>
-</html>
+</html
