@@ -1,715 +1,4 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চান্দিনা জিও ম্যাপ, ডিজিটাল জরিপ ও Saroar Alam Saboj লোগো</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-dark: #060a12;
-      --bg-radial-center: #0c182b;
-      --nano-cyan: #00f0ff;
-      --highlight-yellow: #ffd24c;
-      --highlight-text: #090d16;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      background-color: var(--bg-dark);
-      font-family: 'Hind Siliguri', sans-serif;
-      overflow: hidden;
-      position: relative;
-    }
-
-    #full-bg {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
-      z-index: 0;
-      pointer-events: none;
-      transition: background 0.35s ease;
-    }
-
-    #reel-stage {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: transparent;
-      overflow: hidden;
-      z-index: 1;
-      cursor: pointer;
-    }
-
-    #reel-stage.bounce-switch {
-      animation: sceneBouncePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes sceneBouncePop {
-      0% { transform: scale(0.955); }
-      55% { transform: scale(1.022); }
-      100% { transform: scale(1); }
-    }
-
-    #scene-hud {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: rgba(9, 13, 22, 0.78);
-      border: 1px solid rgba(0, 240, 255, 0.42);
-      backdrop-filter: blur(6px);
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      letter-spacing: 0.4px;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    #scene-hud .hud-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--nano-cyan);
-      box-shadow: 0 0 8px var(--nano-cyan);
-    }
-
-    #scene-hud.paused .hud-dot {
-      background: #fb7185;
-      box-shadow: 0 0 8px #fb7185;
-    }
-
-    #scene-hud .hud-time {
-      color: var(--highlight-yellow);
-      font-variant-numeric: tabular-nums;
-    }
-
-    #canvas-container {
-      position: absolute;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-      cursor: pointer;
-      opacity: 1;
-      transition: opacity 0.3s ease;
-    }
-
-    #canvas-container.hidden-scene {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #map-png-scene {
-      position: absolute;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 5;
-      opacity: 0;
-      pointer-events: none;
-      background: #071122;
-      overflow: hidden;
-      perspective: 1400px;
-      transition: opacity 0.28s ease;
-    }
-
-    #map-png-scene.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #map-png-z-stage {
-      position: absolute;
-      left: -35vw;
-      top: -35vh;
-      width: 170vw;
-      height: 170vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transform-origin: 50% 50%;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    #geo-google-map-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: saturate(1.22) contrast(1.08);
-    }
-
-    #map-png-scene::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      background: radial-gradient(
-        circle at 50% 50%,
-        rgba(6, 10, 18, 0) 68%,
-        rgba(6, 10, 18, 0.32) 100%
-      );
-    }
-
-    #logo-outro-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 7;
-      display: none;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    #logo-outro-canvas.active {
-      display: block;
-    }
-
-    #scene-title-wrap {
-      position: absolute;
-      top: 0.72in;
-      left: 0;
-      right: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0 24px;
-      pointer-events: none;
-      text-align: center;
-    }
-
-    .scene-headline {
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #f8fafc;
-      letter-spacing: 0.2px;
-      opacity: 0;
-      transform: translateY(8px);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-    }
-
-    .scene-headline.animate-in {
-      animation: headlineEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes headlineEnter {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .title-prefix {
-      font-size: 0.9em;
-      font-weight: 700;
-      color: #f8fafc;
-      vertical-align: middle;
-    }
-
-    .hl-words {
-      position: relative;
-      display: inline-block;
-      font-size: 1em;
-      font-weight: 700;
-      padding: 1px 10px 2px;
-      margin-left: 4px;
-      z-index: 1;
-      color: #f8fafc;
-      vertical-align: middle;
-      text-shadow: none;
-    }
-
-    .hl-words::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 4px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-    }
-
-    .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
-    }
-
-    .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
-    }
-
-    @keyframes hlBarSweep {
-      0% { transform: scaleX(0); }
-      100% { transform: scaleX(1); }
-    }
-
-    @keyframes hlTextColor {
-      0%, 15% { color: #f8fafc; }
-      100% { color: var(--highlight-text); }
-    }
-
-    #voiceover-caption-wrap {
-      position: absolute;
-      bottom: 42px;
-      left: 16px;
-      right: 16px;
-      z-index: 10;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      pointer-events: none;
-    }
-
-    .vo-two-word-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 20px;
-      font-weight: 700;
-      background: rgba(9, 13, 22, 0.72);
-      padding: 6px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .vo-word-left {
-      display: inline-block;
-      color: #f8fafc;
-      padding: 2px;
-      opacity: 0;
-      transform: translateX(-10px) translateY(4px);
-      animation: voLeftSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes voLeftSlideIn {
-      from { opacity: 0; transform: translateX(-10px) translateY(4px); }
-      to { opacity: 1; transform: translateX(0) translateY(0); }
-    }
-
-    .vo-word-right {
-      position: relative;
-      display: inline-block;
-      color: #f8fafc;
-      padding: 2px 10px;
-      border-radius: 5px;
-      z-index: 1;
-      opacity: 0;
-      transform: translateY(5px);
-      animation:
-        voRightEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
-        voRightText 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
-    }
-
-    @keyframes voRightEnter {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .vo-word-right::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 5px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-      animation: hlBarSweep 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
-    }
-
-    @keyframes voRightText {
-      0%, 12% { color: #f8fafc; }
-      100% { color: var(--highlight-text); }
-    }
-
-    #callout-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 9;
-      pointer-events: none;
-    }
-
-    .callout-item {
-      position: absolute;
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .callout-item.visible {
-      opacity: 1;
-    }
-
-    .anchor-square {
-      position: absolute;
-      left: -6px;
-      top: -6px;
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--nano-cyan);
-      background: rgba(0, 240, 255, 0.38);
-      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.58);
-    }
-
-    .anchor-square::after {
-      content: '';
-      position: absolute;
-      inset: 2px;
-      background: #ffffff;
-      animation: pulseDot 0.85s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(0.7); opacity: 0.75; }
-      50% { transform: scale(1.25); opacity: 1; }
-    }
-
-    .leader-svg {
-      position: absolute;
-      left: 0;
-      top: -52px;
-      width: 68px;
-      height: 52px;
-      overflow: visible;
-      pointer-events: none;
-    }
-
-    .leader-line {
-      fill: none;
-      stroke: #e2e8f0;
-      stroke-width: 1.6;
-      stroke-dasharray: 130;
-      stroke-dashoffset: 130;
-      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .callout-item.visible .leader-line {
-      stroke-dashoffset: 0;
-    }
-
-    .callout-box {
-      position: relative;
-      margin-left: 56px;
-      margin-top: -70px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(203, 213, 225, 0.52);
-      padding: 7px 14px;
-      backdrop-filter: blur(8px);
-      white-space: nowrap;
-    }
-
-    .callout-box::before,
-    .callout-box::after {
-      content: '';
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-color: var(--nano-cyan);
-      border-style: solid;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
-      animation: cornerBracketBlink 0.7s infinite alternate ease-in-out;
-    }
-
-    .callout-box::before {
-      top: -4px;
-      right: -4px;
-      border-width: 2px 2px 0 0;
-    }
-
-    .callout-box::after {
-      bottom: -4px;
-      left: -4px;
-      border-width: 0 0 2px 2px;
-      animation-delay: 0.35s;
-    }
-
-    @keyframes cornerBracketBlink {
-      0% { opacity: 1; transform: scale(1.08); }
-      50% { opacity: 0.15; transform: scale(0.88); }
-      100% { opacity: 1; transform: scale(1.12); }
-    }
-
-    .callout-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: 0.3px;
-    }
-
-    body.is-paused .scene-headline.animate-in,
-    body.is-paused .scene-headline.animate-in .hl-words,
-    body.is-paused .scene-headline.animate-in .hl-words::before,
-    body.is-paused .vo-word-left,
-    body.is-paused .vo-word-right,
-    body.is-paused .vo-word-right::before,
-    body.is-paused .anchor-square::after,
-    body.is-paused .callout-box::before,
-    body.is-paused .callout-box::after {
-      animation-play-state: paused !important;
-    }
-  </style>
-</head>
-<body>
-  <div id="full-bg"></div>
-
-  <div id="reel-stage">
-    <div id="scene-hud">
-      <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/6</span>
-      <span>•</span>
-      <span id="hud-time-label" class="hud-time">20.0s</span>
-    </div>
-
-    <div id="scene-title-wrap"></div>
-    <div id="canvas-container"></div>
-
-    <div id="map-png-scene">
-      <div id="map-png-z-stage">
-        <canvas id="geo-google-map-canvas"></canvas>
-      </div>
-    </div>
-
-    <canvas id="logo-outro-canvas"></canvas>
-
-    <div id="callout-layer"></div>
-    <div id="voiceover-caption-wrap"></div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-
-  <script>
-    // ==================== অডিও সিস্টেম ====================
-    let audioCtx = null;
-    let isPaused = false;
-
-    function createSafeAudio(src, loop = false, volume = 0.3) {
-      try {
-        const a = new Audio(src);
-        a.loop = loop;
-        a.preload = 'auto';
-        a.volume = volume;
-        a.addEventListener('error', () => {});
-        return a;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    const bgMusicAudio = createSafeAudio('backgroundmusic.mp3', true, 0.22);
-    const pop3Audio = createSafeAudio('pop-3.mp3', false, 0.44);
-    const speedRullingAudio = createSafeAudio('speedrulling.mp3', false, 0.75);
-    const activeSoundClips = new Set();
-    let bgMusicStarted = false;
-    let synthTransitionTimer = null;
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended' && !isPaused) {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    function startBackgroundMusic() {
-      if (isPaused || !bgMusicAudio) return;
-      if (bgMusicStarted && !bgMusicAudio.paused) return;
-      try {
-        ensureAudio();
-        const playPromise = bgMusicAudio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise.then(() => { bgMusicStarted = true; }).catch(() => {});
-        } else {
-          bgMusicStarted = true;
-        }
-      } catch (e) {}
-    }
-
-    function playAudioFile(templateAudio, volume = 0.44, maxDurationMs = null) {
-      if (isPaused || !templateAudio) return null;
-      try {
-        ensureAudio();
-        const clip = templateAudio.cloneNode();
-        clip.volume = Math.max(0, Math.min(1, volume));
-        clip.addEventListener('error', () => activeSoundClips.delete(clip));
-        activeSoundClips.add(clip);
-        clip.addEventListener('ended', () => activeSoundClips.delete(clip));
-        const p = clip.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => activeSoundClips.delete(clip));
-        }
-        if (maxDurationMs && maxDurationMs > 0) {
-          setTimeout(() => {
-            try { clip.pause(); clip.currentTime = 0; } catch (e) {}
-            activeSoundClips.delete(clip);
-          }, maxDurationMs);
-        }
-        return clip;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function pauseAllAudio() {
-      try { if (bgMusicAudio && !bgMusicAudio.paused) bgMusicAudio.pause(); } catch (e) {}
-      activeSoundClips.forEach((clip) => {
-        try { if (!clip.paused) clip.pause(); } catch (e) {}
-      });
-    }
-
-    function resumeAllAudio() {
-      try {
-        if (bgMusicAudio && bgMusicStarted && bgMusicAudio.paused) {
-          bgMusicAudio.play().catch(() => {});
-        } else if (!bgMusicStarted) {
-          startBackgroundMusic();
-        }
-      } catch (e) {}
-      activeSoundClips.forEach((clip) => {
-        try { if (clip.paused && !clip.ended) clip.play().catch(() => {}); } catch (e) {}
-      });
-    }
-
-    let trackingStartSpeedSoundPlayed = false;
-    function resetTrackingSoundFlags() {
-      trackingStartSpeedSoundPlayed = false;
-    }
-    function playSpeedRulling1Sec() {
-      playAudioFile(speedRullingAudio, 0.75, 1000);
-    }
-    function playBadgePop3Sound(vol = 0.44) {
-      playAudioFile(pop3Audio, vol);
-    }
-
-    function playShortSceneTransitionSound(sceneIndex) {
-      if (isPaused || sceneIndex === 0) return;
-      ensureAudio();
-      if (!audioCtx) return;
-
-      if (synthTransitionTimer) {
-        clearTimeout(synthTransitionTimer);
-        synthTransitionTimer = null;
-      }
-
-      try {
-        const now = audioCtx.currentTime;
-        const maxSec = 0.55;
-        const baseFreq = 260 + (sceneIndex % 4) * 45;
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc1.type = 'sine';
-        osc2.type = 'triangle';
-
-        osc1.frequency.setValueAtTime(baseFreq, now);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, now + 0.28);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + maxSec);
-
-        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.4, now + 0.30);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + maxSec);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(750, now);
-        filter.frequency.exponentialRampToValueAtTime(1850, now + 0.25);
-        filter.frequency.exponentialRampToValueAtTime(520, now + maxSec);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + maxSec);
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + maxSec + 0.02);
-        osc2.stop(now + maxSec + 0.02);
-
-        synthTransitionTimer = setTimeout(() => {
-          try {
-            osc1.disconnect();
-            osc2.disconnect();
-            filter.disconnect();
-            gain.disconnect();
-          } catch (e) {}
-        }, 620);
-      } catch (e) {}
-    }
-
-    // ==================== প্রোফাইল ছবি (saroar01) ও ম্যাপ টাইল লোডার ====================
-    const profileImg = new Image();
-    let profileImgLoaded = false;
-    const profileSrcCandidates = [
-      'saroar01.jpg',
-      'saroar01.png',
-      'saroar01.jpeg',
-      'saroar01.webp',
-      'saroar01'
-    ];
-    let profileCandidateIdx = 0;
-
-    function tryLoadNextProfileImage() {
-      if (profileCandidateIdx >= profileSrcCandidates.length) return;
-      profileImg.src = profileSrcCandidates[profileCandidateIdx++];
-    }
-    profileImg.onload = () => { profileImgLoaded = true; };
-    profileImg.onerror = () => { tryLoadNextProfileImage(); };
-    tryLoadNextProfileImage();
-
-    const mapTileCache = new Map();
-    function getMapTile(z, x, y) {
-      const maxTile = Math.pow(2, z);
-      const wrappedX = ((x % maxTile) + maxTile) % maxTile;
-      if (y < 0 || y >= maxTile) return null;
-
-      const key = `${z}/${wrappedX}/${y}`;
-      if (mapTileCache.has(key)) return mapTileCache.get(key);
-
-      const entry = { img: new Image(), loaded: false, failed: false };
-      entry.img.crossOrigin = 'anonymous';
-      entry.img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
-      entry.img.onload = () => { entry.loaded = true; };
-      entry.img.onerror = () => { entry.failed = true; };
-      mapTileCache.set(key, entry);
-      return entry;
-    }
-
-    // ==================== চান্দিনা GeoJSON ও কাদুটি বাজার ====================
-    const CHANDINA_GEOJSON_FEATURE = {
-      "type": "Feature",
-      "id": "relation/14326820",
+"id": "relation/14326820",
       "properties": {
         "DIST_CODE": "19",
         "DIST_NAME": "Comilla",
@@ -752,8 +41,8 @@
         nextSceneIdx: 1,
         type: 'map_geo',
         partKey: null,
-        camPos: [3.6, 4.4, 3.8],
-        target: [0, 0.05, 0],
+        camPos: [4.8, 3.8, 4.8],
+        target: [0, 0.9, 0],
         lerpSpeed: 0.08,
         calloutLabel: '',
         headlinePrefix: 'চান্দিনা ও কাদুটি',
@@ -768,9 +57,9 @@
         nextSceneIdx: 2,
         type: '3d',
         partKey: 'uav',
-        camPos: [9.4, 7.6, 9.4],
-        target: [0, 0.4, 0],
-        lerpSpeed: 0.045,
+        camPos: [4.9, 3.8, 4.9],
+        target: [0, 1.1, 0],
+        lerpSpeed: 0.06,
         calloutLabel: 'UAV সার্ভে ড্রোন',
         headlinePrefix: 'এরিয়াল ইমেজারি:',
         headlineHighlight: 'UAV ড্রোন',
@@ -786,7 +75,7 @@
         partKey: 'mouza',
         camPos: [3.6, 4.4, 3.8],
         target: [0, 0.05, 0],
-        lerpSpeed: 0.05,
+        lerpSpeed: 0.055,
         calloutLabel: 'মৌজা : কাদুটি',
         headlinePrefix: 'ডিজিটাল জরিপ:',
         headlineHighlight: 'কাদুটি মৌজা',
@@ -802,7 +91,7 @@
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
-        lerpSpeed: 0.05,
+        lerpSpeed: 0.055,
         calloutLabel: '3D লেজার স্ক্যানার',
         headlinePrefix: 'হাই-প্রিসিশন',
         headlineHighlight: '3D লেজার স্ক্যানার',
@@ -816,9 +105,9 @@
         nextSceneIdx: 5,
         type: '3d',
         partKey: 'pointcloud',
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
-        lerpSpeed: 0.05,
+        camPos: [6.5, 5.6, 6.5],
+        target: [0, 0.35, 0],
+        lerpSpeed: 0.055,
         calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
         headlinePrefix: 'সম্পূর্ণ বিশ্লেষণে',
         headlineHighlight: '3D সাইট ডেটা',
@@ -832,8 +121,8 @@
         nextSceneIdx: 0,
         type: 'logo',
         partKey: null,
-        camPos: [9.0, 8.2, 9.0],
-        target: [0, 0.3, 0],
+        camPos: [6.5, 5.6, 6.5],
+        target: [0, 0.35, 0],
         lerpSpeed: 0.05,
         calloutLabel: '',
         headlinePrefix: 'ডিজিটাল প্রোফাইল:',
@@ -1085,7 +374,7 @@
             ctx.fillRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
           }
 
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+          ctx.strokeStyle = 'rgba(92, 229, 190, 0.14)';
           ctx.lineWidth = 1;
           ctx.strokeRect(drawX, drawY, scalePxPerTile, scalePxPerTile);
         }
@@ -1101,12 +390,12 @@
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.12)';
+        ctx.fillStyle = 'rgba(92, 229, 190, 0.12)';
         ctx.fill();
         ctx.setLineDash([10, 6]);
         ctx.lineDashOffset = -(globalTime * 30) % 16;
         ctx.lineWidth = 2.6;
-        ctx.strokeStyle = '#ffd24c';
+        ctx.strokeStyle = PALETTE.peach;
         ctx.stroke();
         ctx.restore();
       }
@@ -1120,7 +409,7 @@
       ctx.lineTo(targetPt.x, targetPt.y);
       ctx.setLineDash([8, 6]);
       ctx.lineDashOffset = -(globalTime * 42) % 14;
-      ctx.strokeStyle = '#ffd24c';
+      ctx.strokeStyle = PALETTE.peach;
       ctx.lineWidth = 2.4;
       ctx.stroke();
       ctx.restore();
@@ -1130,7 +419,7 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - wave) * 0.85})`;
+        ctx.strokeStyle = `rgba(92, 229, 190, ${(1 - wave) * 0.85})`;
         ctx.lineWidth = 2.2;
         ctx.stroke();
         ctx.restore();
@@ -1139,9 +428,9 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(chandinaPt.x, chandinaPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = PALETTE.mint;
       ctx.fill();
-      ctx.strokeStyle = '#ffd24c';
+      ctx.strokeStyle = PALETTE.peach;
       ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
@@ -1149,9 +438,9 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(targetPt.x, targetPt.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffd24c';
+      ctx.fillStyle = PALETTE.peach;
       ctx.fill();
-      ctx.strokeStyle = '#00f0ff';
+      ctx.strokeStyle = PALETTE.coral;
       ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
@@ -1177,11 +466,11 @@
       };
 
       if (sceneElapsed < tTrackEnd) {
-        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', '#34d399');
+        drawBadge(chandinaPt, 'চান্দিনা উপজেলা', PALETTE.mint);
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
       } else {
-        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, '#ffd24c');
+        drawBadge(targetPt, KADUTI_BAZAR_TARGET.titleBn, PALETTE.peach);
         setGeoSingleCalloutMode('kaduti');
         positionGeoCalloutExact(geoSingleCallout, targetPt);
       }
@@ -1190,7 +479,7 @@
     // ==================== সিন ২–৫: Three.js 3D জরিপ সিনগুলো ====================
     const threeScene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(3.6, 4.4, 3.8);
+    camera.position.set(4.9, 3.8, 4.9);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1202,14 +491,14 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.target.set(0, 0.05, 0);
+    controls.target.set(0, 1.1, 0);
 
     threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
     dirLight.position.set(7, 11, 6);
     dirLight.castShadow = true;
     threeScene.add(dirLight);
-    const rimLight = new THREE.PointLight(0x00f0ff, 1.35, 22);
+    const rimLight = new THREE.PointLight(0x5ce5be, 1.35, 22);
     rimLight.position.set(-4, 4, -4);
     threeScene.add(rimLight);
 
@@ -1222,13 +511,13 @@
     groundMesh.receiveShadow = true;
     plotGroup.add(groundMesh);
 
-    const gridHelper = new THREE.GridHelper(6.4, 16, 0x00f0ff, 0x1e3a5f);
+    const gridHelper = new THREE.GridHelper(6.4, 16, 0x5ce5be, 0x1e3a5f);
     gridHelper.position.y = 0.01;
     plotGroup.add(gridHelper);
 
     const borderMat = new THREE.MeshStandardMaterial({
-      color: 0xffd24c,
-      emissive: 0x553c00,
+      color: 0xf7af72,
+      emissive: 0x4a2c12,
       roughness: 0.4,
       metalness: 0.3
     });
@@ -1247,7 +536,7 @@
     });
 
     const mouzaGroup = new THREE.Group();
-    const plotColors = [0x0ea5e9, 0x14b8a6, 0xf59e0b, 0x6366f1];
+    const plotColors = [0x5ce5be, 0xf7af72, 0xff6b6b, 0x1877F2];
     const plotLayout = [
       [-1.5, -0.9, 1.8, 1.3, 0.14],
       [0.6, -0.9, 1.9, 1.3, 0.22],
@@ -1260,7 +549,7 @@
         new THREE.MeshStandardMaterial({
           color: plotColors[idx % plotColors.length],
           transparent: true,
-          opacity: 0.35,
+          opacity: 0.38,
           roughness: 0.35
         })
       );
@@ -1275,7 +564,7 @@
       new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
     );
     uavGroup.add(droneBody);
-    const armMat = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x005566 });
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x124d3d });
     [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az]) => {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
       arm.position.set(ax * 0.6, 0.02, az * 0.6);
@@ -1284,12 +573,13 @@
 
       const rotor = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16),
-        new THREE.MeshBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0.65 })
+        new THREE.MeshBasicMaterial({ color: 0xf7af72, transparent: true, opacity: 0.7 })
       );
       rotor.position.set(ax, 0.06, az);
       uavGroup.add(rotor);
     });
-    uavGroup.position.set(0, 3.3, 0);
+    uavGroup.scale.set(1.35, 1.35, 1.35);
+    uavGroup.position.set(0, 2.5, 0);
     threeScene.add(uavGroup);
 
     const scannerGroup = new THREE.Group();
@@ -1304,7 +594,7 @@
     }
     const scannerHead = new THREE.Mesh(
       new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
-      new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x004455, metalness: 0.5, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x124d3d, metalness: 0.5, roughness: 0.2 })
     );
     scannerHead.position.y = 1.0;
     scannerGroup.add(scannerHead);
@@ -1314,8 +604,9 @@
     const pointCount = 900;
     const positions = new Float32Array(pointCount * 3);
     const colors = new Float32Array(pointCount * 3);
-    const cCyan = new THREE.Color(0x00f0ff);
-    const cYellow = new THREE.Color(0xffd24c);
+    const cMint = new THREE.Color(0x5ce5be);
+    const cPeach = new THREE.Color(0xf7af72);
+    const cCoral = new THREE.Color(0xff6b6b);
     for (let i = 0; i < pointCount; i++) {
       const px = (Math.random() - 0.5) * 5.2;
       const pz = (Math.random() - 0.5) * 3.6;
@@ -1323,7 +614,7 @@
       positions[i * 3] = px;
       positions[i * 3 + 1] = py;
       positions[i * 3 + 2] = pz;
-      const mixC = cCyan.clone().lerp(cYellow, Math.min(1, py * 1.4));
+      const mixC = py > 0.42 ? cCoral.clone() : cMint.clone().lerp(cPeach, Math.min(1, py * 1.6));
       colors[i * 3] = mixC.r;
       colors[i * 3 + 1] = mixC.g;
       colors[i * 3 + 2] = mixC.b;
@@ -1333,7 +624,7 @@
     pointGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const pointCloud = new THREE.Points(
       pointGeo,
-      new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.9 })
+      new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.92 })
     );
     pointCloud.visible = false;
     threeScene.add(pointCloud);
@@ -1365,35 +656,58 @@
       calloutEl.classList.add('visible');
     }
 
-    // ==================== সিন ৬: Saroar Alam Saboj লোগো ও saroar01 প্রোফাইল ছবি ====================
-    function drawBadgeCard(ctx, cx, cy, wCard, hCard, accentColor, platformLabel, handleText, alpha) {
+    // ==================== সিন ৬: Saroar Alam Saboj লোগো, ব্যানার ও saroar01 প্রোফাইল ছবি ====================
+    function createSocialGradient(ctx, x0, y0, x1, y1, stops) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, stops[0]);
+      g.addColorStop(0.55, stops[1]);
+      g.addColorStop(1, stops[2]);
+      return g;
+    }
+
+    function drawSocialBannerCard(ctx, cx, cy, wCard, hCard, gradStops, accentBorder, platformMark, titleText, alpha) {
       if (alpha <= 0.01) return;
       ctx.save();
       ctx.globalAlpha = Math.min(1, alpha);
 
-      ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 1.8;
+      const left = cx - wCard / 2;
+      const top = cy - hCard / 2;
+      const bannerGrad = createSocialGradient(ctx, left, top, left + wCard, top + hCard, gradStops);
+
+      // ব্যানার কার্ড ব্যাকগ্রাউন্ড (#1877F2 → #125ec7 → #0b4394 অথবা #1DA1F2 → #1583c7 → #0d6399)
+      ctx.fillStyle = bannerGrad;
+      ctx.strokeStyle = accentBorder;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(cx - wCard / 2, cy - hCard / 2, wCard, hCard, 12);
+      ctx.roundRect(left, top, wCard, hCard, 12);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = accentColor;
+      // ডেকোরেটিভ অ্যাকসেন্ট লাইন (মিন্ট / পিচ / কোরাল)
+      ctx.fillStyle = accentBorder;
       ctx.beginPath();
-      ctx.arc(cx - wCard / 2 + 24, cy, 12, 0, Math.PI * 2);
+      ctx.roundRect(left + 10, top + 6, wCard - 20, 3, 2);
       ctx.fill();
 
-      ctx.fillStyle = '#060a12';
-      ctx.font = '700 13px "Hind Siliguri", sans-serif';
+      // লোগো সার্কেল আইকন
+      const iconX = left + 26;
+      const iconY = cy + 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(iconX, iconY, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = gradStops[1];
+      ctx.font = '700 14px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(platformLabel, cx - wCard / 2 + 24, cy + 1);
+      ctx.fillText(platformMark, iconX, iconY + 1);
 
-      ctx.fillStyle = '#f8fafc';
+      // টেক্সট লেবেল
+      ctx.fillStyle = '#ffffff';
       ctx.font = '700 15px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(handleText, cx - wCard / 2 + 46, cy + 1);
+      ctx.fillText(titleText, left + 47, cy + 1);
 
       ctx.restore();
     }
@@ -1402,8 +716,8 @@
       ctx.clearRect(0, 0, width, height);
 
       const grad = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
-      grad.addColorStop(0, '#10243e');
-      grad.addColorStop(0.6, '#08111f');
+      grad.addColorStop(0, '#10263e');
+      grad.addColorStop(0.55, '#091424');
       grad.addColorStop(1, '#05080f');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
@@ -1411,18 +725,22 @@
       const pop = Math.min(1, sceneElapsed / 0.65);
       const scale = 0.72 + 0.28 * (1 - Math.pow(1 - pop, 3));
       const centerX = width * 0.5;
-      const centerY = height * 0.37;
+      const centerY = height * 0.36;
       const radius = 58;
+
+      const accentRings = [PALETTE.mint, PALETTE.peach, PALETTE.coral];
 
       ctx.save();
       ctx.translate(centerX, centerY);
       for (let i = 1; i <= 3; i++) {
         ctx.beginPath();
-        ctx.arc(0, 0, radius + i * 26 + Math.sin(globalTime * 2 + i) * 3, 0, Math.PI * 2);
-        ctx.strokeStyle = i === 1 ? 'rgba(255, 210, 76, 0.35)' : 'rgba(0, 240, 255, 0.16)';
-        ctx.lineWidth = 1.5;
+        ctx.arc(0, 0, radius + i * 24 + Math.sin(globalTime * 2 + i) * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = accentRings[i - 1];
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
+      ctx.globalAlpha = 1;
 
       ctx.scale(scale, scale);
 
@@ -1439,9 +757,9 @@
         const sy = (ih - sSize) / 2;
         ctx.drawImage(profileImg, sx, sy, sSize, sSize, -radius, -radius, radius * 2, radius * 2);
       } else {
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+        ctx.fillStyle = createSocialGradient(ctx, -radius, -radius, radius, radius, PALETTE.fbStops);
         ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-        ctx.fillStyle = '#ffd24c';
+        ctx.fillStyle = PALETTE.mint;
         ctx.font = '700 28px "Hind Siliguri", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1451,8 +769,8 @@
 
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffd24c';
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = PALETTE.mint;
       ctx.stroke();
       ctx.restore();
 
@@ -1460,20 +778,54 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f8fafc';
       ctx.font = '700 32px "Hind Siliguri", sans-serif';
-      ctx.fillText('Saroar Alam Saboj', centerX, height * 0.53);
+      ctx.fillText('Saroar Alam Saboj', centerX, height * 0.52);
 
-      ctx.fillStyle = '#00f0ff';
+      ctx.fillStyle = PALETTE.peach;
       ctx.font = '600 17px "Hind Siliguri", sans-serif';
-      ctx.fillText('গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার', centerX, height * 0.585);
+      ctx.fillText('গ্রাফিক্স ডিজাইনার • ভিডিও এডিটর • ওয়েব ডেভেলপার • ল্যান্ড সার্ভেয়ার', centerX, height * 0.575);
+
+      // ছোট অ্যাকসেন্ট ডট ইন্ডিকেটর (মিন্ট, পিচ, কোরাল)
+      const dots = [PALETTE.mint, PALETTE.peach, PALETTE.coral];
+      dots.forEach((col, idx) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(centerX - 24 + idx * 24, height * 0.615, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
       ctx.restore();
 
-      const fbAlpha = Math.max(0, Math.min(1, (sceneElapsed - 1.2) / 0.7));
-      const twAlpha = Math.max(0, Math.min(1, (sceneElapsed - 2.4) / 0.7));
-      const cardY = height * 0.68;
-      const offsetX = Math.min(155, width * 0.19);
+      const fbAlpha = Math.max(0, Math.min(1, (sceneElapsed - 1.1) / 0.7));
+      const twAlpha = Math.max(0, Math.min(1, (sceneElapsed - 2.2) / 0.7));
+      const cardY = height * 0.69;
+      const offsetX = Math.min(162, width * 0.2);
 
-      drawBadgeCard(ctx, centerX - offsetX, cardY, 210, 44, '#38bdf8', 'f', 'Facebook • Saboj', fbAlpha);
-      drawBadgeCard(ctx, centerX + offsetX, cardY, 210, 44, '#ffd24c', '𝕏', 'Twitter • SaroarSaboj', twAlpha);
+      // ফেসবুক ব্যানার ও লোগো কালার (#1877F2 → #125ec7 → #0b4394) + মিন্ট অ্যাকসেন্ট
+      drawSocialBannerCard(
+        ctx,
+        centerX - offsetX,
+        cardY,
+        220,
+        46,
+        PALETTE.fbStops,
+        PALETTE.mint,
+        'f',
+        'Facebook • Saboj',
+        fbAlpha
+      );
+
+      // টুইটার ব্যানার ও লোগো কালার (#1DA1F2 → #1583c7 → #0d6399) + কোরাল অ্যাকসেন্ট
+      drawSocialBannerCard(
+        ctx,
+        centerX + offsetX,
+        cardY,
+        220,
+        46,
+        PALETTE.twStops,
+        PALETTE.coral,
+        '𝕏',
+        'Twitter • SaroarSaboj',
+        twAlpha
+      );
     }
 
     function renderSceneTitle(scene) {
@@ -1520,7 +872,7 @@
         logoCanvas.classList.add('active');
         calloutEl.classList.remove('visible');
         setGeoSingleCalloutMode('');
-        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10243e 0%, #060a12 78%)';
+        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10263e 0%, #060a12 78%)';
       } else {
         mapPngScene.classList.remove('active');
         logoCanvas.classList.remove('active');
@@ -1612,9 +964,9 @@
           controls.target.lerp(desiredTarget, scene.lerpSpeed);
 
           if (uavGroup.visible) {
-            uavGroup.position.x = Math.cos(globalTime * 0.9) * 1.4;
-            uavGroup.position.z = Math.sin(globalTime * 0.9) * 1.1;
-            uavGroup.position.y = 3.2 + Math.sin(globalTime * 2.2) * 0.14;
+            uavGroup.position.x = Math.cos(globalTime * 0.9) * 1.1;
+            uavGroup.position.z = Math.sin(globalTime * 0.9) * 0.85;
+            uavGroup.position.y = 2.4 + Math.sin(globalTime * 2.2) * 0.14;
             uavGroup.rotation.y = -globalTime * 0.9;
           }
           if (scannerGroup.visible) {
