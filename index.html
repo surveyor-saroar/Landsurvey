@@ -227,29 +227,29 @@
       display: block;
     }
 
-    /* ==================== এক লাইনে ডাইনামিক বাংলা হেডলাইন (শেষের ২ শব্দে ইয়োলো হাইলাইট বার সুইপ) ==================== */
+    /* ==================== এক লাইনে ডাইনামিক বাংলা টাইটেল: ১ম অংশ ছোট, ২য় ইয়োলো হাইলাইট অংশ বড় ==================== */
     #scene-title-wrap {
       position: absolute;
-      top: 0.85in;
+      top: 1in;
       left: 0;
       right: 0;
       z-index: 12;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 0 18px;
+      padding: 0 14px;
       pointer-events: none;
       text-align: center;
     }
 
     .scene-headline {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: center;
       flex-wrap: nowrap;
       white-space: nowrap;
       max-width: 96vw;
-      font-size: clamp(16px, 2.2vw, 24px);
+      font-size: clamp(16px, 2.2vw, 23px);
       font-weight: 700;
       line-height: 1.32;
       color: #f8fafc;
@@ -268,27 +268,27 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* প্রথম অংশ তুলনামূলক ছোট */
     .title-prefix {
-      font-size: 0.94em;
-      font-weight: 700;
-      color: #f8fafc;
-      vertical-align: middle;
-      background: rgba(9, 13, 22, 0.65);
+      font-size: 0.80em;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(9, 13, 22, 0.68);
       padding: 2px 8px;
       border-radius: 5px;
       white-space: nowrap;
     }
 
+    /* দ্বিতীয় অংশ (ইয়োলো হাইলাইট বার সুইপ) একটু বড় সাইজে */
     .hl-words {
       position: relative;
       display: inline-block;
-      font-size: 1em;
+      font-size: 1.18em;
       font-weight: 700;
-      padding: 2px 11px 3px;
-      margin-left: 5px;
+      padding: 2px 12px 3px;
+      margin-left: 6px;
       z-index: 1;
       color: #f8fafc;
-      vertical-align: middle;
       text-shadow: none;
       white-space: nowrap;
     }
@@ -323,7 +323,7 @@
       100% { color: var(--highlight-text); }
     }
 
-    /* ==================== ২-শব্দের ভয়েসওভার ক্যাপশন (স্লাইড-ইন ও হাইলাইট সুইপ) ==================== */
+    /* ==================== ২-শব্দের ভয়েসওভার ক্যাপশন ==================== */
     #voiceover-caption-wrap {
       position: absolute;
       bottom: 0.72in;
@@ -399,7 +399,7 @@
       100% { color: var(--highlight-text); }
     }
 
-    /* ==================== কলআউট ==================== */
+    /* ==================== ভেতরে গ্রে কালারের পরিচ্ছন্ন কলআউট বক্স ==================== */
     #callout-layer {
       position: absolute;
       inset: 0;
@@ -471,8 +471,8 @@
       position: relative;
       margin-left: 56px;
       margin-top: -70px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(51, 65, 85, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.55);
       padding: 7px 14px;
       backdrop-filter: blur(8px);
       white-space: nowrap;
@@ -512,7 +512,7 @@
     .callout-title {
       font-size: 14.5px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #f1f5f9;
       letter-spacing: 0.3px;
     }
 
@@ -864,15 +864,14 @@
       lat: 23.4060625
     };
 
-    // প্রথম সিনের মুভমেন্ট ও ট্র্যাকিং টাইমলাইন (২০.০ সেকেন্ড)
     const FIRST_SCENE_DURATION_SEC = 20.0;
     const FIRST_SCENE_ZOOM_IN_SOUND_SEC = 0.05;
     const FIRST_SCENE_TRACK_START_SEC = 6.5;
     const FIRST_SCENE_TRACK_END_SEC = 11.6;
     const FIRST_SCENE_UNZOOM_START_SEC = 17.8;
 
-    // সিন ৭ টাইমিং (মোট ১২.০ সেকেন্ড)
-    const LOGO_SCENE_DURATION_SEC = 12.0;
+    // সিন ৭ টাইমিং (ফলো বাটন ছাড়া, ৮.১০ সেকেন্ডে ড্রপ-ডাউন বাউন্স করে ১ম সিনে ফিরে যাবে)
+    const LOGO_SCENE_DURATION_SEC = 10.5;
     const LOGO_PHOTO_START_SEC = 0.20;
     const LOGO_FB_START_SEC = 0.72;
     const LOGO_TW_START_SEC = 1.18;
@@ -880,12 +879,10 @@
     const LOGO_CARD2_START_SEC = 2.02;
     const LOGO_CARD3_START_SEC = 2.39;
     const LOGO_TOUCH_START_SEC = 2.85;
-    const LOGO_TOUCH_END_SEC = 4.35;
-    const LOGO_FOLLOW_SHOW_SEC = 4.48;
-    const LOGO_FOLLOW_CLICK_SEC = 5.10;
-    const LOGO_BOUNCE_DOWN_START_SEC = 8.10;
+    const LOGO_TOUCH_END_SEC = 4.45;
+    const LOGO_BOUNCE_DOWN_START_SEC = 7.40;
 
-    // ==================== SCENES (এক লাইনে হেডলাইন, শেষের ২ শব্দ হাইলাইট হবে) ====================
+    // ==================== SCENES ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
@@ -1264,7 +1261,7 @@
         const cY = elbowY - cH - 6;
 
         geoMapCtx.globalAlpha = cardAlpha;
-        geoMapCtx.fillStyle = 'rgba(9, 13, 22, 0.92)';
+        geoMapCtx.fillStyle = 'rgba(51, 65, 85, 0.92)';
         geoMapCtx.strokeStyle = isLockedOnKaduti ? '#ffd24c' : '#22d3ee';
         geoMapCtx.lineWidth = 1.6;
         geoMapCtx.beginPath();
@@ -1343,6 +1340,7 @@
     }
     surveyGroup.add(squareGrid);
 
+    // ছোট ছোট জমিন ও প্লট নম্বর (120 থেকে শুরু, কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা 120–143 প্লট নম্বর ও হালকা বিভাজন লাইন)
     function createMouzaTexture() {
       const c = document.createElement('canvas');
       c.width = 1024;
@@ -1351,45 +1349,50 @@
       ctx.fillStyle = '#0d1b2a';
       ctx.fillRect(0, 0, 1024, 1024);
 
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.24)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.lineWidth = 1.5;
       for (let i = 0; i <= 1024; i += 64) {
         ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
       }
 
-      const plotCols = 5;
+      // ৬ কলাম × ৪ সারি = ২৪টি ছোট ছোট সমতল জমির প্লট (120 থেকে 143)
+      const plotCols = 6;
       const plotRows = 4;
-      const cellW = 740 / plotCols;
-      const cellH = 580 / plotRows;
-      const startX = 142;
-      const startY = 222;
+      const cellW = 820 / plotCols;
+      const cellH = 620 / plotRows;
+      const startX = 102;
+      const startY = 210;
       let plotNo = 120;
 
       for (let r = 0; r < plotRows; r++) {
         for (let col = 0; col < plotCols; col++) {
           const px = startX + col * cellW;
           const py = startY + r * cellH;
-          ctx.fillStyle = (r + col) % 2 === 0 ? 'rgba(34, 211, 238, 0.08)' : 'rgba(92, 229, 190, 0.07)';
-          ctx.fillRect(px + 2, py + 2, cellW - 4, cellH - 4);
-          ctx.strokeStyle = '#5ce5be';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(px + 2, py + 2, cellW - 4, cellH - 4);
 
-          const labelText = plotNo >= 139 ? `দাগ ${plotNo}–৫০০…` : `দাগ ${plotNo}`;
-          plotNo++;
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 20px "Hind Siliguri", sans-serif';
+          // সমতল প্লটের হালকা রঙ ও মাঝখানের হালকা বিভাজন লাইন
+          ctx.fillStyle = (r + col) % 2 === 0 ? 'rgba(34, 211, 238, 0.06)' : 'rgba(92, 229, 190, 0.05)';
+          ctx.fillRect(px, py, cellW, cellH);
+
+          ctx.strokeStyle = 'rgba(92, 229, 190, 0.42)';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(px, py, cellW, cellH);
+
+          // কার্ড ছাড়া সরাসরি প্লটের সাথে মিশে থাকা নম্বর (120–143)
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+          ctx.font = '700 24px "Hind Siliguri", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(labelText, px + cellW * 0.5, py + cellH * 0.56);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${plotNo}`, px + cellW * 0.5, py + cellH * 0.5);
+          plotNo++;
         }
       }
 
       ctx.save();
-      ctx.fillStyle = 'rgba(247, 175, 114, 0.58)';
-      ctx.font = '700 46px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(247, 175, 114, 0.62)';
+      ctx.font = '700 42px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('মৌজা : কাদুটি (১২০–৫০০…)', 512, 128);
+      ctx.fillText('মৌজা : কাদুটি (দাগ ১২০–১৪৩)', 512, 124);
       ctx.restore();
 
       const tex = new THREE.CanvasTexture(c);
@@ -1504,6 +1507,7 @@
     cameraLens.position.set(0, -0.11, 0.22);
     droneGroup.add(cameraLens);
 
+    // প্রতিটি রোটার আর্মের মাথায় সেন্টার হাব ও একাধিক ৩ডি ব্লেডসহ স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
     const rotors = [];
     const armOffsets = [
       [-0.56, 0.04, -0.46],
@@ -1528,13 +1532,39 @@
       motorCap.position.set(ax, ay + 0.02, az);
       droneGroup.add(motorCap);
 
-      const blade = new THREE.Mesh(
-        new THREE.BoxGeometry(0.48, 0.015, 0.045),
-        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.45 })
+      // সেন্টার হাব ও ৩টি ৩ডি ব্লেডসহ প্রপেলার অ্যাসেম্বলি
+      const propellerAssembly = new THREE.Group();
+      propellerAssembly.position.set(ax, ay + 0.058, az);
+
+      const centerHub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.045, 0.035, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.2 })
       );
-      blade.position.set(ax, ay + 0.055, az);
-      droneGroup.add(blade);
-      rotors.push(blade);
+      propellerAssembly.add(centerHub);
+
+      const bladeCount = 3;
+      for (let bIdx = 0; bIdx < bladeCount; bIdx++) {
+        const bladePivot = new THREE.Group();
+        bladePivot.rotation.y = (bIdx * Math.PI * 2) / bladeCount;
+
+        const bladeMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.01, 0.042),
+          new THREE.MeshStandardMaterial({
+            color: 0x22d3ee,
+            emissive: 0x22d3ee,
+            emissiveIntensity: 0.5,
+            metalness: 0.4,
+            roughness: 0.25
+          })
+        );
+        bladeMesh.position.set(0.13, 0, 0);
+        bladeMesh.rotation.x = 0.22; // অ্যারোডাইনামিক পিচ অ্যাঙ্গেল
+        bladePivot.add(bladeMesh);
+        propellerAssembly.add(bladePivot);
+      }
+
+      droneGroup.add(propellerAssembly);
+      rotors.push(propellerAssembly);
     });
 
     const scanCone = new THREE.Mesh(
@@ -1550,19 +1580,13 @@
     scanCone.position.set(0, -1.1, 0);
     droneGroup.add(scanCone);
 
+    // একক 3D লেজার স্ক্যানার (উপরেরটি রাখা হয়েছে, নিচের বাড়তি স্ক্যানার ও নিচের লাঠি/পা বাদ দেওয়া হয়েছে)
     const scannerGroup = new THREE.Group();
-    scannerGroup.position.set(-1.35, 0, -1.05);
+    scannerGroup.position.set(-1.35, 0.42, -1.05);
     surveyGroup.add(scannerGroup);
 
-    const scannerBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.2, 0.12, 24),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
-    );
-    scannerBase.position.set(0, 0.22, 0);
-    scannerGroup.add(scannerBase);
-
     const scannerHead = new THREE.Group();
-    scannerHead.position.set(0, 0.44, 0);
+    scannerHead.position.set(0, 0.2, 0);
     scannerGroup.add(scannerHead);
 
     const scannerBodyMesh = new THREE.Mesh(
@@ -1590,7 +1614,7 @@
       new THREE.SpriteMaterial({ map: createScannerSvgTexture(), transparent: true, opacity: 0.96 })
     );
     scannerSvgSprite.scale.set(0.95, 0.95, 1);
-    scannerSvgSprite.position.set(0, 1.05, 0);
+    scannerSvgSprite.position.set(0, 0.82, 0);
     scannerGroup.add(scannerSvgSprite);
 
     const pointCount = 900;
@@ -1631,8 +1655,9 @@
       const moveFactor = isScene2To6 ? 1.0 : 0.35;
       const t = elapsedSec * (0.95 + currentSceneIdx * 0.16);
 
-      rotors.forEach((b, idx) => {
-        b.rotation.y += dt * (idx % 2 === 0 ? 40 : -40);
+      // ফ্রেম-রেট অনুযায়ী স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান
+      rotors.forEach((propeller, idx) => {
+        propeller.rotation.y += dt * (idx % 2 === 0 ? 46 : -46);
       });
 
       droneGroup.position.x = Math.cos(t) * (1.35 * moveFactor);
@@ -1658,12 +1683,10 @@
       renderer.render(scene, camera);
     }
 
-    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো, ভায়োলেট-টিল ফ্লো, ১ ইঞ্চি (96px) আপলিফটে ছবির মুভমেন্ট ও পাখির ঝাঁক ====================
-    let followClickedPlayed = false;
+    // ==================== ৩. সপ্তম সিন: Saroar Alam Saboj লোগো (ফলো বাটন ছাড়া, ঘূর্ণায়মান ২ স্তরের স্ট্রোক রিং ও ড্রপ-ডাউন বাউন্স) ====================
     let bounceDownWhooshPlayed = false;
     let touchedItemFlags = [false, false, false, false, false, false];
 
-    // আগের পাখির ঝাঁকের অ্যানিমেশন প্যারামিটার
     const OUTRO_BIRDS = Array.from({ length: 12 }, (_, idx) => ({
       seed: idx * 1.15,
       speed: 0.78 + (idx % 3) * 0.18,
@@ -1673,7 +1696,6 @@
     }));
 
     function resetLogoOutroFlags() {
-      followClickedPlayed = false;
       bounceDownWhooshPlayed = false;
       touchedItemFlags = [false, false, false, false, false, false];
     }
@@ -1692,7 +1714,6 @@
       }
     }
 
-    // ভায়োলেট-টিল গ্রেডিয়েন্ট ফ্লো ব্যাকগ্রাউন্ড
     function drawVioletTealGradientFlow(ctx, w, h, elapsedSec) {
       const flowX1 = w * (0.22 + 0.24 * Math.sin(elapsedSec * 0.95));
       const flowY1 = h * (0.25 + 0.20 * Math.cos(elapsedSec * 0.75));
@@ -1743,7 +1764,6 @@
       ctx.restore();
     }
 
-    // আগের পাখির ঝাঁকের অ্যানিমেশন
     function drawAnimatedBirdFlock(ctx, w, baseCenterY, elapsedSec, alpha) {
       if (alpha <= 0.01) return;
       ctx.save();
@@ -1770,7 +1790,7 @@
       ctx.restore();
     }
 
-    // প্রোফাইল ছবিতে মসৃণ ফ্লোটিং, দোল ও স্কেল মুভমেন্ট
+    // ছবির চারপাশে ঘূর্ণায়মান ছোট দুই স্তরের স্ট্রোক লাইনসহ প্রোফাইল ছবি
     function drawCircularPhoto(ctx, x, y, r, fallbackText = 'SAS', elapsedSec = 0, enableMotion = false) {
       ctx.save();
       let drawX = x;
@@ -1782,10 +1802,36 @@
         drawX = x + Math.sin(elapsedSec * 2.2) * 8;
         drawY = y + Math.cos(elapsedSec * 2.8) * 5;
         drawR = r * (1 + Math.sin(elapsedSec * 3.1) * 0.045);
-        tiltAngle = Math.sin(elapsedSec * 2.0) * 0.07;
+        tiltAngle = Math.sin(elapsedSec * 2.0) * 0.06;
       }
 
       ctx.translate(drawX, drawY);
+
+      // ছবির চারপাশে ঘূর্ণায়মান ছোট দুই স্তরের স্ট্রোক লাইন (Inner & Outer Rotating Stroke Rings)
+      if (enableMotion) {
+        // প্রথম স্তর (Inner rotating dashed stroke ring)
+        ctx.save();
+        ctx.rotate(elapsedSec * 1.65);
+        ctx.beginPath();
+        ctx.arc(0, 0, drawR + 7.5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([7, 5, 2, 5]);
+        ctx.stroke();
+        ctx.restore();
+
+        // দ্বিতীয় স্তর (Outer counter-rotating dashed stroke ring)
+        ctx.save();
+        ctx.rotate(-elapsedSec * 1.25);
+        ctx.beginPath();
+        ctx.arc(0, 0, drawR + 13.5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffd24c';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([10, 7, 3, 7]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.rotate(tiltAngle);
 
       const grad = ctx.createLinearGradient(-drawR, -drawR, drawR, drawR);
@@ -1794,7 +1840,7 @@
       grad.addColorStop(1, '#ffd24c');
 
       ctx.beginPath();
-      ctx.arc(0, 0, drawR + 3.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, drawR + 3.2, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
 
@@ -1926,14 +1972,6 @@
       const s = scale * (clicking ? 0.85 : 1.0);
       ctx.scale(s, s);
 
-      if (clicking) {
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 210, 76, 0.92)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(0, 24);
@@ -1963,11 +2001,11 @@
       drawVioletTealGradientFlow(logoOutroCtx, w, h, elapsedSec);
       drawSquareGraphGrid(logoOutroCtx, w, h);
 
-      // ১ ইঞ্চি (96px) আপলিফট অফসেট
       const UPLIFT_PX = 96;
       const cx = w * 0.5;
       const cy = h * 0.5 - UPLIFT_PX;
 
+      // নির্ধারিত সময় শেষ হওয়ার পর ড্রপ-ডাউন বাউন্স করে প্রথম এনিমেশনে চলে যাওয়া
       const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_DOWN_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_DOWN_START_SEC));
       let bounceDownY = 0;
       let bounceExitAlpha = 1;
@@ -1978,33 +2016,28 @@
         }
         if (bounceT < 0.24) {
           const upP = bounceT / 0.24;
-          bounceDownY = -36 * Math.sin(upP * Math.PI * 0.5);
+          bounceDownY = -38 * Math.sin(upP * Math.PI * 0.5);
         } else {
           const downP = (bounceT - 0.24) / 0.76;
-          bounceDownY = -36 + (h * 0.92 + 36) * (downP * downP);
+          bounceDownY = -38 + (h * 0.92 + 38) * (downP * downP);
           bounceExitAlpha = 1 - smoothstep(0.55, 1.0, downP);
         }
       }
 
       drawAnimatedBirdFlock(logoOutroCtx, w, cy + bounceDownY, elapsedSec, bounceExitAlpha);
 
-      const dimAfterTouchP = smoothstep(LOGO_TOUCH_END_SEC - 0.12, LOGO_TOUCH_END_SEC + 0.12, elapsedSec);
-      const dimDuringFollowP = smoothstep(LOGO_FOLLOW_SHOW_SEC - 0.10, LOGO_FOLLOW_SHOW_SEC + 0.15, elapsedSec);
-      const itemsOpacityAfterTouch = (1 - 0.25 * dimAfterTouchP) * (1 - (1/3) * dimDuringFollowP);
-      const lowerWaitDropY = 22 * dimAfterTouchP;
-
       const maxWidthRef = Math.min(420, w * 0.85);
       const cardH = 44;
 
-      const photoCenter = { x: cx, y: cy - 86 + lowerWaitDropY + bounceDownY };
-      const fbCenter = { x: cx - 102, y: cy - 20 + lowerWaitDropY + bounceDownY };
-      const twCenter = { x: cx - 102, y: cy + 30 + lowerWaitDropY + bounceDownY };
+      const photoCenter = { x: cx, y: cy - 82 + bounceDownY };
+      const fbCenter = { x: cx - 102, y: cy - 12 + bounceDownY };
+      const twCenter = { x: cx - 102, y: cy + 38 + bounceDownY };
 
       const cardSpecs = [
         {
           start: LOGO_CARD1_START_SEC,
           w: maxWidthRef * 0.80,
-          y: cy + 72 + lowerWaitDropY + bounceDownY,
+          y: cy + 80 + bounceDownY,
           label: 'Graphics Designer',
           accent: '#a78bfa',
           hasPhoto: true
@@ -2012,7 +2045,7 @@
         {
           start: LOGO_CARD2_START_SEC,
           w: maxWidthRef * 0.75,
-          y: cy + 124 + lowerWaitDropY + bounceDownY,
+          y: cy + 132 + bounceDownY,
           label: 'Web developer',
           accent: '#2dd4bf',
           hasPhoto: false
@@ -2020,7 +2053,7 @@
         {
           start: LOGO_CARD3_START_SEC,
           w: maxWidthRef * 0.70,
-          y: cy + 176 + lowerWaitDropY + bounceDownY,
+          y: cy + 184 + bounceDownY,
           label: 'Land Surveyor',
           accent: '#ffd24c',
           hasPhoto: false
@@ -2037,8 +2070,8 @@
       ];
 
       let activeTouchIdx = -1;
-      let cursorX = cx + 150;
-      let cursorY = cy - 140;
+      let cursorX = waypoints[waypoints.length - 1].x;
+      let cursorY = waypoints[waypoints.length - 1].y;
 
       if (elapsedSec >= LOGO_TOUCH_START_SEC && elapsedSec <= LOGO_TOUCH_END_SEC) {
         const touchProgress = clamp01((elapsedSec - LOGO_TOUCH_START_SEC) / (LOGO_TOUCH_END_SEC - LOGO_TOUCH_START_SEC));
@@ -2062,7 +2095,7 @@
         const isTouched = activeTouchIdx === 0;
         const r = 46 * photoZoom * (isTouched ? 1.08 : 1);
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(photoP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(photoP * 1.4) * bounceExitAlpha;
         drawCircularPhoto(logoOutroCtx, photoCenter.x, photoCenter.y, r, 'SAS', elapsedSec, true);
         logoOutroCtx.restore();
       }
@@ -2073,7 +2106,7 @@
       if (elapsedSec >= LOGO_FB_START_SEC) {
         const isTouched = activeTouchIdx === 1;
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(fbP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(fbP * 1.4) * bounceExitAlpha;
         drawFacebookBannerBadge(
           logoOutroCtx,
           fbCenter.x,
@@ -2091,7 +2124,7 @@
       if (elapsedSec >= LOGO_TW_START_SEC) {
         const isTouched = activeTouchIdx === 2;
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = clamp01(twP * 1.4) * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = clamp01(twP * 1.4) * bounceExitAlpha;
         drawTwitterBirdBannerBadge(
           logoOutroCtx,
           twCenter.x,
@@ -2111,7 +2144,7 @@
         const isTouched = activeTouchIdx === soundSlot;
 
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = p * itemsOpacityAfterTouch * bounceExitAlpha;
+        logoOutroCtx.globalAlpha = p * bounceExitAlpha;
         const cw = c.w * popScale * (isTouched ? 1.04 : 1);
         const ch = cardH * popScale;
         const bx = cx - cw * 0.5;
@@ -2143,70 +2176,16 @@
         logoOutroCtx.restore();
       });
 
-      const followShowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_SHOW_SEC + 0.32, elapsedSec);
-      const followZoom = 0.25 + 0.75 * easeOutBack(followShowP);
-      const isFollowClicked = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
-      const isClickingFollow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC && elapsedSec <= LOGO_FOLLOW_CLICK_SEC + 0.42;
-
-      if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickedPlayed) {
-        followClickedPlayed = true;
-        playBadgePop3Sound(0.78);
-      }
-
-      const followBtnW = 204;
-      const followBtnH = 50;
-      const followBtnX = cx - followBtnW * 0.5;
-      const followBtnY = (h * 0.5) - followBtnH * 0.5 - 24 + bounceDownY;
-
-      if (followShowP > 0.01) {
+      if (elapsedSec >= LOGO_TOUCH_START_SEC && elapsedSec <= LOGO_TOUCH_END_SEC + 0.35 && bounceExitAlpha > 0.05) {
+        const cursorFade = 1 - smoothstep(LOGO_TOUCH_END_SEC, LOGO_TOUCH_END_SEC + 0.35, elapsedSec);
         logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = followShowP * bounceExitAlpha;
-        const btnScale = Math.max(0.01, followZoom) * (isClickingFollow ? 0.92 : 1.0);
-        const riseFromCenter = (1 - followShowP) * 32;
-        logoOutroCtx.translate(cx, followBtnY + followBtnH * 0.5 + riseFromCenter);
-        logoOutroCtx.scale(btnScale, btnScale);
-        logoOutroCtx.translate(-cx, -(followBtnY + followBtnH * 0.5 + riseFromCenter));
-
-        logoOutroCtx.shadowColor = 'rgba(45, 212, 191, 0.7)';
-        logoOutroCtx.shadowBlur = 24;
-        logoOutroCtx.fillStyle = isFollowClicked ? '#5ce5be' : '#ffd24c';
-        logoOutroCtx.beginPath();
-        logoOutroCtx.roundRect(followBtnX, followBtnY, followBtnW, followBtnH, 999);
-        logoOutroCtx.fill();
-
-        logoOutroCtx.lineWidth = 2;
-        logoOutroCtx.strokeStyle = '#ffffff';
-        logoOutroCtx.stroke();
-
-        logoOutroCtx.shadowBlur = 0;
-        logoOutroCtx.fillStyle = '#090d16';
-        logoOutroCtx.font = '700 17px "Hind Siliguri", sans-serif';
-        logoOutroCtx.textAlign = 'center';
-        logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText(
-          isFollowClicked ? 'Follow  ✓' : 'Follow',
-          cx,
-          followBtnY + followBtnH * 0.5 + 1
-        );
-        logoOutroCtx.restore();
-      }
-
-      if (elapsedSec > LOGO_TOUCH_END_SEC) {
-        const lastWp = waypoints[waypoints.length - 1];
-        const moveToFollowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_CLICK_SEC, elapsedSec);
-        cursorX = lastWp.x + (cx + 16 - lastWp.x) * moveToFollowP;
-        cursorY = lastWp.y + (followBtnY + followBtnH * 0.55 - lastWp.y) * moveToFollowP;
-      }
-
-      if (elapsedSec >= LOGO_TOUCH_START_SEC && bounceExitAlpha > 0.05) {
-        logoOutroCtx.save();
-        logoOutroCtx.globalAlpha = bounceExitAlpha;
-        drawCursorPointer(logoOutroCtx, cursorX, cursorY, 1.05, isClickingFollow);
+        logoOutroCtx.globalAlpha = cursorFade * bounceExitAlpha;
+        drawCursorPointer(logoOutroCtx, cursorX, cursorY, 1.05, false);
         logoOutroCtx.restore();
       }
     }
 
-    // ==================== ৪. এক লাইনে হেডলাইন (শেষের ২ শব্দে ইয়োলো হাইলাইট বার সুইপ) ও ২-শব্দের ক্যাপশন ====================
+    // ==================== ৪. এক লাইনে হেডলাইন (১ম অংশ ছোট, ২য় ইয়োলো হাইলাইট অংশ বড়) ও ২-শব্দের ক্যাপশন ====================
     function renderSceneHeadline(sceneObj) {
       if (!sceneTitleWrap) return;
       if (!sceneObj.headlineText) {
@@ -2400,4 +2379,4 @@
     requestAnimationFrame(animate);
   </script>
 </body>
-</html
+</html>
