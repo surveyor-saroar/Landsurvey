@@ -68,6 +68,7 @@
       100% { transform: scale(1); }
     }
 
+    /* ==================== উপরের সার্চ বার / HUD + সারোয়ার সার্কেল অ্যাভাটার ==================== */
     #scene-hud {
       position: absolute;
       top: 14px;
@@ -77,9 +78,9 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 14px;
+      padding: 4px 14px 4px 6px;
       border-radius: 999px;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.82);
       border: 1px solid rgba(34, 211, 238, 0.45);
       backdrop-filter: blur(6px);
       font-size: 12px;
@@ -88,6 +89,26 @@
       letter-spacing: 0.4px;
       pointer-events: none;
       white-space: nowrap;
+    }
+
+    .saroar-avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid var(--nano-cyan);
+      background: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .saroar-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     #scene-hud .hud-dot {
@@ -486,6 +507,9 @@
 
   <div id="reel-stage">
     <div id="scene-hud">
+      <div class="saroar-avatar-circle">
+        <img id="saroarCirclePhoto" src="saroar01.png" alt="Saroar Alam Saboj" />
+      </div>
       <span class="hud-dot"></span>
       <span id="hud-scene-label">SCENE 1/7</span>
       <span>•</span>
@@ -511,6 +535,25 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
+    // ==================== প্রোফাইল ছবি রেফারেন্স ====================
+    const SAROAR_PHOTO_URL = "saroar01.png";
+
+    const saroarCirclePhotoEl = document.getElementById("saroarCirclePhoto");
+    const saroarPhotoImg = new Image();
+    let saroarPhotoLoaded = false;
+
+    if (saroarCirclePhotoEl) {
+      saroarCirclePhotoEl.src = SAROAR_PHOTO_URL;
+      saroarCirclePhotoEl.addEventListener("error", () => {
+        saroarCirclePhotoEl.style.display = "none";
+      });
+    }
+
+    saroarPhotoImg.crossOrigin = "anonymous";
+    saroarPhotoImg.src = SAROAR_PHOTO_URL;
+    saroarPhotoImg.onload = () => { saroarPhotoLoaded = true; };
+    saroarPhotoImg.onerror = () => { saroarPhotoLoaded = false; };
+
     if (!CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
         const rArr = Array.isArray(radii)
@@ -797,11 +840,7 @@
     const FIRST_SCENE_TRACK_END_SEC = 11.5;
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
-    // শেষ সিনে টাইমিং:
-    // ১. ছবি, ফেসবুক, টুইটার এবং ৩টি কার্ডের প্রবেশ অ্যানিমেশন
-    // ২. মাউস সব আইটেম টাচ করবে -> সব আইটেম ৫০% ওপাসিটিতে নিচে থাকবে
-    // ৩. উপরে ফলো বাটন আসবে -> মাউস ক্লিক করবে + সাউন্ড হবে
-    // ৪. সব অ্যানিমেশন নিচের দিকে বাউন্স হয়ে ১ম সিনে (map_geo_scene) যাবে
+    // শেষ সিনে টাইমিং
     const LOGO_SCENE_DURATION_SEC = 7.6;
     const LOGO_PHOTO_START_SEC = 0.20;
     const LOGO_FB_START_SEC = 0.65;
@@ -905,7 +944,7 @@
         id: 'logo_outro',
         shortName: 'Saroar Alam Saboj',
         duration: LOGO_SCENE_DURATION_SEC,
-        nextSceneIdx: 0, // বাউন্স হয়ে প্রথম সিনে যাবে
+        nextSceneIdx: 0,
         type: 'logo',
         partKey: null,
         camPos: [6.5, 5.6, 6.5],
@@ -1114,7 +1153,7 @@
       }
     }
 
-    // ==================== ২. থ্রিডি জরিপ সিন (UAV, মৌজা : কাদুটি, 3D স্ক্যানার, পয়েন্ট ক্লাউড) ====================
+    // ==================== ২. থ্রিডি জরিপ সিন ====================
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x060a12, 0.045);
 
@@ -1215,7 +1254,6 @@
     mouzaGround.receiveShadow = true;
     surveyGroup.add(mouzaGround);
 
-    // UAV সার্ভে ড্রোন
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0, 2.2, 0);
     surveyGroup.add(droneGroup);
@@ -1274,7 +1312,6 @@
     scanCone.position.set(0, -1.1, 0);
     droneGroup.add(scanCone);
 
-    // 3D লেজার স্ক্যানার
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.65, 0, -1.25);
     surveyGroup.add(scannerGroup);
@@ -1296,7 +1333,6 @@
     scannerHead.position.set(0, 1.12, 0);
     scannerGroup.add(scannerHead);
 
-    // 3D পয়েন্ট ক্লাউড ডেটা
     const pointCount = 900;
     const pointPositions = new Float32Array(pointCount * 3);
     const pointColors = new Float32Array(pointCount * 3);
@@ -1376,6 +1412,36 @@
       if (logoOutroCtx) {
         logoOutroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
+    }
+
+    function drawCircularPhoto(ctx, x, y, r, fallbackText = 'SAS') {
+      ctx.save();
+      const grad = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+      grad.addColorStop(0, '#22d3ee');
+      grad.addColorStop(0.5, '#5ce5be');
+      grad.addColorStop(1, '#f7af72');
+
+      ctx.beginPath();
+      ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.clip();
+
+      if (saroarPhotoLoaded && saroarPhotoImg.complete && saroarPhotoImg.naturalWidth > 0) {
+        ctx.drawImage(saroarPhotoImg, x - r, y - r, r * 2, r * 2);
+      } else {
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `700 ${Math.max(11, Math.round(r * 0.58))}px "Hind Siliguri", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fallbackText, x, y + 1);
+      }
+      ctx.restore();
     }
 
     function drawFacebookIcon(ctx, x, y, r) {
@@ -1480,11 +1546,11 @@
       const itemsOpacityAfterTouch = 1 - 0.5 * dimAfterTouchP;
 
       const baseCardW = Math.min(340, w * 0.76);
-      const cardH = 42;
+      const cardH = 44;
 
       const photoCenter = { x: cx, y: cy - 82 + bounceDownY };
-      const fbCenter = { x: cx - 105, y: cy - 82 + bounceDownY };
-      const twCenter = { x: cx + 105, y: cy - 82 + bounceDownY };
+      const fbCenter = { x: cx - 108, y: cy - 82 + bounceDownY };
+      const twCenter = { x: cx + 108, y: cy - 82 + bounceDownY };
 
       const cardSpecs = [
         {
@@ -1492,21 +1558,24 @@
           w: baseCardW,
           y: cy + 16 + bounceDownY,
           label: 'Graphics Designer',
-          accent: '#22d3ee'
+          accent: '#22d3ee',
+          hasPhoto: true
         },
         {
           start: LOGO_CARD2_START_SEC,
           w: baseCardW * 0.88,
-          y: cy + 68 + bounceDownY,
+          y: cy + 70 + bounceDownY,
           label: 'Web developer',
-          accent: '#5ce5be'
+          accent: '#5ce5be',
+          hasPhoto: false
         },
         {
           start: LOGO_CARD3_START_SEC,
           w: baseCardW * 0.77,
-          y: cy + 120 + bounceDownY,
+          y: cy + 124 + bounceDownY,
           label: 'Land Surveyor',
-          accent: '#f7af72'
+          accent: '#f7af72',
+          hasPhoto: false
         }
       ];
 
@@ -1539,37 +1608,19 @@
         }
       }
 
-      // ১. প্রোফাইল ছবি / অ্যাভাটার (Saroar Alam Saboj)
+      // ১. বড় প্রোফাইল ছবি / অ্যাভাটার (Saroar Alam Saboj)
       const photoAnim = easeOutBack(clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.45));
       if (elapsedSec >= LOGO_PHOTO_START_SEC) {
         const isTouched = activeTouchIdx === 0;
-        const r = 46 * Math.max(0.01, photoAnim) * (isTouched ? 1.08 : 1);
+        const r = 48 * Math.max(0.01, photoAnim) * (isTouched ? 1.08 : 1);
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(photoAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
-
-        const grad = logoOutroCtx.createLinearGradient(photoCenter.x - r, photoCenter.y - r, photoCenter.x + r, photoCenter.y + r);
-        grad.addColorStop(0, '#22d3ee');
-        grad.addColorStop(0.5, '#5ce5be');
-        grad.addColorStop(1, '#f7af72');
-
-        logoOutroCtx.beginPath();
-        logoOutroCtx.arc(photoCenter.x, photoCenter.y, r + 4, 0, Math.PI * 2);
-        logoOutroCtx.fillStyle = grad;
-        logoOutroCtx.fill();
-
-        logoOutroCtx.beginPath();
-        logoOutroCtx.arc(photoCenter.x, photoCenter.y, r, 0, Math.PI * 2);
-        logoOutroCtx.fillStyle = '#0f172a';
-        logoOutroCtx.fill();
-
-        logoOutroCtx.fillStyle = '#f8fafc';
-        logoOutroCtx.font = '700 28px "Hind Siliguri", sans-serif';
-        logoOutroCtx.textAlign = 'center';
-        logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText('SAS', photoCenter.x, photoCenter.y + 2);
+        drawCircularPhoto(logoOutroCtx, photoCenter.x, photoCenter.y, r, 'SAS');
 
         logoOutroCtx.fillStyle = '#f8fafc';
         logoOutroCtx.font = '700 22px "Hind Siliguri", sans-serif';
+        logoOutroCtx.textAlign = 'center';
+        logoOutroCtx.textBaseline = 'middle';
         logoOutroCtx.fillText('Saroar Alam Saboj', photoCenter.x, photoCenter.y + r + 24);
         logoOutroCtx.restore();
       }
@@ -1594,7 +1645,7 @@
         logoOutroCtx.restore();
       }
 
-      // ৪. তিনটি প্রফেশনাল কার্ড
+      // ৪. তিনটি প্রফেশনাল কার্ড (প্রথম কার্ডের বামপাশে saroar01.png ছবি যুক্ত করা হয়েছে)
       cardSpecs.forEach((c, idx) => {
         if (elapsedSec < c.start) return;
         const p = clamp01((elapsedSec - c.start) / 0.38);
@@ -1616,16 +1667,21 @@
         logoOutroCtx.fill();
         logoOutroCtx.stroke();
 
-        logoOutroCtx.beginPath();
-        logoOutroCtx.arc(bx + 18, by + ch * 0.5, 4.5, 0, Math.PI * 2);
-        logoOutroCtx.fillStyle = c.accent;
-        logoOutroCtx.fill();
+        if (c.hasPhoto) {
+          const thumbR = Math.max(8, ch * 0.34);
+          drawCircularPhoto(logoOutroCtx, bx + 22, by + ch * 0.5, thumbR, 'S');
+        } else {
+          logoOutroCtx.beginPath();
+          logoOutroCtx.arc(bx + 18, by + ch * 0.5, 4.5, 0, Math.PI * 2);
+          logoOutroCtx.fillStyle = c.accent;
+          logoOutroCtx.fill();
+        }
 
         logoOutroCtx.fillStyle = '#f8fafc';
         logoOutroCtx.font = '700 16px "Hind Siliguri", sans-serif';
         logoOutroCtx.textAlign = 'center';
         logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText(c.label, cx, by + ch * 0.5 + 1);
+        logoOutroCtx.fillText(c.label, cx + (c.hasPhoto ? 10 : 0), by + ch * 0.5 + 1);
         logoOutroCtx.restore();
       });
 
