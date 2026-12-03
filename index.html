@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>চান্দিনা স্ট্রিট জিও ম্যাপ, ডিজিটাল জরিপ ও Saroar Alam Saboj লোগো</title>
+  <title>চান্দিনা স্ট্রিট জিও ম্যাপ, ড্রোন ও 3D জরিপ, Saroar Alam Saboj লোগো</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -192,9 +192,10 @@
       display: block;
     }
 
+    /* ==================== ডাইনামিক বাংলা টাইটেল (উপরে 1in নিচে সেন্টারে) ==================== */
     #scene-title-wrap {
       position: absolute;
-      top: 0.72in;
+      top: 1in;
       left: 0;
       right: 0;
       z-index: 10;
@@ -275,9 +276,10 @@
       100% { color: var(--highlight-text); }
     }
 
+    /* ==================== ভয়েসওভার হাইলাইটিং ক্যাপশন (নিচ থেকে 1in উপরে) ==================== */
     #voiceover-caption-wrap {
       position: absolute;
-      bottom: 42px;
+      bottom: 1in;
       left: 16px;
       right: 16px;
       z-index: 10;
@@ -293,10 +295,10 @@
       gap: 8px;
       font-size: 20px;
       font-weight: 700;
-      background: rgba(9, 13, 22, 0.75);
+      background: rgba(9, 13, 22, 0.78);
       padding: 6px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(34, 211, 238, 0.28);
+      border: 1px solid rgba(34, 211, 238, 0.32);
     }
 
     .vo-word-left {
@@ -462,7 +464,7 @@
     .callout-title {
       font-size: 14.5px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #cbd5e1;
       letter-spacing: 0.3px;
     }
 
@@ -485,7 +487,7 @@
   <div id="reel-stage">
     <div id="scene-hud">
       <span class="hud-dot"></span>
-      <span id="hud-scene-label">SCENE 1/6</span>
+      <span id="hud-scene-label">SCENE 1/7</span>
       <span>•</span>
       <span id="hud-time-label" class="hud-time">20.0s</span>
     </div>
@@ -635,7 +637,6 @@
     function playBoostedWhooshTransition(sceneIndex) {
       if (isPaused || sceneIndex === 0) return;
 
-      // বুস্টেড whoosh.mp3.wav প্লে করার চেষ্টা
       if (whooshAudio) {
         try {
           ensureAudio();
@@ -644,7 +645,7 @@
           if (audioCtx && typeof audioCtx.createMediaElementSource === 'function') {
             const srcNode = audioCtx.createMediaElementSource(clip);
             const boostGain = audioCtx.createGain();
-            boostGain.gain.value = 1.65;
+            boostGain.gain.value = 1.75;
             srcNode.connect(boostGain);
             boostGain.connect(audioCtx.destination);
           }
@@ -655,7 +656,6 @@
         } catch (e) {}
       }
 
-      // বুস্টেড হুশ ও সফট ট্রানজিশন সাউন্ড
       ensureAudio();
       if (!audioCtx) return;
 
@@ -667,8 +667,6 @@
       try {
         const now = audioCtx.currentTime;
         const maxSec = 0.58;
-
-        // নয়েজ-ভিত্তিক বুস্টেড হুশ লেয়ার
         const bufferSize = Math.floor(audioCtx.sampleRate * maxSec);
         const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
@@ -687,7 +685,7 @@
 
         const whooshGain = audioCtx.createGain();
         whooshGain.gain.setValueAtTime(0.001, now);
-        whooshGain.gain.linearRampToValueAtTime(0.22, now + 0.14);
+        whooshGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
         whooshGain.gain.exponentialRampToValueAtTime(0.001, now + maxSec);
 
         noise.connect(bandpass);
@@ -772,6 +770,7 @@
     const LOGO_TW_START_SEC = 2.15;
     const LOGO_UNSEEN_START_SEC = 6.25;
 
+    // ==================== SCENES (ড্রোন, হঠাৎ জুম-ইন মৌজা, 3D স্ক্যানার ও 3D সাইট ডেটা) ====================
     const SCENES = [
       {
         id: 'map_geo_scene',
@@ -795,53 +794,67 @@
         type: '3d',
         partKey: 'uav',
         camPos: [4.9, 3.8, 4.9],
-        target: [0, 1.1, 0],
+        target: [0, 0.4, 0],
         lerpSpeed: 0.06,
         calloutLabel: 'UAV সার্ভে ড্রোন',
-        headlineText: 'এরিয়াল ইমেজারি: UAV ড্রোন',
+        headlineText: 'ড্রোন ও UAV থেকে Aerial Imagery',
         voiceoverSentence: 'ড্রোন থেকে হাই-রেজ ভিউ'
       },
       {
         id: 'kaduti_mouza_zoom',
-        shortName: 'কাদুটি মৌজা',
+        shortName: 'মৌজা : কাদুটি জুম',
         duration: 4.5,
         nextSceneIdx: 3,
         type: '3d',
-        partKey: 'mouza',
-        camPos: [3.6, 4.4, 3.8],
+        partKey: 'mouza_zoom',
+        camPos: [1.55, 2.05, 1.65],
         target: [0, 0.05, 0],
-        lerpSpeed: 0.055,
+        lerpSpeed: 0.14,
         calloutLabel: 'মৌজা : কাদুটি',
-        headlineText: 'ডিজিটাল জরিপ: মৌজা কাদুটি',
+        headlineText: 'হঠাৎ জুম-ইন: মৌজা : কাদুটি',
+        voiceoverSentence: 'মৌজা কাদুটি প্লট'
+      },
+      {
+        id: 'orthomosaics',
+        shortName: 'Orthomosaics',
+        duration: 4.5,
+        nextSceneIdx: 4,
+        type: '3d',
+        partKey: 'mouza',
+        camPos: [3.6, 4.3, 3.8],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.06,
+        calloutLabel: 'Orthomosaics ম্যাপ',
+        headlineText: 'নিখুঁত ম্যাপ তৈরিতে Orthomosaics',
         voiceoverSentence: 'কাদুটি মৌজার প্লট ও সীমানা'
       },
       {
         id: 'scanner_3d',
-        shortName: '3D স্ক্যানার',
+        shortName: '3D Scanners',
         duration: 4.5,
-        nextSceneIdx: 4,
+        nextSceneIdx: 5,
         type: '3d',
         partKey: 'scanner',
         camPos: [-3.4, 3.3, 3.8],
         target: [-1.45, 0.65, -1.1],
-        lerpSpeed: 0.055,
+        lerpSpeed: 0.06,
         calloutLabel: '3D লেজার স্ক্যানার',
-        headlineText: 'হাই-প্রিসিশন 3D লেজার স্ক্যানার',
-        voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা ক্যাপচার'
+        headlineText: 'লেজার স্ক্যানিংয়ে 3D Scanners',
+        voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা'
       },
       {
         id: 'site_data_3d',
-        shortName: 'সাইট ডেটা',
+        shortName: '3D Site Data',
         duration: 4.5,
-        nextSceneIdx: 5,
+        nextSceneIdx: 6,
         type: '3d',
         partKey: 'pointcloud',
         camPos: [6.5, 5.6, 6.5],
         target: [0, 0.35, 0],
         lerpSpeed: 0.055,
         calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
-        headlineText: 'সম্পূর্ণ বিশ্লেষণে 3D সাইট ডেটা',
-        voiceoverSentence: 'পয়েন্ট ক্লাউড সার্ভে মডেল'
+        headlineText: 'সম্পূর্ণ বিশ্লেষণে 3D Site Data',
+        voiceoverSentence: 'পয়েন্ট ক্লাউড সার্ভে'
       },
       {
         id: 'logo_outro',
@@ -1108,7 +1121,6 @@
         }
       }
 
-      // চিকন চান্দিনা উপজেলা সীমানা (1.25px)
       const polyCoords = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
       if (polyCoords && polyCoords.length > 0) {
         ctx.save();
@@ -1132,7 +1144,6 @@
       const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
       const targetPt = projectLonLat(targetLon, targetLat);
 
-      // সংযোগ ড্যাশড রুট লাইন (কোনো অতিরিক্ত নাম নেই)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(chandinaPt.x, chandinaPt.y);
@@ -1144,7 +1155,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // কাদুটি বাজারে পালস রিং
       for (let r = 0; r < 3; r++) {
         const wave = (tNow * 0.8 + r * 0.33) % 1;
         ctx.save();
@@ -1156,7 +1166,6 @@
         ctx.restore();
       }
 
-      // সময়মতো শুধু কলআউট সক্রিয়করণ
       if (sceneElapsed < tTrackEnd) {
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
@@ -1166,7 +1175,7 @@
       }
     }
 
-    // ==================== ২. সিন ২–৫: Three.js 3D জরিপ সিনগুলো ====================
+    // ==================== ২. সিন ২–৬: 120+ প্লট নম্বর, মৌজা ওয়াটারমার্ক, ড্রোন ফ্যান ও 3D সিন ====================
     let threeScene = null;
     let camera = null;
     let renderer = null;
@@ -1176,7 +1185,7 @@
     let mouzaGroup = null;
     let mouzaMeshes = [];
     let uavGroup = null;
-    let rotors = [];
+    let propellerAssemblies = [];
     let scanCone = null;
     let scannerGroup = null;
     let scannerHead = null;
@@ -1184,7 +1193,68 @@
     let webglReady = false;
 
     const desiredCamPos = new THREE.Vector3(4.9, 3.8, 4.9);
-    const desiredTarget = new THREE.Vector3(0, 1.1, 0);
+    const desiredTarget = new THREE.Vector3(0, 0.4, 0);
+
+    function createPlotNumberTexture(plotNumber) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.font = '700 88px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(plotNumber), 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createMouzaWatermarkTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1400;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.font = '700 132px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.24)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('মৌজা : কাদুটি', c.width / 2, c.height / 2);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createSmoothPropellerFan(radius = 0.22) {
+      const fanGroup = new THREE.Group();
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0xf7af72, metalness: 0.5, roughness: 0.25 });
+      const bladeMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        emissive: 0x0e7490,
+        metalness: 0.3,
+        roughness: 0.35
+      });
+
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.24, radius * 0.24, 0.04, 16), hubMat);
+      fanGroup.add(hub);
+
+      const bladeCount = 3;
+      for (let b = 0; b < bladeCount; b++) {
+        const bladePivot = new THREE.Group();
+        bladePivot.rotation.y = (b * Math.PI * 2) / bladeCount;
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(radius * 0.85, 0.012, radius * 0.22),
+          bladeMat
+        );
+        blade.position.set(radius * 0.48, 0.008, 0);
+        blade.rotation.x = 0.22;
+        bladePivot.add(blade);
+        fanGroup.add(bladePivot);
+      }
+      return fanGroup;
+    }
 
     try {
       threeScene = new THREE.Scene();
@@ -1202,7 +1272,7 @@
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.05;
-        controls.target.set(0, 1.1, 0);
+        controls.target.set(0, 0.4, 0);
       }
 
       threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
@@ -1218,12 +1288,12 @@
       threeScene.add(plotGroup);
 
       const landMat = new THREE.MeshStandardMaterial({ color: 0x162438, roughness: 0.85, metalness: 0.1 });
-      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.16, 4.8), landMat);
+      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 5.2), landMat);
       groundMesh.position.y = -0.08;
       groundMesh.receiveShadow = true;
       plotGroup.add(groundMesh);
 
-      const gridHelper = new THREE.GridHelper(6.4, 16, 0x22d3ee, 0x1e3a5f);
+      const gridHelper = new THREE.GridHelper(6.8, 16, 0x22d3ee, 0x1e3a5f);
       gridHelper.position.y = 0.01;
       plotGroup.add(gridHelper);
 
@@ -1233,7 +1303,7 @@
         roughness: 0.4,
         metalness: 0.3
       });
-      const w = 5.4, d = 3.8, hWall = 0.18, tWall = 0.09;
+      const w = 6.0, d = 4.4, hWall = 0.16, tWall = 0.08;
       [
         [w + tWall, hWall, tWall, 0, hWall / 2, -d / 2],
         [w + tWall, hWall, tWall, 0, hWall / 2, d / 2],
@@ -1247,37 +1317,84 @@
         plotGroup.add(wall);
       });
 
-      // প্লট গ্রিড ফ্রেমের ওপর সায়ান ন্যানো পালস স্লাইড অ্যানিমেশন
+      // মাঝখানের হালকা বিভাজন লাইন
+      const dividerLine = new THREE.Mesh(
+        new THREE.BoxGeometry(0.025, 0.02, d - 0.1),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
+      );
+      dividerLine.position.set(0, 0.02, 0);
+      plotGroup.add(dividerLine);
+
+      // ন্যানো পালস স্লাইড অ্যানিমেশন
       nanoPulseMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.22, 0.24, d + 0.08),
+        new THREE.BoxGeometry(0.22, 0.22, d + 0.06),
         new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65 })
       );
       nanoPulseMesh.position.set(0, hWall / 2 + 0.01, 0);
       plotGroup.add(nanoPulseMesh);
 
+      // অনেক ছোট ছোট জমির প্লট ও শুয়ে থাকা প্লট নম্বর (120 থেকে 147 = 28টি প্লট)
       mouzaGroup = new THREE.Group();
-      const plotColors = [0x5ce5be, 0xf7af72, 0x22d3ee, 0x1877F2];
-      const plotLayout = [
-        [-1.5, -0.9, 1.8, 1.3, 0.14],
-        [0.6, -0.9, 1.9, 1.3, 0.22],
-        [-1.5, 0.75, 1.8, 1.4, 0.18],
-        [0.6, 0.75, 1.9, 1.4, 0.26]
-      ];
-      plotLayout.forEach(([px, pz, pw, pd, ph], idx) => {
-        const mat = new THREE.MeshStandardMaterial({
-          color: plotColors[idx % plotColors.length],
+      const cols = 7;
+      const rows = 4;
+      const startPlotNo = 120;
+      const cellW = (w - 0.5) / cols;
+      const cellD = (d - 0.5) / rows;
+      const palette = [0x1e3a5f, 0x164e63, 0x1e293b, 0x134e4a];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const plotNo = startPlotNo + idx;
+          const px = -((cols - 1) * cellW) / 2 + c * cellW;
+          const pz = -((rows - 1) * cellD) / 2 + r * cellD;
+
+          const plotMat = new THREE.MeshStandardMaterial({
+            color: palette[idx % palette.length],
+            transparent: true,
+            opacity: 0.65,
+            roughness: 0.55
+          });
+          const plotTile = new THREE.Mesh(
+            new THREE.BoxGeometry(cellW - 0.06, 0.04, cellD - 0.06),
+            plotMat
+          );
+          plotTile.position.set(px, 0.025, pz);
+          plotTile.receiveShadow = true;
+          mouzaGroup.add(plotTile);
+          mouzaMeshes.push(plotTile);
+
+          // কার্ড ছাড়া প্লটের সাথে মিশে শুয়ে থাকা প্লট নম্বর (120+)
+          const numPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(cellW * 0.72, cellD * 0.72),
+            new THREE.MeshBasicMaterial({
+              map: createPlotNumberTexture(plotNo),
+              transparent: true,
+              depthWrite: false
+            })
+          );
+          numPlane.rotation.x = -Math.PI / 2;
+          numPlane.position.set(px, 0.048, pz);
+          mouzaGroup.add(numPlane);
+        }
+      }
+
+      // বড় ও বোল্ড "মৌজা : কাদুটি" ওয়াটারমার্ক (XZ সমতলে শুয়ে থাকা)
+      const watermarkPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.8, 1.24),
+        new THREE.MeshBasicMaterial({
+          map: createMouzaWatermarkTexture(),
           transparent: true,
-          opacity: 0.45,
-          roughness: 0.35
-        });
-        const m = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), mat);
-        m.position.set(px, ph / 2 + 0.02, pz);
-        mouzaGroup.add(m);
-        mouzaMeshes.push(m);
-      });
+          depthWrite: false
+        })
+      );
+      watermarkPlane.rotation.x = -Math.PI / 2;
+      watermarkPlane.position.set(0, 0.056, 0);
+      mouzaGroup.add(watermarkPlane);
+
       plotGroup.add(mouzaGroup);
 
-      // UAV ড্রোন, ৪টি রোটর ও নিচে স্ক্যান কোণ
+      // UAV ড্রোন ও স্মুথ ঘূর্ণায়মান ড্রোন ফ্যান (Propellers)
       uavGroup = new THREE.Group();
       const droneBody = new THREE.Mesh(
         new THREE.BoxGeometry(0.62, 0.14, 0.42),
@@ -1285,19 +1402,17 @@
       );
       uavGroup.add(droneBody);
       const armMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 });
-      [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az]) => {
+      [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az], idx) => {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
         arm.position.set(ax * 0.6, 0.02, az * 0.6);
         arm.rotation.y = Math.atan2(az, ax);
         uavGroup.add(arm);
 
-        const rotor = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16),
-          new THREE.MeshBasicMaterial({ color: 0xf7af72, transparent: true, opacity: 0.78 })
-        );
-        rotor.position.set(ax, 0.06, az);
-        uavGroup.add(rotor);
-        rotors.push(rotor);
+        const fan = createSmoothPropellerFan(0.22);
+        fan.position.set(ax, 0.065, az);
+        fan.userData.spinDir = idx % 2 === 0 ? 1 : -1;
+        uavGroup.add(fan);
+        propellerAssemblies.push(fan);
       });
 
       const coneGeo = new THREE.ConeGeometry(1.15, 2.25, 24, 1, true);
@@ -1316,6 +1431,7 @@
       uavGroup.position.set(0, 2.5, 0);
       threeScene.add(uavGroup);
 
+      // 3D লেজার স্ক্যানার ইউনিট
       scannerGroup = new THREE.Group();
       const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
       for (let i = 0; i < 3; i++) {
@@ -1335,6 +1451,7 @@
       scannerGroup.position.set(-1.45, 0.02, -1.1);
       threeScene.add(scannerGroup);
 
+      // 3D পয়েন্ট ক্লাউড ডেটা
       const pointCount = 900;
       const positions = new Float32Array(pointCount * 3);
       const colors = new Float32Array(pointCount * 3);
@@ -1342,8 +1459,8 @@
       const cPeach = new THREE.Color(0xf7af72);
       const cCoral = new THREE.Color(0xec5337);
       for (let i = 0; i < pointCount; i++) {
-        const px = (Math.random() - 0.5) * 5.2;
-        const pz = (Math.random() - 0.5) * 3.6;
+        const px = (Math.random() - 0.5) * 5.6;
+        const pz = (Math.random() - 0.5) * 4.0;
         const py = 0.08 + Math.max(0, Math.sin(px * 1.4) * Math.cos(pz * 1.6) * 0.55 + Math.random() * 0.25);
         positions[i * 3] = px;
         positions[i * 3 + 1] = py;
@@ -1370,7 +1487,8 @@
 
     function getAnchorWorldPosition(partKey) {
       if (partKey === 'uav' && uavGroup) return uavGroup.position.clone();
-      if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.25, 0.75);
+      if (partKey === 'mouza_zoom') return new THREE.Vector3(0, 0.12, 0);
+      if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.2, 0.5);
       if (partKey === 'scanner') return new THREE.Vector3(-1.45, 1.05, -1.1);
       if (partKey === 'pointcloud') return new THREE.Vector3(0, 0.55, 0);
       return new THREE.Vector3(0, 0.3, 0);
@@ -1927,7 +2045,12 @@
         desiredCamPos.set(...scene.camPos);
         desiredTarget.set(...scene.target);
         if (uavGroup) uavGroup.visible = scene.partKey === 'uav';
-        if (mouzaGroup) mouzaGroup.visible = scene.partKey === 'mouza' || scene.partKey === 'pointcloud';
+        if (mouzaGroup) {
+          mouzaGroup.visible =
+            scene.partKey === 'mouza' ||
+            scene.partKey === 'mouza_zoom' ||
+            scene.partKey === 'pointcloud';
+        }
         if (scannerGroup) scannerGroup.visible = scene.partKey === 'scanner';
         if (pointCloud) pointCloud.visible = scene.partKey === 'pointcloud';
       }
@@ -2024,14 +2147,26 @@
       } else {
         if (webglReady && renderer && threeScene && camera) {
           if (!isPaused) {
-            // ন্যানো পালস স্লাইড অ্যানিমেশন
             if (nanoPulseMesh) {
-              nanoPulseMesh.position.x = Math.sin(globalTime * 2.2) * 2.4;
+              nanoPulseMesh.position.x = Math.sin(globalTime * 2.2) * 2.6;
               nanoPulseMesh.material.opacity = 0.35 + Math.abs(Math.cos(globalTime * 2.2)) * 0.45;
             }
 
-            if (scene.partKey === 'mouza') {
-              // মৌজা কাদুটি: স্মুথ অপাসিটি ফোকাস (1.0) ও স্মুথ অরবিটাল প্যান/টিল্ট
+            if (scene.partKey === 'mouza_zoom') {
+              const zoomPulse = Math.sin(sceneTimer * Math.PI) * 0.14;
+              const camGoal = new THREE.Vector3(
+                1.35 + Math.cos(globalTime * 0.8) * 0.25,
+                1.75 - zoomPulse,
+                1.45 + Math.sin(globalTime * 0.8) * 0.25
+              );
+              camera.position.lerp(camGoal, 0.16);
+              if (controls) {
+                controls.target.lerp(new THREE.Vector3(0, 0.06, 0), 0.16);
+              }
+              mouzaMeshes.forEach((mesh) => {
+                mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.12;
+              });
+            } else if (scene.partKey === 'mouza') {
               const orbitAngle = globalTime * 0.45;
               const targetX = Math.cos(orbitAngle) * 3.8;
               const targetZ = Math.sin(orbitAngle) * 3.9;
@@ -2044,7 +2179,6 @@
                 mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.08;
               });
             } else if (scene.partKey === 'scanner') {
-              // 3D লেজার স্ক্যানার: স্ক্যানার পজিশনের চারপাশে ক্যামেরা অরবিট ও হেডের রোটেশন
               const scanAngle = globalTime * 0.65;
               const scanCenter = new THREE.Vector3(-1.45, 0.75, -1.1);
               const orbitCam = new THREE.Vector3(
@@ -2063,22 +2197,25 @@
               camera.position.lerp(desiredCamPos, scene.lerpSpeed);
               if (controls) controls.target.lerp(desiredTarget, scene.lerpSpeed);
               mouzaMeshes.forEach((mesh) => {
-                mesh.material.opacity += (0.45 - mesh.material.opacity) * 0.06;
+                mesh.material.opacity += (0.65 - mesh.material.opacity) * 0.06;
               });
             }
 
             if (uavGroup && uavGroup.visible) {
               uavGroup.position.x = Math.cos(globalTime * 1.1) * 1.25;
               uavGroup.position.z = Math.sin(globalTime * 1.1) * 0.95;
-              uavGroup.position.y = 2.4 + Math.sin(globalTime * 2.5) * 0.16;
+              uavGroup.position.y = 2.35 + Math.sin(globalTime * 2.5) * 0.16;
               uavGroup.rotation.y = -globalTime * 1.1;
-              rotors.forEach((r) => { r.rotation.y += 0.65; });
+              propellerAssemblies.forEach((fan) => {
+                const dir = fan.userData.spinDir || 1;
+                fan.rotation.y += delta * 28.0 * dir;
+              });
               if (scanCone) {
                 scanCone.material.opacity = 0.1 + Math.abs(Math.sin(globalTime * 3.4)) * 0.12;
               }
             }
             if (mouzaGroup && mouzaGroup.visible) {
-              mouzaGroup.position.y = Math.sin(globalTime * 2.0) * 0.03;
+              mouzaGroup.position.y = Math.sin(globalTime * 2.0) * 0.02;
             }
             if (pointCloud && pointCloud.visible) {
               pointCloud.rotation.y = globalTime * 0.35;
