@@ -558,63 +558,6 @@
     saroarPhotoImg.onload = () => { saroarPhotoLoaded = true; };
     saroarPhotoImg.onerror = () => { saroarPhotoLoaded = false; };
 
-    // ==================== ছবি থেকে ব্যাকগ্রাউন্ড বাদ দিয়ে টেক্সচার তৈরি ====================
-    const DRONE_CAM_PHOTO_URL = "Screenshot 2026-12-03 200523.png";
-    const LASER_SCANNER_PHOTO_URL = "Screenshot 2026-12-03 200601.png";
-
-    function createBgRemovedCanvas(imgEl, threshold = 232) {
-      const c = document.createElement('canvas');
-      const w = imgEl.naturalWidth || imgEl.width || 256;
-      const h = imgEl.naturalHeight || imgEl.height || 256;
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(imgEl, 0, 0, w, h);
-
-      try {
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i];
-          const g = d[i + 1];
-          const b = d[i + 2];
-          const minCh = Math.min(r, g, b);
-          const maxCh = Math.max(r, g, b);
-          // হালকা/সাদা ব্যাকগ্রাউন্ড পিক্সেল বাদ দেওয়া
-          if (minCh >= threshold && (maxCh - minCh) < 28) {
-            d[i + 3] = 0;
-          } else if (minCh >= threshold - 22 && (maxCh - minCh) < 34) {
-            const fade = clamp01((minCh - (threshold - 22)) / 22);
-            d[i + 3] = Math.round(d[i + 3] * (1 - fade));
-          }
-        }
-        ctx.putImageData(imgData, 0, 0);
-      } catch (e) {}
-
-      return c;
-    }
-
-    function loadCutoutTexture(url, targetSprite, fallbackColor = 0x22d3ee) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = url;
-      img.onload = () => {
-        const cleanCanvas = createBgRemovedCanvas(img, 232);
-        const tex = new THREE.CanvasTexture(cleanCanvas);
-        tex.anisotropy = 4;
-        if (targetSprite && targetSprite.material) {
-          targetSprite.material.map = tex;
-          targetSprite.material.color.setHex(0xffffff);
-          targetSprite.material.needsUpdate = true;
-        }
-      };
-      img.onerror = () => {
-        if (targetSprite && targetSprite.material) {
-          targetSprite.material.color.setHex(fallbackColor);
-        }
-      };
-    }
-
     if (!CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
         const rArr = Array.isArray(radii)
@@ -902,19 +845,20 @@
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
     // শেষ সিনে টাইমিং (মোট ১০ সেকেন্ড):
-    // নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হলে ফলো বাটন ভেসে উঠে ক্লিক হবে, তারপর বাউন্স হয়ে ১ম সিনে যাবে
+    // নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হয়ে নিচে অপেক্ষা করবে -> উপরে Follow বাটন ভেসে উঠে ক্লিক হবে
+    // -> ক্লিক সাউন্ড ও চেকমার্ক -> ৫ সেকেন্ড পর নিচের দিকে বাউন্স/ড্রপ-ডাউন হয়ে ১ম সিনে যাবে
     const LOGO_SCENE_DURATION_SEC = 10.0;
-    const LOGO_PHOTO_START_SEC = 0.25;
-    const LOGO_FB_START_SEC = 0.70;
-    const LOGO_TW_START_SEC = 1.15;
-    const LOGO_CARD1_START_SEC = 1.60;
-    const LOGO_CARD2_START_SEC = 2.00;
-    const LOGO_CARD3_START_SEC = 2.40;
-    const LOGO_TOUCH_START_SEC = 3.00;
-    const LOGO_TOUCH_END_SEC = 5.10;
-    const LOGO_FOLLOW_SHOW_SEC = 5.25;
-    const LOGO_FOLLOW_CLICK_SEC = 6.35;
-    const LOGO_BOUNCE_DOWN_START_SEC = 7.90;
+    const LOGO_PHOTO_START_SEC = 0.20;
+    const LOGO_FB_START_SEC = 0.60;
+    const LOGO_TW_START_SEC = 0.95;
+    const LOGO_CARD1_START_SEC = 1.30;
+    const LOGO_CARD2_START_SEC = 1.60;
+    const LOGO_CARD3_START_SEC = 1.90;
+    const LOGO_TOUCH_START_SEC = 2.30;
+    const LOGO_TOUCH_END_SEC = 3.65;
+    const LOGO_FOLLOW_SHOW_SEC = 3.75;
+    const LOGO_FOLLOW_CLICK_SEC = 4.30;
+    const LOGO_BOUNCE_DOWN_START_SEC = LOGO_FOLLOW_CLICK_SEC + 5.0; // ক্লিক হওয়ার ৫ সেকেন্ড পর বাউন্স হয়ে ১ম সিনে
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -1215,7 +1159,7 @@
       }
     }
 
-    // ==================== ২. থ্রিডি জরিপ সিন (২য় থেকে ৬ষ্ঠ সিনে ড্রোন ক্যামেরা ও 3D লেজার স্ক্যানার মুভ) ====================
+    // ==================== ২. থ্রিডি জরিপ সিন (২য় থেকে ৬ষ্ঠ সিনে ড্রোন ক্যামেরা ও 3D লেজার স্ক্যানার আইকন/মডেল মুভ) ====================
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x060a12, 0.045);
 
@@ -1237,15 +1181,15 @@
     controls.maxPolarAngle = Math.PI * 0.47;
     controls.target.set(0, 0.4, 0);
 
-    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.9);
+    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.95);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
     dirLight.position.set(6, 10, 5);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
-    const cyanLight = new THREE.PointLight(0x22d3ee, 2.2, 12);
+    const cyanLight = new THREE.PointLight(0x22d3ee, 2.3, 12);
     cyanLight.position.set(-2, 3.5, 2);
     scene.add(cyanLight);
 
@@ -1326,61 +1270,69 @@
     mouzaGround.receiveShadow = true;
     surveyGroup.add(mouzaGround);
 
-    // UAV সার্ভে ড্রোন + ব্যাকগ্রাউন্ড-মুক্ত ড্রোন ক্যামেরা ছবি
+    // পরিচ্ছন্ন ৩ডি ড্রোন ক্যামেরা অ্যাসেম্বলি (কোনো ছবির ব্যাকগ্রাউন্ড নেই)
     const droneGroup = new THREE.Group();
     droneGroup.position.set(0, 2.2, 0);
     surveyGroup.add(droneGroup);
 
     const droneBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.65, 0.18, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25 })
+      new THREE.BoxGeometry(0.68, 0.18, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.25 })
     );
     droneBody.castShadow = true;
     droneGroup.add(droneBody);
 
-    const droneCamSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.96,
-        depthTest: true
-      })
+    const droneTopStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.03, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.6 })
     );
-    droneCamSprite.scale.set(1.15, 0.78, 1);
-    droneCamSprite.position.set(0, 0.34, 0);
-    droneGroup.add(droneCamSprite);
-    loadCutoutTexture(DRONE_CAM_PHOTO_URL, droneCamSprite, 0x22d3ee);
+    droneTopStripe.position.set(0, 0.105, 0);
+    droneGroup.add(droneTopStripe);
+
+    const droneGimbal = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+    );
+    droneGimbal.position.set(0, -0.11, 0.14);
+    droneGroup.add(droneGimbal);
 
     const cameraLens = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.12, 20),
-      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.8 })
+      new THREE.CylinderGeometry(0.085, 0.085, 0.11, 24),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.9 })
     );
     cameraLens.rotation.x = Math.PI / 2;
-    cameraLens.position.set(0, -0.1, 0.16);
+    cameraLens.position.set(0, -0.11, 0.22);
     droneGroup.add(cameraLens);
 
     const rotors = [];
     const armOffsets = [
-      [-0.55, 0.04, -0.45],
-      [0.55, 0.04, -0.45],
-      [-0.55, 0.04, 0.45],
-      [0.55, 0.04, 0.45]
+      [-0.56, 0.04, -0.46],
+      [0.56, 0.04, -0.46],
+      [-0.56, 0.04, 0.46],
+      [0.56, 0.04, 0.46]
     ];
 
     armOffsets.forEach(([ax, ay, az]) => {
       const arm = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.05, 0.06),
+        new THREE.BoxGeometry(0.66, 0.05, 0.06),
         new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.3 })
       );
       arm.position.set(ax * 0.55, ay, az * 0.55);
       arm.rotation.y = Math.atan2(az, ax);
       droneGroup.add(arm);
 
-      const blade = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.015, 0.045),
-        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.4 })
+      const motorCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, 0.06, 16),
+        new THREE.MeshStandardMaterial({ color: 0x5ce5be, metalness: 0.5, roughness: 0.3 })
       );
-      blade.position.set(ax, ay + 0.05, az);
+      motorCap.position.set(ax, ay + 0.02, az);
+      droneGroup.add(motorCap);
+
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.015, 0.045),
+        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 0.45 })
+      );
+      blade.position.set(ax, ay + 0.055, az);
       droneGroup.add(blade);
       rotors.push(blade);
     });
@@ -1390,7 +1342,7 @@
       new THREE.MeshBasicMaterial({
         color: 0x22d3ee,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.14,
         side: THREE.DoubleSide,
         depthWrite: false
       })
@@ -1398,7 +1350,7 @@
     scanCone.position.set(0, -1.1, 0);
     droneGroup.add(scanCone);
 
-    // 3D লেজার স্ক্যানার + ব্যাকগ্রাউন্ড-মুক্ত স্ক্যানার ছবি
+    // পরিচ্ছন্ন ৩ডি লেজার স্ক্যানার অ্যাসেম্বলি (কোনো ছবির ব্যাকগ্রাউন্ড নেই)
     const scannerGroup = new THREE.Group();
     scannerGroup.position.set(-1.65, 0, -1.25);
     surveyGroup.add(scannerGroup);
@@ -1413,25 +1365,37 @@
       scannerGroup.add(leg);
     }
 
-    const scannerHead = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.18, 0.28, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf7af72, metalness: 0.5, roughness: 0.3 })
+    const scannerBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.2, 0.12, 24),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
     );
-    scannerHead.position.set(0, 1.12, 0);
+    scannerBase.position.set(0, 0.98, 0);
+    scannerGroup.add(scannerBase);
+
+    const scannerHead = new THREE.Group();
+    scannerHead.position.set(0, 1.18, 0);
     scannerGroup.add(scannerHead);
 
-    const laserScannerSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        color: 0xf7af72,
-        transparent: true,
-        opacity: 0.96,
-        depthTest: true
-      })
+    const scannerBodyMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.18, 0.28, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf7af72, metalness: 0.55, roughness: 0.28 })
     );
-    laserScannerSprite.scale.set(0.95, 0.95, 1);
-    laserScannerSprite.position.set(0, 1.72, 0);
-    scannerGroup.add(laserScannerSprite);
-    loadCutoutTexture(LASER_SCANNER_PHOTO_URL, laserScannerSprite, 0xf7af72);
+    scannerHead.add(scannerBodyMesh);
+
+    const laserEmitter = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x5ce5be, emissiveIntensity: 0.85 })
+    );
+    laserEmitter.position.set(0.16, 0.02, 0);
+    scannerHead.add(laserEmitter);
+
+    const laserBeamLine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 1.45, 12),
+      new THREE.MeshBasicMaterial({ color: 0x5ce5be, transparent: true, opacity: 0.65 })
+    );
+    laserBeamLine.rotation.z = -Math.PI / 2.4;
+    laserBeamLine.position.set(0.72, -0.35, 0);
+    scannerHead.add(laserBeamLine);
 
     const pointCount = 900;
     const pointPositions = new Float32Array(pointCount * 3);
@@ -1470,27 +1434,21 @@
     function updateThreeScene(sceneObj, elapsedSec, dt) {
       const isScene2To6 = currentSceneIdx >= 1 && currentSceneIdx <= 5;
       const moveFactor = isScene2To6 ? 1.0 : 0.35;
-      const t = elapsedSec * (0.9 + currentSceneIdx * 0.15);
+      const t = elapsedSec * (0.95 + currentSceneIdx * 0.16);
 
       rotors.forEach((b, idx) => {
-        b.rotation.y += dt * (idx % 2 === 0 ? 38 : -38);
+        b.rotation.y += dt * (idx % 2 === 0 ? 40 : -40);
       });
 
-      droneGroup.position.x = Math.cos(t) * (1.35 * moveFactor);
-      droneGroup.position.z = Math.sin(t) * (1.15 * moveFactor);
-      droneGroup.position.y = 2.15 + Math.sin(t * 2.2) * (0.18 * moveFactor);
+      droneGroup.position.x = Math.cos(t) * (1.45 * moveFactor);
+      droneGroup.position.z = Math.sin(t) * (1.2 * moveFactor);
+      droneGroup.position.y = 2.15 + Math.sin(t * 2.2) * (0.2 * moveFactor);
       droneGroup.rotation.y = -t + Math.PI * 0.5;
+      droneGimbal.rotation.x = Math.sin(t * 2.4) * (0.25 * moveFactor);
 
-      // ড্রোন ক্যামেরা ছবির নিজস্ব মুভমেন্ট
-      droneCamSprite.position.y = 0.34 + Math.cos(t * 3.1) * (0.08 * moveFactor);
-      droneCamSprite.material.rotation = Math.sin(t * 1.8) * (0.08 * moveFactor);
-
-      // ৩ডি লেজার স্ক্যানার ও ছবির মুভমেন্ট
-      scannerGroup.position.x = -1.65 + Math.sin(t * 0.85) * (0.55 * moveFactor);
-      scannerGroup.position.z = -1.25 + Math.cos(t * 0.85) * (0.45 * moveFactor);
-      scannerHead.rotation.y = elapsedSec * (1.8 * moveFactor);
-      laserScannerSprite.position.y = 1.72 + Math.sin(t * 2.5) * (0.10 * moveFactor);
-      laserScannerSprite.material.rotation = Math.cos(t * 1.6) * (0.06 * moveFactor);
+      scannerGroup.position.x = -1.65 + Math.sin(t * 0.9) * (0.65 * moveFactor);
+      scannerGroup.position.z = -1.25 + Math.cos(t * 0.9) * (0.5 * moveFactor);
+      scannerHead.rotation.y = elapsedSec * (1.9 * moveFactor);
 
       pointCloud.visible = sceneObj.partKey === 'pointcloud' || sceneObj.partKey === 'scanner';
       scanCone.visible = sceneObj.partKey === 'uav';
@@ -1529,11 +1487,11 @@
       }
     }
 
-    // পুরো স্ক্রিনজুড়ে ২:২ সমান বর্গ গ্রাফ লাইন (logo canvas)
+    // পুরো স্ক্রিনজুড়ে ২:২ সমান বর্গ গ্রাফ লাইন
     function drawSquareGraphGrid(ctx, w, h) {
       const step = 64;
       ctx.save();
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.09)';
       ctx.lineWidth = 1;
       for (let x = 0; x <= w; x += step) {
         ctx.beginPath();
@@ -1580,39 +1538,110 @@
       ctx.restore();
     }
 
-    function drawFacebookIcon(ctx, x, y, r) {
+    // ফেসবুক (f) আইকন + ডানদিকে @ Saroar Alam Saboj ব্যানার বার
+    function drawFacebookBannerBadge(ctx, x, y, expandP, scale = 1, active = false) {
       ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const r = 20;
+      const fullBarW = 198;
+      const barW = Math.max(0, fullBarW * expandP);
+
+      if (barW > 4) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(r - 4, -15, barW, 30, [0, 15, 15, 0]);
+        ctx.fillStyle = active ? 'rgba(24, 119, 242, 0.34)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#1877F2';
+        ctx.stroke();
+        ctx.clip();
+
+        ctx.globalAlpha = clamp01((expandP - 0.25) / 0.75);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('@ Saroar Alam Saboj', r + 10, 1);
+        ctx.restore();
+      }
+
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fillStyle = '#1877F2';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.strokeStyle = active ? '#ffffff' : 'rgba(255,255,255,0.65)';
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${Math.round(r * 1.25)}px Arial, sans-serif`;
+      ctx.font = '700 24px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('f', x, y + 2);
+      ctx.fillText('f', 0, 2);
+
       ctx.restore();
     }
 
-    function drawTwitterIcon(ctx, x, y, r) {
+    // টুইটার পাখি আইকন + এক্সপান্ড হওয়া @ Saroar Alam Saboj ব্যানার বার
+    function drawTwitterBirdBannerBadge(ctx, x, y, expandP, scale = 1, active = false) {
       ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const r = 20;
+      const fullBarW = 198;
+      const barW = Math.max(0, fullBarW * expandP);
+
+      if (barW > 4) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(r - 4, -15, barW, 30, [0, 15, 15, 0]);
+        ctx.fillStyle = active ? 'rgba(34, 211, 238, 0.24)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.stroke();
+        ctx.clip();
+
+        ctx.globalAlpha = clamp01((expandP - 0.25) / 0.75);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 13px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('@ Saroar Alam Saboj', r + 10, 1);
+        ctx.restore();
+      }
+
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#22d3ee';
+      ctx.strokeStyle = active ? '#ffffff' : '#22d3ee';
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${Math.round(r * 1.05)}px Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('𝕏', x, y + 1);
+      // টুইটার পাখি ভেক্টর সিলুয়েট
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-9, 5);
+      ctx.quadraticCurveTo(-2, 7, 5, 2);
+      ctx.quadraticCurveTo(9, -1, 10, -6);
+      ctx.lineTo(13, -8);
+      ctx.lineTo(9.5, -8.5);
+      ctx.quadraticCurveTo(7, -11, 3, -9);
+      ctx.quadraticCurveTo(0, -7, -2, -4);
+      ctx.quadraticCurveTo(-7, -4, -10, -8);
+      ctx.quadraticCurveTo(-11, -3, -7, 0);
+      ctx.quadraticCurveTo(-10, 0, -11, -1);
+      ctx.quadraticCurveTo(-11, 3, -9, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
       ctx.restore();
     }
 
@@ -1660,7 +1689,7 @@
       const cx = w * 0.5;
       const cy = h * 0.5;
 
-      // বাকি কাজ শেষ করে নিচের দিকে বাউন্স হয়ে ১ম সিনে যাওয়ার হিসাব
+      // ফলো ক্লিক হওয়ার ৫ সেকেন্ড পর নিচের দিকে বাউন্স/ড্রপ-ডাউন হয়ে ১ম সিনে যাওয়ার হিসাব
       const bounceT = clamp01((elapsedSec - LOGO_BOUNCE_DOWN_START_SEC) / (LOGO_SCENE_DURATION_SEC - LOGO_BOUNCE_DOWN_START_SEC));
       let bounceDownY = 0;
       let bounceExitAlpha = 1;
@@ -1679,22 +1708,23 @@
         }
       }
 
-      // নিচের আইটেমগুলো 50% opacity-তে ঝাপসা
+      // মাউস টাচের পর নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হয়ে নিচে অপেক্ষা করবে
       const dimAfterTouchP = smoothstep(LOGO_TOUCH_END_SEC - 0.15, LOGO_TOUCH_END_SEC + 0.15, elapsedSec);
       const itemsOpacityAfterTouch = 1 - 0.5 * dimAfterTouchP;
+      const lowerWaitDropY = 16 * dimAfterTouchP;
 
       const baseCardW = Math.min(340, w * 0.76);
       const cardH = 44;
 
-      const photoCenter = { x: cx, y: cy - 72 + bounceDownY };
-      const fbCenter = { x: cx - 108, y: cy - 72 + bounceDownY };
-      const twCenter = { x: cx + 108, y: cy - 72 + bounceDownY };
+      const photoCenter = { x: cx, y: cy - 92 + lowerWaitDropY + bounceDownY };
+      const fbCenter = { x: cx - 102, y: cy - 22 + lowerWaitDropY + bounceDownY };
+      const twCenter = { x: cx - 102, y: cy + 28 + lowerWaitDropY + bounceDownY };
 
       const cardSpecs = [
         {
           start: LOGO_CARD1_START_SEC,
           w: baseCardW,
-          y: cy + 24 + bounceDownY,
+          y: cy + 68 + lowerWaitDropY + bounceDownY,
           label: 'Graphics Designer',
           accent: '#22d3ee',
           hasPhoto: true
@@ -1702,7 +1732,7 @@
         {
           start: LOGO_CARD2_START_SEC,
           w: baseCardW * 0.88,
-          y: cy + 78 + bounceDownY,
+          y: cy + 120 + lowerWaitDropY + bounceDownY,
           label: 'Web developer',
           accent: '#5ce5be',
           hasPhoto: false
@@ -1710,7 +1740,7 @@
         {
           start: LOGO_CARD3_START_SEC,
           w: baseCardW * 0.77,
-          y: cy + 132 + bounceDownY,
+          y: cy + 172 + lowerWaitDropY + bounceDownY,
           label: 'Land Surveyor',
           accent: '#f7af72',
           hasPhoto: false
@@ -1718,9 +1748,9 @@
       ];
 
       const waypoints = [
-        { x: photoCenter.x, y: photoCenter.y + 10 },
-        { x: fbCenter.x, y: fbCenter.y + 8 },
-        { x: twCenter.x, y: twCenter.y + 8 },
+        { x: photoCenter.x, y: photoCenter.y + 8 },
+        { x: fbCenter.x + 65, y: fbCenter.y + 4 },
+        { x: twCenter.x + 65, y: twCenter.y + 4 },
         { x: cx, y: cardSpecs[0].y + cardH * 0.5 },
         { x: cx, y: cardSpecs[1].y + cardH * 0.5 },
         { x: cx, y: cardSpecs[2].y + cardH * 0.5 }
@@ -1746,47 +1776,63 @@
         }
       }
 
-      // ১. প্রোফাইল ছবি / অ্যাভাটার (Saroar Alam Saboj)
-      const photoAnim = easeOutBack(clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.45));
+      // ১. প্রথমে আপনার প্রোফাইল ছবি (Saroar Alam Saboj)
+      const photoAnim = easeOutBack(clamp01((elapsedSec - LOGO_PHOTO_START_SEC) / 0.42));
       if (elapsedSec >= LOGO_PHOTO_START_SEC) {
         const isTouched = activeTouchIdx === 0;
-        const r = 48 * Math.max(0.01, photoAnim) * (isTouched ? 1.08 : 1);
+        const r = 42 * Math.max(0.01, photoAnim) * (isTouched ? 1.08 : 1);
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(photoAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
         drawCircularPhoto(logoOutroCtx, photoCenter.x, photoCenter.y, r, 'SAS');
 
         logoOutroCtx.fillStyle = '#f8fafc';
-        logoOutroCtx.font = '700 22px "Hind Siliguri", sans-serif';
+        logoOutroCtx.font = '700 20px "Hind Siliguri", sans-serif';
         logoOutroCtx.textAlign = 'center';
         logoOutroCtx.textBaseline = 'middle';
-        logoOutroCtx.fillText('Saroar Alam Saboj', photoCenter.x, photoCenter.y + r + 24);
+        logoOutroCtx.fillText('Saroar Alam Saboj', photoCenter.x, photoCenter.y + r + 20);
         logoOutroCtx.restore();
       }
 
-      // ২. ফেসবুক আইকন
-      const fbAnim = easeOutBack(clamp01((elapsedSec - LOGO_FB_START_SEC) / 0.4));
+      // ২. ব্যানার ব্যাজ ১: ফেসবুক (f) আইকন + ডানদিকে @ Saroar Alam Saboj ব্যানার বার
+      const fbAnim = easeOutBack(clamp01((elapsedSec - LOGO_FB_START_SEC) / 0.36));
+      const fbExpand = smoothstep(LOGO_FB_START_SEC + 0.12, LOGO_FB_START_SEC + 0.55, elapsedSec);
       if (elapsedSec >= LOGO_FB_START_SEC) {
         const isTouched = activeTouchIdx === 1;
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(fbAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
-        drawFacebookIcon(logoOutroCtx, fbCenter.x, fbCenter.y, 22 * Math.max(0.01, fbAnim) * (isTouched ? 1.12 : 1));
+        drawFacebookBannerBadge(
+          logoOutroCtx,
+          fbCenter.x,
+          fbCenter.y,
+          fbExpand,
+          Math.max(0.01, fbAnim) * (isTouched ? 1.06 : 1),
+          isTouched
+        );
         logoOutroCtx.restore();
       }
 
-      // ৩. টুইটার আইকন
-      const twAnim = easeOutBack(clamp01((elapsedSec - LOGO_TW_START_SEC) / 0.4));
+      // ৩. ব্যানার ব্যাজ ২: টুইটার পাখি আইকন + এক্সপান্ড হওয়া @ Saroar Alam Saboj ব্যানার বার
+      const twAnim = easeOutBack(clamp01((elapsedSec - LOGO_TW_START_SEC) / 0.36));
+      const twExpand = smoothstep(LOGO_TW_START_SEC + 0.12, LOGO_TW_START_SEC + 0.55, elapsedSec);
       if (elapsedSec >= LOGO_TW_START_SEC) {
         const isTouched = activeTouchIdx === 2;
         logoOutroCtx.save();
         logoOutroCtx.globalAlpha = clamp01(twAnim) * itemsOpacityAfterTouch * bounceExitAlpha;
-        drawTwitterIcon(logoOutroCtx, twCenter.x, twCenter.y, 22 * Math.max(0.01, twAnim) * (isTouched ? 1.12 : 1));
+        drawTwitterBirdBannerBadge(
+          logoOutroCtx,
+          twCenter.x,
+          twCenter.y,
+          twExpand,
+          Math.max(0.01, twAnim) * (isTouched ? 1.06 : 1),
+          isTouched
+        );
         logoOutroCtx.restore();
       }
 
-      // ৪. তিনটি প্রফেশনাল কার্ড
+      // ৪. তিনটি প্রফেশনাল কার্ড (সঠিক অনুপাতে: baseCardW, baseCardW * 0.88, baseCardW * 0.77)
       cardSpecs.forEach((c, idx) => {
         if (elapsedSec < c.start) return;
-        const p = clamp01((elapsedSec - c.start) / 0.38);
+        const p = clamp01((elapsedSec - c.start) / 0.35);
         const popScale = easeOutBack(p);
         const isTouched = activeTouchIdx === idx + 3;
 
@@ -1823,20 +1869,21 @@
         logoOutroCtx.restore();
       });
 
-      // ৫. নিচের আইটেমগুলো 50% opacity-তে ঝাপসা হলে ফলো বাটন ভেসে উঠে সবার উপরে থাকবে
-      const followShowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_SHOW_SEC + 0.35, elapsedSec);
+      // ৫. উপরে Follow বাটন ভেসে ওঠা, ক্লিক ও সাউন্ড
+      const followShowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_SHOW_SEC + 0.32, elapsedSec);
       const followPop = easeOutBack(followShowP);
-      const isClickingFollow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC && elapsedSec <= LOGO_FOLLOW_CLICK_SEC + 0.45;
+      const isFollowClicked = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
+      const isClickingFollow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC && elapsedSec <= LOGO_FOLLOW_CLICK_SEC + 0.42;
 
       if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickedPlayed) {
         followClickedPlayed = true;
-        playBadgePop3Sound(0.65);
+        playBadgePop3Sound(0.72);
       }
 
-      const followBtnW = 184;
+      const followBtnW = 196;
       const followBtnH = 48;
       const followBtnX = cx - followBtnW * 0.5;
-      const followBtnY = cy - 186 + bounceDownY;
+      const followBtnY = cy - 178 + bounceDownY;
 
       if (followShowP > 0.01) {
         logoOutroCtx.save();
@@ -1849,7 +1896,7 @@
 
         logoOutroCtx.shadowColor = 'rgba(34, 211, 238, 0.65)';
         logoOutroCtx.shadowBlur = 22;
-        logoOutroCtx.fillStyle = elapsedSec >= LOGO_FOLLOW_CLICK_SEC ? '#5ce5be' : '#22d3ee';
+        logoOutroCtx.fillStyle = isFollowClicked ? '#5ce5be' : '#22d3ee';
         logoOutroCtx.beginPath();
         logoOutroCtx.roundRect(followBtnX, followBtnY, followBtnW, followBtnH, 999);
         logoOutroCtx.fill();
@@ -1864,14 +1911,14 @@
         logoOutroCtx.textAlign = 'center';
         logoOutroCtx.textBaseline = 'middle';
         logoOutroCtx.fillText(
-          elapsedSec >= LOGO_FOLLOW_CLICK_SEC ? '✓ Following' : '+ Follow',
+          isFollowClicked ? 'Follow  ✓' : '+ Follow',
           cx,
           followBtnY + followBtnH * 0.5 + 1
         );
         logoOutroCtx.restore();
       }
 
-      // ৬. মাউস কার্সর (ফলো বাটনের ওপরেও দৃশ্যমান)
+      // ৬. মাউস কার্সর
       if (elapsedSec > LOGO_TOUCH_END_SEC) {
         const lastWp = waypoints[waypoints.length - 1];
         const moveToFollowP = smoothstep(LOGO_FOLLOW_SHOW_SEC, LOGO_FOLLOW_CLICK_SEC, elapsedSec);
