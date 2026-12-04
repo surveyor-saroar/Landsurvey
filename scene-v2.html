@@ -1229,6 +1229,26 @@ body.is-paused .drone-rec-dot { animation-play-state: paused !important; }
       }
       graphWavePrimary.setAttribute('d', d1);
       graphWaveSecondary.setAttribute('d', d2);
+      if (scannerGroup) {
+        scannerGroup.children.forEach((child) => {
+          if (child !== scannerHead && child.geometry && child.geometry.type === 'CylinderGeometry') {
+            child.visible = false;
+          }
+        });
+      }
+
+      const svgDroneCamUnit = document.getElementById('svg-drone-camera-unit');
+      if (svgDroneCamUnit) {
+        const orbitFactor = isOrbiting ? 1.35 : 0.85;
+        const altOffset = (orbitHeight - 6.2) * 2.2;
+        const camBobX = 96 + Math.cos(tNow * 1.8 * orbitFactor) * 5;
+        const camBobY = 132 + Math.sin(tNow * 2.3 * orbitFactor) * 6 + altOffset;
+        const camTilt = Math.sin(tNow * 1.7) * (isOrbiting ? 5.5 : 3.0);
+        svgDroneCamUnit.setAttribute(
+          'transform',
+          `translate(${camBobX.toFixed(1)}, ${camBobY.toFixed(1)}) rotate(${camTilt.toFixed(1)}, 33, 34)`
+        );
+      }
 if (scannerGroup) {
         scannerGroup.children.forEach((child) => {
           if (child !== scannerHead && child.geometry && child.geometry.type === 'CylinderGeometry') {
