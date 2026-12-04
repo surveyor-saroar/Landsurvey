@@ -1,208 +1,754 @@
-ctx.lineTo(8, 0);
-          ctx.lineTo(4, 4);
-          ctx.stroke();
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>চান্দিনা স্যাটেলাইট ম্যাপ, ড্রোন অরবিট ও 3D জরিপ — Saroar Alam Saboj</title>
+  <style>
+    :root {
+      --bg-dark: #060a12;
+      --bg-radial-center: #0c182b;
+      --nano-cyan: #22d3ee;
+      --accent-mint: #5ce5be;
+      --accent-peach: #f7af72;
+      --accent-coral: #ec5337;
+      --highlight-text: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-dark);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      position: relative;
+      color: #f8fafc;
+    }
+
+    #full-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #reel-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      overflow: hidden;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    #scene-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #scene-hud .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--nano-cyan);
+      box-shadow: 0 0 8px var(--nano-cyan);
+      animation: pulseDot 1.1s infinite ease-in-out;
+    }
+
+    #scene-hud.paused .hud-dot {
+      background: var(--accent-coral);
+      box-shadow: 0 0 8px var(--accent-coral);
+      animation: none;
+    }
+
+    #scene-hud .hud-time {
+      color: var(--accent-peach);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #full-screen-text-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      opacity: 0.45;
+    }
+
+    .fs-marquee-line {
+      font-size: clamp(16px, 2.1vw, 28px);
+      font-weight: 700;
+      white-space: nowrap;
+      color: rgba(248, 250, 252, 0.09);
+      letter-spacing: 1.5px;
+      will-change: transform;
+      animation: fullScreenMarqueeLeft 22s linear infinite;
+    }
+
+    .fs-marquee-line.reverse {
+      color: rgba(34, 211, 238, 0.1);
+      animation: fullScreenMarqueeRight 26s linear infinite;
+    }
+
+    @keyframes fullScreenMarqueeLeft {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes fullScreenMarqueeRight {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
+    #main-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      display: block;
+    }
+
+    #svg-gear-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #svg-gear-overlay.active {
+      opacity: 1;
+    }
+
+    .drone-rec-dot {
+      animation: droneRecBlink 1.1s infinite ease-in-out;
+    }
+
+    @keyframes droneRecBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    #scene-title-wrap {
+      position: absolute;
+      top: 56px;
+      left: 0;
+      right: 0;
+      z-index: 12;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 24px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-headline {
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .hl-words {
+      position: relative;
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, var(--nano-cyan) 0%, var(--accent-mint) 50%, var(--accent-peach) 100%);
+      color: var(--highlight-text);
+      font-weight: 700;
+    }
+
+    #voiceover-caption-wrap {
+      position: absolute;
+      bottom: 44px;
+      left: 16px;
+      right: 16px;
+      z-index: 12;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .vo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 700;
+      background: rgba(9, 13, 22, 0.86);
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #f8fafc;
+    }
+
+    .vo-accent {
+      background: linear-gradient(90deg, var(--nano-cyan) 0%, var(--accent-mint) 100%);
+      color: var(--highlight-text);
+      padding: 2px 10px;
+      border-radius: 5px;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.7); opacity: 0.5; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    body.is-paused * {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="full-bg"></div>
+
+  <div id="reel-stage">
+    <div id="scene-hud">
+      <span class="hud-dot"></span>
+      <span id="hud-scene-label">SCENE 1/7</span>
+      <span>•</span>
+      <span id="hud-time-label" class="hud-time">9.0s</span>
+    </div>
+
+    <div id="full-screen-text-layer">
+      <div class="fs-marquee-line">চান্দিনা স্যাটেলাইট ম্যাপ • ড্রোন সার্ভে • কাদুটি মৌজা</div>
+      <div class="fs-marquee-line reverse">Saroar Alam Saboj • Graphics Designer • Web developer • Land Surveyor</div>
+    </div>
+
+    <div id="scene-title-wrap"></div>
+    <canvas id="main-canvas"></canvas>
+
+    <svg id="svg-gear-overlay" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="svgCamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#22d3ee" />
+          <stop offset="100%" stop-color="#5ce5be" />
+        </linearGradient>
+      </defs>
+      <g id="svg-drone-camera-unit" transform="translate(96, 132)">
+        <rect x="7" y="18" width="52" height="35" rx="8" fill="#07111e" stroke="url(#svgCamGrad)" stroke-width="2.8" />
+        <circle cx="33" cy="35.5" r="10.5" fill="#09182b" stroke="#5ce5be" stroke-width="2.6" />
+        <circle cx="33" cy="35.5" r="4.5" fill="#22d3ee" />
+        <line x1="13" y1="25" x2="19" y2="25" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+        <circle class="drone-rec-dot" cx="50" cy="25" r="2.8" fill="#5ce5be" />
+      </g>
+    </svg>
+
+    <div id="voiceover-caption-wrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+          const rArr = Array.isArray(radii)
+            ? [radii[0] || 0, radii[1] || 0, radii[2] || 0, radii[3] || 0]
+            : [radii || 0, radii || 0, radii || 0, radii || 0];
+          this.beginPath();
+          this.moveTo(x + rArr[0], y);
+          this.arcTo(x + w, y, x + w, y + h, rArr[1]);
+          this.arcTo(x + w, y + h, x, y + h, rArr[2]);
+          this.arcTo(x, y + h, x, y, rArr[3]);
+          this.arcTo(x, y, x + w, y, rArr[0]);
+          this.closePath();
+          return this;
+        };
+      }
+
+      const SCENES = [
+        { id: 'map_geo_scene', shortName: 'চান্দিনা স্যাটেলাইট ম্যাপ', duration: 9.0, type: 'map_geo', headline: 'স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি', vo: ['চান্দিনা থেকে', 'কাদুটি বাজার'] },
+        { id: 'aerial_imagery', shortName: 'UAV ড্রোন অরবিট', duration: 5.5, type: 'survey', mode: 'uav', headline: 'ড্রোন ও UAV থেকে Aerial Imagery', vo: ['ড্রোন থেকে', 'হাই-রেজ ভিউ'] },
+        { id: 'kaduti_mouza_zoom', shortName: 'মৌজা : কাদুটি জুম', duration: 4.5, type: 'survey', mode: 'mouza_zoom', headline: 'ক্লোজ-আপ জুম: মৌজা : কাদুটি', vo: ['মৌজা কাদুটি', 'প্লট সীমানা'] },
+        { id: 'orthomosaics', shortName: 'Orthomosaics', duration: 4.5, type: 'survey', mode: 'mouza', headline: 'নিখুঁত ম্যাপ তৈরিতে Orthomosaics', vo: ['কাদুটি মৌজার', 'ডিজিটাল প্লট'] },
+        { id: 'scanner_3d', shortName: '3D Scanners', duration: 4.5, type: 'survey', mode: 'scanner', headline: 'লেজার স্ক্যানিংয়ে 3D Scanners', vo: ['লেজার স্ক্যান', '3D ডেটা'] },
+        { id: 'site_data_3d', shortName: '3D Site Data', duration: 4.5, type: 'survey', mode: 'pointcloud', headline: 'সম্পূর্ণ বিশ্লেষণে 3D Site Data', vo: ['পয়েন্ট ক্লাউড', 'সার্ভে ভিউ'] },
+        { id: 'logo_outro', shortName: 'Saroar Alam Saboj', duration: 7.5, type: 'logo', headline: 'ডিজিটাল প্রোফাইল: Saroar Alam Saboj', vo: ['Saroar Alam', 'Saboj'] }
+      ];
+
+      const ROLE_CARDS = [
+        { title: 'Graphics Designer', icon: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: 1.55 },
+        { title: 'Web developer', icon: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: 1.85 },
+        { title: 'Land Surveyor', icon: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: 2.15 }
+      ];
+
+      const stage = document.getElementById('reel-stage');
+      const canvas = document.getElementById('main-canvas');
+      const ctx = canvas.getContext('2d');
+      const svgGearOverlay = document.getElementById('svg-gear-overlay');
+      const svgDroneCamUnit = document.getElementById('svg-drone-camera-unit');
+      const sceneTitleWrap = document.getElementById('scene-title-wrap');
+      const voWrap = document.getElementById('voiceover-caption-wrap');
+      const hudEl = document.getElementById('scene-hud');
+      const hudSceneLabel = document.getElementById('hud-scene-label');
+      const hudTimeLabel = document.getElementById('hud-time-label');
+
+      let isPaused = false;
+      let currentSceneIdx = 0;
+      let sceneTimer = 0;
+      let globalTime = 0;
+      let lastMs = performance.now();
+      let viewW = 1280;
+      let viewH = 720;
+
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        const x = clamp(t);
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      };
+
+      const fallbackAvatar = document.createElement('canvas');
+      fallbackAvatar.width = 280;
+      fallbackAvatar.height = 280;
+      (() => {
+        const fctx = fallbackAvatar.getContext('2d');
+        const g = fctx.createLinearGradient(0, 0, 280, 280);
+        g.addColorStop(0, '#1d4ed8');
+        g.addColorStop(0.55, '#6d28d9');
+        g.addColorStop(1, '#0f766e');
+        fctx.fillStyle = g;
+        fctx.fillRect(0, 0, 280, 280);
+        fctx.fillStyle = '#f8fafc';
+        fctx.beginPath();
+        fctx.arc(140, 102, 46, 0, Math.PI * 2);
+        fctx.fill();
+        fctx.beginPath();
+        fctx.moveTo(56, 254);
+        fctx.bezierCurveTo(56, 186, 96, 162, 140, 162);
+        fctx.bezierCurveTo(184, 162, 224, 186, 224, 254);
+        fctx.closePath();
+        fctx.fill();
+      })();
+
+      const activeAvatar = fallbackAvatar;
+
+      function setHeadline(text) {
+        const words = (text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          sceneTitleWrap.innerHTML = '';
+          return;
+        }
+        if (words.length > 2) {
+          const prefix = words.slice(0, -2).join(' ');
+          const tail = words.slice(-2).join(' ');
+          sceneTitleWrap.innerHTML = `<h1 class="scene-headline">${prefix} <span class="hl-words">${tail}</span></h1>`;
         } else {
-          ctx.strokeRect(-7, -6, 14, 12);
+          sceneTitleWrap.innerHTML = `<h1 class="scene-headline"><span class="hl-words">${words.join(' ')}</span></h1>`;
+        }
+      }
+
+      function setVoiceover(pair) {
+        if (!pair || !pair.length) {
+          voWrap.innerHTML = '';
+          return;
+        }
+        if (pair.length >= 2) {
+          voWrap.innerHTML = `<div class="vo-pill"><span>${pair[0]}</span> <span class="vo-accent">${pair[1]}</span></div>`;
+        } else {
+          voWrap.innerHTML = `<div class="vo-pill"><span class="vo-accent">${pair[0]}</span></div>`;
+        }
+      }
+
+      function applyScene(idx) {
+        currentSceneIdx = idx % SCENES.length;
+        sceneTimer = 0;
+        const sc = SCENES[currentSceneIdx];
+
+        hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
+        setHeadline(sc.headline);
+        setVoiceover(sc.vo);
+
+        const lines = document.querySelectorAll('#full-screen-text-layer .fs-marquee-line');
+        if (lines.length >= 2) {
+          lines[0].textContent = `${sc.headline} • ${sc.shortName}`;
+          lines[1].textContent = `${sc.vo.join(' ')} • Saroar Alam Saboj`;
+        }
+
+        svgGearOverlay.classList.toggle('active', sc.type === 'survey');
+      }
+
+      stage.addEventListener('click', () => {
+        isPaused = !isPaused;
+        document.body.classList.toggle('is-paused', isPaused);
+        hudEl.classList.toggle('paused', isPaused);
+        lastMs = performance.now();
+      });
+
+      function resize() {
+        viewW = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        viewH = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      applyScene(0);
+
+      // 3D প্রজেকশন হেল্পার (X, Y, Z থেকে স্ক্রিন স্থানাঙ্ক ও স্কেল)
+      function project3D(x, y, z, cx, cy, focalLength) {
+        const depth = Math.max(80, focalLength + z);
+        const scale = focalLength / depth;
+        return {
+          sx: cx + x * scale,
+          sy: cy + y * scale,
+          scale: scale
+        };
+      }
+
+      function drawMapScene(w, h, elapsed, t) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        bg.addColorStop(0, '#0b2538');
+        bg.addColorStop(0.55, '#071524');
+        bg.addColorStop(1, '#050911');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const zoomP = easeOutCubic(clamp((elapsed - 0.8) / 6.0));
+        const scale = lerp(0.95, 1.48, zoomP);
+        const cx = lerp(w * 0.46, w * 0.54, zoomP);
+        const cy = lerp(h * 0.50, h * 0.55, zoomP);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // স্যাটেলাইট টেরেইন ব্লক ও গ্রিড
+        const tileSize = 54;
+        for (let gx = -540; gx <= 540; gx += tileSize) {
+          for (let gy = -380; gy <= 380; gy += tileSize) {
+            const hash = Math.abs(Math.sin(gx * 0.031 + gy * 0.047));
+            if (hash > 0.62) {
+              ctx.fillStyle = 'rgba(20, 83, 72, 0.14)';
+              ctx.fillRect(gx, gy, tileSize - 2, tileSize - 2);
+            } else if (hash < 0.18) {
+              ctx.fillStyle = 'rgba(14, 116, 144, 0.12)';
+              ctx.fillRect(gx, gy, tileSize - 2, tileSize - 2);
+            }
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+        ctx.lineWidth = 1;
+        for (let gx = -540; gx <= 540; gx += tileSize) {
           ctx.beginPath();
-          ctx.moveTo(-7, 0);
-          ctx.lineTo(7, 0);
-          ctx.moveTo(-1, -6);
-          ctx.lineTo(-1, 6);
+          ctx.moveTo(gx, -380);
+          ctx.lineTo(gx, 380);
           ctx.stroke();
         }
+        for (let gy = -380; gy <= 380; gy += tileSize) {
+          ctx.beginPath();
+          ctx.moveTo(-540, gy);
+          ctx.lineTo(540, gy);
+          ctx.stroke();
+        }
+
+        // স্যাটেলাইট হাইওয়ে ও সংযোগ রেখা
+        ctx.strokeStyle = 'rgba(247, 175, 114, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-420, -60);
+        ctx.quadraticCurveTo(-80, -35, 280, 75);
+        ctx.stroke();
+
+        // চান্দিনা অঞ্চল সীমানা পলিগন
+        ctx.beginPath();
+        ctx.moveTo(-165, -92);
+        ctx.lineTo(-42, -148);
+        ctx.lineTo(122, -112);
+        ctx.lineTo(188, 24);
+        ctx.lineTo(96, 136);
+        ctx.lineTo(-88, 122);
+        ctx.lineTo(-178, 16);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.11)';
+        ctx.fill();
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -t * 36;
+        ctx.strokeStyle = '#f7af72';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // কাদুটি পিন ও পালস রিং
+        const tx = lerp(-36, 62, zoomP);
+        const ty = lerp(-16, 28, zoomP);
+
+        ctx.beginPath();
+        ctx.moveTo(-36, -16);
+        ctx.lineTo(tx, ty);
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let r = 0; r < 3; r++) {
+          const wave = ((t * 0.85 + r * 0.33) % 1);
+          ctx.beginPath();
+          ctx.arc(tx, ty, 8 + wave * 48, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.85})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#5ce5be';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 16px sans-serif';
+        ctx.fillText(zoomP < 0.5 ? 'চান্দিনা উপজেলা' : 'CX48+C4X, Kaduti', tx + 14, ty - 10);
+
         ctx.restore();
       }
 
-      function drawLogoOutro(w, h, elapsed, t) {
-        const bg = ctx.createLinearGradient(0, 0, w, h);
-        bg.addColorStop(0, '#8b2cf5');
-        bg.addColorStop(0.55, '#5b21b6');
-        bg.addColorStop(1, '#006b76');
+      // দ্বিতীয় দৃশ্য ও সার্ভে সিন: সত্যিকারের 3D Z-অ্যাক্সিস গ্রাফ ও প্লট লেয়ার
+      function drawSurveyScene(w, h, mode, elapsed, t) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
+        bg.addColorStop(0, '#0f223d');
+        bg.addColorStop(1, '#060a12');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
         const cx = w * 0.5;
-        const p = easeOutCubic((elapsed - 0.15) / 0.35);
-        const photoR = lerp(24, 62, p);
-        const photoY = Math.max(155, h * 0.27);
+        const cy = h * 0.56;
+        const focalLength = 560;
+        const zoomFactor = mode === 'mouza_zoom' ? 1.32 : (mode === 'pointcloud' ? 0.92 : 1.0);
 
-        ctx.save();
-        ctx.translate(cx, photoY);
+        if (svgDroneCamUnit) {
+          const dx = 96 + Math.cos(t * 2.2) * 8;
+          const dy = 132 + Math.sin(t * 2.6) * 8;
+          const rot = Math.sin(t * 2.0) * 5;
+          svgDroneCamUnit.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)}, 33, 36)`);
+        }
+
+        // Z-অ্যাক্সিস গ্রিড লাইন (সামনে থেকে গভীর Z-ডেপথের দিকে)
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+        ctx.lineWidth = 1.2;
+        for (let gx = -360; gx <= 360; gx += 72) {
+          const pNear = project3D(gx * zoomFactor, 95, -90, cx, cy, focalLength);
+          const pFar = project3D(gx * zoomFactor, 95, 520, cx, cy, focalLength);
+          ctx.beginPath();
+          ctx.moveTo(pNear.sx, pNear.sy);
+          ctx.lineTo(pFar.sx, pFar.sy);
+          ctx.stroke();
+        }
+        for (let gz = -90; gz <= 520; gz += 76) {
+          const pLeft = project3D(-360 * zoomFactor, 95, gz, cx, cy, focalLength);
+          const pRight = project3D(360 * zoomFactor, 95, gz, cx, cy, focalLength);
+          ctx.beginPath();
+          ctx.moveTo(pLeft.sx, pLeft.sy);
+          ctx.lineTo(pRight.sx, pRight.sy);
+          ctx.stroke();
+        }
+
+        // Z-অ্যাক্সিস এলিভেশন ও ড্রোন ট্র্যাজেক্টরি গ্রাফ লাইন
+        const graphSamples = 36;
+        const graphPts = [];
+        for (let i = 0; i <= graphSamples; i++) {
+          const frac = i / graphSamples;
+          const zVal = lerp(-60, 460, frac);
+          const waveX = Math.sin(frac * Math.PI * 2 + t * 1.8) * 145 * zoomFactor;
+          const waveY = 35 - Math.cos(frac * Math.PI * 1.5 + t * 1.4) * 58;
+          graphPts.push(project3D(waveX, waveY, zVal, cx, cy, focalLength));
+        }
+
+        ctx.beginPath();
+        graphPts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        });
         ctx.strokeStyle = '#5ce5be';
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, 0, photoR + 11, t * 2.5, t * 2.5 + 2.1);
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        ctx.strokeStyle = '#f7af72';
-        ctx.beginPath();
-        ctx.arc(0, 0, photoR + 17, -t * 2.0, -t * 2.0 + 1.8);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(0, 0, photoR, 0, Math.PI * 2);
-        ctx.save();
-        ctx.clip();
-        ctx.drawImage(activeAvatar, -photoR, -photoR, photoR * 2, photoR * 2);
-        ctx.restore();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
-        ctx.restore();
-
-        const badges = [
-          { label: 'Saroar Alam Saboj', color: '#1877F2', tag: 'f', start: 0.65 },
-          { label: 'Saroar Alam Saboj', color: '#1DA1F2', tag: 'X', start: 1.05 }
-        ];
-
-        let nextY = photoY + photoR + 36;
-        badges.forEach((b) => {
-          const bp = easeOutBack((elapsed - b.start) / 0.35);
-          if (bp <= 0.01) return;
-          const bw = 228;
-          const bh = 34;
-          ctx.save();
-          ctx.translate(cx, nextY);
-          ctx.scale(bp, bp);
-          ctx.beginPath();
-          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
-          ctx.fillStyle = b.color;
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 14px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(`${b.tag}  ${b.label}`, 0, 1);
-          ctx.restore();
-          nextY += 44;
-        });
-
-        const cardWBase = Math.min(276, w * 0.78);
-        const cardH = 42;
-        ROLE_CARDS.forEach((card, i) => {
-          const cp = easeOutBack((elapsed - card.startSec) / 0.38);
-          if (cp <= 0.01) return;
-          const cw = cardWBase * card.widthFactor;
-          const cy = nextY + i * 50;
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(cp, cp);
-          ctx.beginPath();
-          ctx.roundRect(-cw / 2, -cardH / 2, cw, cardH, 11);
-          ctx.fillStyle = 'rgba(11, 19, 36, 0.86)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          drawRoleIcon(card.icon, -cw / 2 + 22, 0, card.accent, t + i);
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '700 14px sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(card.title, -cw / 2 + 40, 1);
-
-          ctx.beginPath();
-          ctx.arc(cw / 2 - 18, 0, 9, 0, Math.PI * 2);
-          ctx.fillStyle = '#1877F2';
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(cw / 2 - 21.5, 0.2);
-          ctx.lineTo(cw / 2 - 18.8, 3);
-          ctx.lineTo(cw / 2 - 14.2, -2.6);
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        const followShow = easeOutBack((elapsed - 2.55) / 0.35);
-        const followClicked = elapsed >= 3.05;
-        const btnY = Math.min(h - 95, nextY + ROLE_CARDS.length * 50 + 18);
-
-        if (followShow > 0.01) {
-          const bw = 156;
-          const bh = 42;
-          ctx.save();
-          ctx.translate(cx, btnY);
-          ctx.scale(followShow, followShow);
-          ctx.beginPath();
-          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
-          ctx.fillStyle = followClicked ? '#10b981' : '#22d3ee';
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#07101d';
-          ctx.font = '700 16px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(followClicked ? 'Following' : '+ Follow', 0, 1);
-          ctx.restore();
-
-          if (elapsed >= 2.4 && elapsed < 4.4) {
-            const mp = easeOutCubic((elapsed - 2.4) / 0.65);
-            const curX = lerp(cx + 45, cx + 12, mp);
-            const curY = lerp(photoY, btnY + 8, mp);
-            ctx.save();
-            ctx.translate(curX, curY);
-            ctx.fillStyle = '#f7af72';
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
+        // গ্রাফ নোড ও Z-ডেপথ ভার্টিক্যাল স্ট্রাট
+        graphPts.forEach((pt, idx) => {
+          if (idx % 4 === 0) {
+            const basePt = project3D(
+              Math.sin((idx / graphSamples) * Math.PI * 2 + t * 1.8) * 145 * zoomFactor,
+              95,
+              lerp(-60, 460, idx / graphSamples),
+              cx,
+              cy,
+              focalLength
+            );
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(0, 22);
-            ctx.lineTo(6, 17);
-            ctx.lineTo(11, 26);
-            ctx.lineTo(15, 24);
-            ctx.lineTo(10, 15);
-            ctx.lineTo(18, 15);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(pt.sx, pt.sy);
+            ctx.lineTo(basePt.sx, basePt.sy);
             ctx.stroke();
+
+            ctx.fillStyle = '#f7af72';
+            ctx.beginPath();
+            ctx.arc(pt.sx, pt.sy, Math.max(2.2, 4.5 * pt.scale), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Z-অ্যাক্সিস বরাবর প্লট নম্বর (120 থেকে শুরু)
+        const cols = 5;
+        const rows = 4;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const plotNo = 120 + r * cols + c;
+            const px = (c - (cols - 1) / 2) * 86 * zoomFactor;
+            const pz = lerp(360, -20, r / (rows - 1));
+            const py = 95 + Math.sin(t * 2.2 + c * 0.5 + r * 0.4) * 4;
+            const pr = project3D(px, py, pz, cx, cy, focalLength);
+            const boxW = 54 * pr.scale;
+            const boxH = 30 * pr.scale;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(pr.sx - boxW / 2, pr.sy - boxH / 2, boxW, boxH, 4 * pr.scale);
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(22, 78, 99, 0.52)' : 'rgba(30, 58, 95, 0.52)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+            ctx.lineWidth = Math.max(0.8, 1.4 * pr.scale);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+            ctx.font = `700 ${Math.max(9, Math.round(12 * pr.scale))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(plotNo), pr.sx, pr.sy);
             ctx.restore();
           }
         }
-      }
 
-      function loop(nowMs) {
-        const rawDt = (nowMs - lastMs) / 1000;
-        lastMs = nowMs;
-        const dt = isPaused ? 0 : Math.min(Math.max(rawDt, 0.001), 0.08);
+        // মৌজা : কাদুটি ওয়াটারমার্ক
+        const wm = project3D(0, 92, 140, cx, cy, focalLength);
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.25)';
+        ctx.font = `700 ${Math.max(18, Math.round(30 * wm.scale))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('মৌজা : কাদুটি', wm.sx, wm.sy);
 
-        const sc = SCENES[currentSceneIdx];
-        if (!isPaused) {
-          globalTime += dt;
-          sceneTimer += dt;
-          if (sceneTimer >= sc.duration) {
-            applyScene(currentSceneIdx + 1);
+        // 3D পয়েন্ট ক্লাউড পার্টিকেল (Z-অ্যাক্সিস গভীরতাসহ)
+        if (mode === 'pointcloud' || mode === 'scanner') {
+          const pts = 110;
+          for (let i = 0; i < pts; i++) {
+            const ang = i * 0.65 + t * 1.1;
+            const rad = 35 + (i % 12) * 18;
+            const p3x = Math.cos(ang) * rad;
+            const p3z = 160 + Math.sin(ang) * rad;
+            const p3y = 18 - Math.abs(Math.sin(i * 0.4 + t * 1.6)) * 45;
+            const pt = project3D(p3x, p3y, p3z, cx, cy, focalLength);
+            ctx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#5ce5be';
+            ctx.beginPath();
+            ctx.arc(pt.sx, pt.sy, Math.max(1.4, 2.8 * pt.scale), 0, Math.PI * 2);
+            ctx.fill();
           }
         }
 
-        const rem = Math.max(0, sc.duration - sceneTimer);
-        hudTimeLabel.textContent = isPaused ? `${rem.toFixed(1)}s • PAUSED` : `${rem.toFixed(1)}s`;
+        // 3D Z-অ্যাক্সিস ড্রোন ও স্ক্যান বিম
+        const d3x = Math.cos(t * 1.6) * 115 * zoomFactor;
+        const d3z = 140 + Math.sin(t * 1.2) * 120;
+        const d3y = -115 + Math.sin(t * 2.5) * 14;
+        const dronePt = project3D(d3x, d3y, d3z, cx, cy, focalLength);
+        const groundPt = project3D(d3x, 95, d3z, cx, cy, focalLength);
 
-        if (sc.type === 'map_geo') {
-          drawMapScene(viewW, viewH, sceneTimer, globalTime);
-        } else if (sc.type === 'logo') {
-          drawLogoOutro(viewW, viewH, sceneTimer, globalTime);
-        } else {
-          drawSurveyScene(viewW, viewH, sc.mode, sceneTimer, globalTime);
-        }
+        ctx.beginPath();
+        ctx.moveTo(dronePt.sx, dronePt.sy + 8 * dronePt.scale);
+        ctx.lineTo(groundPt.sx - 56 * groundPt.scale, groundPt.sy);
+        ctx.lineTo(groundPt.sx + 56 * groundPt.scale, groundPt.sy);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.15)';
+        ctx.fill();
 
-        requestAnimationFrame(loop);
+        ctx.save();
+        ctx.translate(dronePt.sx, dronePt.sy);
+        ctx.scale(dronePt.scale, dronePt.scale);
+        ctx.fillStyle = '#07111e';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.roundRect(-24, -8, 48, 16, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        [-28, 28].forEach((px) => {
+          const bladeW = 16 * Math.abs(Math.cos(t * 26 + px));
+          ctx.strokeStyle = '#5ce5be';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px - bladeW, -10);
+          ctx.lineTo(px + bladeW, -10);
+          ctx.stroke();
+        });
+        ctx.restore();
       }
 
-      requestAnimationFrame(loop);
-    })();
-  </script>
-</body>
-</html>
+      function drawRoleIcon(type, cx, cy, color, t) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1 + Math.sin(t * 3.4) * 0.08, 1 + Math.sin(t * 3.4) * 0.08);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (type === 'graphics') {
+          ctx.beginPath();
+          ctx.moveTo(0, -8);
+          ctx.lineTo(7, 3);
+          ctx.lineTo(2.5, 8);
+          ctx.lineTo(-2.5, 8);
+          ctx.lineTo(-7, 3);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (type === 'web') {
+          ctx.beginPath();
+          ctx.moveTo(-4, -4);
+          ctx.lineTo(-8, 0);
+          ctx.lineTo(-4, 4);
+          ctx.moveTo(4, -4);
+          ctx.lineTo(8, 0);
