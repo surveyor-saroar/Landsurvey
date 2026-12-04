@@ -1379,9 +1379,9 @@
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
 
     const ROLE_CARDS_DATA = [
-      { title: 'গ্রাফিক্স ডিজাইন', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.72, startSec: LOGO_CARD1_START_SEC },
-      { title: 'ওয়েব ডেভেলপার', iconType: 'web', accent: '#22d3ee', widthFactor: 0.72, startSec: LOGO_CARD2_START_SEC },
-      { title: 'ল্যান্ড সার্ভেয়ার', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.72, startSec: LOGO_CARD3_START_SEC }
+      { title: 'গ্রাফিক্স ডিজাইন', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.72, sizeScale: 1.0, startSec: LOGO_CARD1_START_SEC },
+      { title: 'ওয়েব ডেভেলপার', iconType: 'web', accent: '#22d3ee', widthFactor: 0.72, sizeScale: 0.75, startSec: LOGO_CARD2_START_SEC },
+      { title: 'ল্যান্ড সার্ভেয়ার', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.72, sizeScale: 0.60, startSec: LOGO_CARD3_START_SEC }
     ];
 
     const logoFallbackCanvas = document.createElement('canvas');
@@ -1755,6 +1755,7 @@
       const {
         centerX, centerY, cardW, cardH,
         title, iconType, accentColor,
+        sizeScale = 1.0,
         animT, itemAlpha
       } = opts;
 
@@ -1763,10 +1764,11 @@
       const popEase = easeOutBackL(clampL(animT / 0.36, 0, 1));
       const slideY = lerpL(12, 0, easeOutFastL(animT / 0.34));
       const alpha = clampL(animT / 0.18, 0, 1) * itemAlpha;
+      const finalScale = popEase * sizeScale;
 
       logoCtx.save();
       logoCtx.translate(centerX, centerY + slideY);
-      logoCtx.scale(popEase, popEase);
+      logoCtx.scale(finalScale, finalScale);
       logoCtx.globalAlpha = alpha;
 
       const radius = 10;
@@ -1880,6 +1882,7 @@
           iconType: card.iconType,
           accentColor: card.accent,
           widthFactor: card.widthFactor,
+          sizeScale: card.sizeScale || 1.0,
           animT: cAnimT,
           itemAlpha: 1.0
         });
