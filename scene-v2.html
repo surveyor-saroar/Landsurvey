@@ -108,8 +108,6 @@
       pointer-events: none; z-index: 6; opacity: 0;
       transition: opacity 0.25s ease;
     }
-    #svg-laser-top-left-wrap,
-    #svg-laser-top-right-wrap,
     #svg-laser-scanner-icon-wrap {
       position: fixed; width: 64px; height: 64px;
       transform: translate(-50%, -50%);
@@ -144,23 +142,6 @@
       <g id="svg-cam-blade-2"><ellipse cx="0" cy="0" rx="11" ry="2.4" fill="#e2e8f0" opacity="0.88" /></g>
       <g id="svg-cam-blade-3"><ellipse cx="0" cy="0" rx="11" ry="2.4" fill="#e2e8f0" opacity="0.88" /></g>
       <g id="svg-cam-blade-4"><ellipse cx="0" cy="0" rx="11" ry="2.4" fill="#e2e8f0" opacity="0.88" /></g>
-    </svg>
-  </div>
-
-  <!-- ২, ৩, ৪ ও ৫ সিনের ৩ডি লেজারের উপরের বাম ও ডান SVG আইকন -->
-  <div id="svg-laser-top-left-wrap">
-    <svg viewBox="0 0 64 64" width="64" height="64">
-      <circle cx="32" cy="32" r="24" fill="rgba(9, 18, 34, 0.85)" stroke="#22d3ee" stroke-width="2.2" />
-      <circle cx="32" cy="32" r="10" fill="none" stroke="#5ce5be" stroke-width="1.8" stroke-dasharray="4 3" />
-      <circle cx="32" cy="32" r="4" fill="#22d3ee" />
-    </svg>
-  </div>
-
-  <div id="svg-laser-top-right-wrap">
-    <svg viewBox="0 0 64 64" width="64" height="64">
-      <circle cx="32" cy="32" r="24" fill="rgba(9, 18, 34, 0.85)" stroke="#f7af72" stroke-width="2.2" />
-      <polygon points="32,14 48,32 32,50 16,32" fill="none" stroke="#facc15" stroke-width="1.8" />
-      <circle cx="32" cy="32" r="4" fill="#f7af72" />
     </svg>
   </div>
 
@@ -219,7 +200,6 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
 
-        // ব্যাকগ্রাউন্ড সাউন্ড ৬% ভলিউমে (৫%-১০% রেঞ্জে)
         gain.gain.setValueAtTime(0.0005, now);
         gain.gain.linearRampToValueAtTime(0.014, now + 0.14);
         gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.68);
@@ -265,7 +245,6 @@
       } catch (e) {}
     }
 
-    // চেক মার্ক ও টিক মার্কের সময় ছোট ছোট সাউন্ড
     function playCheckTickSound(pitchBase = 880) {
       try {
         ensureAudioCtx();
@@ -342,7 +321,7 @@
       } catch (e) {}
     }
 
-    // ==================== ১. প্রথম সিন: স্যাটেলাইট জিওম্যাপ (উপর ও নিচ পূর্ণ কভারেজ + আগের বর্ডার স্ট্রোক লাইন) ====================
+    // ==================== ১. প্রথম সিন: স্যাটেলাইট জিওম্যাপ ====================
     const satelliteTileCache = new Map();
     function getSatelliteTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -763,7 +742,6 @@
       let desiredZoom = baseZoom;
       const zAmpDeg = 7.5 + Math.sin(tNow * 1.1) * 2.5;
       let rotZ = Math.sin(tNow * 1.45) * zAmpDeg;
-      // রোটেট চলাকালীন উপর ও নিচের খালি অংশ ঢাকতে যথেষ্ট অতিরিক্ত স্কেল (1.28+)
       let stageScale = 1.28;
       let trimProgress = 0.0;
 
@@ -885,8 +863,10 @@
         ctx.closePath();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
         ctx.fill();
-        // আগের মৌজা বর্ডার স্ট্রোক লাইন (solid line 2.6px)
-        ctx.lineWidth = 2.6;
+        // চান্দিনা উপজেলার বর্ডার ড্যাশ লাইন (চিকন সাদা কালারের)
+        ctx.setLineDash([4, 3.5]);
+        ctx.lineDashOffset = -(tNow * 24) % 7.5;
+        ctx.lineWidth = 0.85;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.stroke();
         ctx.restore();
@@ -953,12 +933,14 @@
         }
         overlayCtx.globalAlpha = 1.0;
 
+        // কাদুটির ওয়েব নির্দিষ্ট স্থানে লক করা (স্থির রেডিয়াস ও লকড পজিশন)
         if (sceneElapsed >= tTrackEnd) {
+          const lockedRadii = [14, 28, 42];
+          const lockedAlphas = [0.95, 0.65, 0.38];
           for (let r = 0; r < 3; r++) {
-            const wave = (tNow * 0.8 + r * 0.33) % 1;
             overlayCtx.beginPath();
-            overlayCtx.arc(targetPt.x, targetPt.y, 10 + wave * 54, 0, Math.PI * 2);
-            overlayCtx.strokeStyle = `rgba(255, 255, 255, ${(1 - wave) * 0.92})`;
+            overlayCtx.arc(targetPt.x, targetPt.y, lockedRadii[r], 0, Math.PI * 2);
+            overlayCtx.strokeStyle = `rgba(255, 255, 255, ${lockedAlphas[r]})`;
             overlayCtx.lineWidth = 1.9;
             overlayCtx.stroke();
           }
@@ -984,6 +966,7 @@
     let mouzaGroup = null;
     let mouzaMeshes = [];
     let uavGroup = null;
+    let droneBodyMesh = null;
     let scanCone = null;
     let scannerGroup = null;
     let scannerHead = null;
@@ -1055,7 +1038,6 @@
       plotGroup = new THREE.Group();
       threeScene.add(plotGroup);
 
-      // নিচের গ্রাউন্ড জুড়ে বিস্তৃত জরিপ গ্রাউন্ড (64 x 64 units)
       const boxSize = 64.0;
       const landMat = new THREE.MeshStandardMaterial({
         color: 0x0f1f33,
@@ -1091,7 +1073,6 @@
       dividerLine.position.set(0, 0.015, 0);
       plotGroup.add(dividerLine);
 
-      // ধারাবাহিক প্লট নাম্বারগুলো বিস্তৃতভাবে বসানো হলো (১২০ থেকে শুরু করে ধারাবাহিকভাবে)
       mouzaGroup = new THREE.Group();
       const cols = 34;
       const rows = 34;
@@ -1150,12 +1131,69 @@
 
       plotGroup.add(mouzaGroup);
 
+      // ড্রোন গ্রুপ ও উপরের অংশ স্পষ্টভাবে চোখে পড়ার মতো 3D ড্রোন বডি, আর্ম ও রোটার
       uavGroup = new THREE.Group();
-      uavGroup.scale.set(1.25, 1.25, 1.25);
+      uavGroup.scale.set(1.3, 1.3, 1.3);
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
 
-      // ড্রোন ক্যামেরা থেকে চিকন ও কালারফুল লেজার রশ্মি
+      const droneShellGroup = new THREE.Group();
+      const fuselageMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.35,
+        roughness: 0.25
+      });
+      const fuselageMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.36), fuselageMat);
+      fuselageMesh.position.y = 0.04;
+      droneShellGroup.add(fuselageMesh);
+
+      const topCapMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.06, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, roughness: 0.2 })
+      );
+      topCapMesh.position.y = 0.13;
+      droneShellGroup.add(topCapMesh);
+
+      const armMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.4, roughness: 0.3 });
+      const arm1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.035, 0.045), armMat);
+      arm1.rotation.y = Math.PI / 4;
+      droneShellGroup.add(arm1);
+
+      const arm2 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.035, 0.045), armMat);
+      arm2.rotation.y = -Math.PI / 4;
+      droneShellGroup.add(arm2);
+
+      const motorPositions = [
+        [-0.36, 0.05, -0.36],
+        [0.36, 0.05, -0.36],
+        [-0.36, 0.05, 0.36],
+        [0.36, 0.05, 0.36]
+      ];
+      const rotorMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 });
+      motorPositions.forEach(([mx, my, mz]) => {
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.07, 12), fuselageMat);
+        pod.position.set(mx, my, mz);
+        droneShellGroup.add(pod);
+
+        const rotorDisc = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.18, 20), rotorMat);
+        rotorDisc.rotation.x = -Math.PI / 2;
+        rotorDisc.position.set(mx, my + 0.045, mz);
+        droneShellGroup.add(rotorDisc);
+      });
+
+      // ড্রোন বডির ঠিক নিচে ছিদ্র (aperture ring) যার ভেতর দিয়ে রশ্মি নিচে গ্রাউন্ডে যাচ্ছে
+      const apertureRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.025, 0.068, 24),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide })
+      );
+      apertureRing.rotation.x = -Math.PI / 2;
+      apertureRing.position.set(0, -0.032, 0);
+      droneShellGroup.add(apertureRing);
+
+      droneBodyMesh = droneShellGroup;
+      uavGroup.add(droneShellGroup);
+
+      // ড্রোনের ছিদ্র থেকে নিচের দিকে গ্রাউন্ডে রশ্মি
       const scanBeamGroup = new THREE.Group();
       scanBeamGroup.name = 'thinLaserRaysGroup';
       const thinRayOffsets = [
@@ -1166,25 +1204,33 @@
         { x: 0.55,  z: -0.30, color: 0x5ce5be, dotColor: 0x5ce5be }
       ];
       thinRayOffsets.forEach((rayCfg, idx) => {
-        const dx = rayCfg.x;
-        const dy = -2.23;
-        const dz = rayCfg.z;
+        const startX = 0;
+        const startY = -0.035;
+        const startZ = 0;
+        const endX = rayCfg.x;
+        const endY = -2.25;
+        const endZ = rayCfg.z;
+
+        const dx = endX - startX;
+        const dy = endY - startY;
+        const dz = endZ - startZ;
         const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        const rayGeo = new THREE.CylinderGeometry(0.0032, 0.0032, len, 8);
+
+        const rayGeo = new THREE.CylinderGeometry(0.0036, 0.0036, len, 8);
         const rayMat = new THREE.MeshBasicMaterial({
           color: rayCfg.color,
           transparent: true,
-          opacity: 0.94
+          opacity: 0.95
         });
         const rayMesh = new THREE.Mesh(rayGeo, rayMat);
-        rayMesh.position.set(dx * 0.5, dy * 0.5, dz * 0.5);
+        rayMesh.position.set(startX + dx * 0.5, startY + dy * 0.5, startZ + dz * 0.5);
         const dirVec = new THREE.Vector3(dx, dy, dz).normalize();
         rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec);
         rayMesh.name = `thinLaserRay_${idx}`;
         scanBeamGroup.add(rayMesh);
 
         const spotMesh = new THREE.Mesh(
-          new THREE.CircleGeometry(0.042, 16),
+          new THREE.CircleGeometry(0.045, 16),
           new THREE.MeshBasicMaterial({
             color: rayCfg.dotColor,
             transparent: true,
@@ -1193,22 +1239,33 @@
           })
         );
         spotMesh.rotation.x = -Math.PI / 2;
-        spotMesh.position.set(dx, -2.22, dz);
+        spotMesh.position.set(endX, endY + 0.02, endZ);
         spotMesh.name = `thinLaserSpot_${idx}`;
         scanBeamGroup.add(spotMesh);
       });
       scanCone = scanBeamGroup;
       uavGroup.add(scanBeamGroup);
 
-      // 3D Scanner হেড (নিচের ৩টি লাঠি মুছে ফেলা হয়েছে)
+      // 3D স্ক্যানার: নিচের সাদা 3D বক্স মুছে ফেলা হয়েছে এবং উপরে ঝুলে চারিদিকে মুভ করবে
       scannerGroup = new THREE.Group();
-      scannerHead = new THREE.Mesh(
-        new THREE.BoxGeometry(0.26, 0.28, 0.22),
-        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, metalness: 0.4, roughness: 0.25 })
+      scannerHead = new THREE.Group();
+      const headCore = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.28, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, metalness: 0.45, roughness: 0.25 })
       );
-      scannerHead.position.y = 0.52;
+      scannerHead.add(headCore);
+
+      const scannerLensRing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.075, 0.06, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      scannerLensRing.rotation.z = Math.PI / 2;
+      scannerLensRing.position.set(0.15, 0, 0);
+      scannerHead.add(scannerLensRing);
+
+      scannerHead.position.set(0, 0, 0);
       scannerGroup.add(scannerHead);
-      scannerGroup.position.set(-1.45, 0.02, -1.1);
+      scannerGroup.position.set(-1.45, 1.65, -1.1);
       threeScene.add(scannerGroup);
 
       // প্রতিটি সিনে নিচের জরিপ গ্রাউন্ড বরাবর চলমান 3D পয়েন্ট ক্লাউড (5600 পয়েন্ট)
@@ -1285,14 +1342,12 @@
       if (partKey === 'uav' && uavGroup) return uavGroup.position.clone();
       if (partKey === 'mouza_zoom') return new THREE.Vector3(0, 0.08, 0);
       if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.15, 0.5);
-      if (partKey === 'scanner') return new THREE.Vector3(-1.45, 0.54, -1.1);
+      if (partKey === 'scanner' && scannerGroup) return scannerGroup.position.clone();
       if (partKey === 'pointcloud') return new THREE.Vector3(0, 0.55, 0);
       return new THREE.Vector3(0, 0.3, 0);
     }
 
     const svgDroneCameraIconWrap = document.getElementById('svg-drone-camera-icon-wrap');
-    const svgLaserTopLeftWrap = document.getElementById('svg-laser-top-left-wrap');
-    const svgLaserTopRightWrap = document.getElementById('svg-laser-top-right-wrap');
     const svgLaserScannerIconWrap = document.getElementById('svg-laser-scanner-icon-wrap');
     const svgCamBlades = [
       { el: document.getElementById('svg-cam-blade-1'), x: 21, y: 21, dir: 1 },
@@ -1304,8 +1359,6 @@
     function updateSvg3dIconsPosition(is3DActive, sceneObj = null) {
       if (!is3DActive || !webglReady || !camera) {
         if (svgDroneCameraIconWrap) svgDroneCameraIconWrap.style.opacity = '0';
-        if (svgLaserTopLeftWrap) svgLaserTopLeftWrap.style.opacity = '0';
-        if (svgLaserTopRightWrap) svgLaserTopRightWrap.style.opacity = '0';
         if (svgLaserScannerIconWrap) svgLaserScannerIconWrap.style.opacity = '0';
         return;
       }
@@ -1315,8 +1368,6 @@
           b.el.setAttribute('transform', `translate(${b.x}, ${b.y}) rotate(${deg})`);
         }
       });
-
-      const isScenes2To5 = sceneObj && ['uav', 'mouza_zoom', 'mouza', 'scanner'].includes(sceneObj.partKey);
 
       if (svgDroneCameraIconWrap && uavGroup) {
         const camPos = uavGroup.position.clone().add(new THREE.Vector3(0, -0.22, 0));
@@ -1328,31 +1379,8 @@
         svgDroneCameraIconWrap.style.opacity = (projC.z < 1) ? '1' : '0';
       }
 
-      // ২, ৩, ৪ ও ৫ সিনের ৩ডি লেজারের উপরের দুটি SVG আইকন
-      if (svgLaserTopLeftWrap && svgLaserTopRightWrap) {
-        if (isScenes2To5 && uavGroup) {
-          const leftRayPos = uavGroup.position.clone().add(new THREE.Vector3(-0.55, -0.12, -0.35));
-          const rightRayPos = uavGroup.position.clone().add(new THREE.Vector3(0.55, -0.12, -0.30));
-          const pL = leftRayPos.clone().project(camera);
-          const pR = rightRayPos.clone().project(camera);
-
-          svgLaserTopLeftWrap.style.left = `${((pL.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px`;
-          svgLaserTopLeftWrap.style.top = `${((-pL.y * 0.5 + 0.5) * window.innerHeight - 26).toFixed(1)}px`;
-          svgLaserTopLeftWrap.style.opacity = (pL.z < 1) ? '1' : '0';
-
-          svgLaserTopRightWrap.style.left = `${((pR.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px`;
-          svgLaserTopRightWrap.style.top = `${((-pR.y * 0.5 + 0.5) * window.innerHeight - 26).toFixed(1)}px`;
-          svgLaserTopRightWrap.style.opacity = (pR.z < 1) ? '1' : '0';
-        } else {
-          svgLaserTopLeftWrap.style.opacity = '0';
-          svgLaserTopRightWrap.style.opacity = '0';
-        }
-      }
-
-      // ৩ডি লেজার স্ক্যানার SVG আইকন ফিরিয়ে আনা
-      if (svgLaserScannerIconWrap && scannerHead) {
-        const scPos = new THREE.Vector3();
-        scannerHead.getWorldPosition(scPos);
+      if (svgLaserScannerIconWrap && scannerGroup) {
+        const scPos = scannerGroup.position.clone();
         const pS = scPos.clone().project(camera);
         svgLaserScannerIconWrap.style.left = `${((pS.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px`;
         svgLaserScannerIconWrap.style.top = `${((-pS.y * 0.5 + 0.5) * window.innerHeight - 34).toFixed(1)}px`;
@@ -1680,6 +1708,7 @@
       logoCtx.restore();
     }
 
+    // ছবির চারপাশের স্ট্রোকের ঘুরা বন্ধ করে আগের স্থির অবস্থায় ফিরিয়ে আনা
     function drawProfilePhotoWithRotatingStrokes(cx, cy, radius, animT, sceneElapsed) {
       if (animT <= 0.01) return;
       const popScale = easeOutBackL(clampL(animT / 0.35, 0, 1));
@@ -1690,35 +1719,14 @@
       logoCtx.scale(popScale, popScale);
       logoCtx.globalAlpha = alpha;
 
-      const rotAngle1 = sceneElapsed * 2.4;
-      logoCtx.save();
-      logoCtx.rotate(rotAngle1);
-      const ringGrad1 = logoCtx.createLinearGradient(-radius - 8, -radius - 8, radius + 8, radius + 8);
-      ringGrad1.addColorStop(0, '#22d3ee');
-      ringGrad1.addColorStop(0.35, '#facc15');
-      ringGrad1.addColorStop(0.7, '#ec5337');
-      ringGrad1.addColorStop(1, '#5ce5be');
-      logoCtx.strokeStyle = ringGrad1;
-      logoCtx.lineWidth = 3.6;
-      logoCtx.lineCap = 'round';
-      logoCtx.setLineDash([radius * 0.85, radius * 0.35, radius * 0.55, radius * 0.3]);
+      // স্থির বাইরের বর্ডার রিং
       logoCtx.beginPath();
-      logoCtx.arc(0, 0, radius + 7, 0, Math.PI * 2);
-      logoCtx.stroke();
-      logoCtx.restore();
-
-      const rotAngle2 = -sceneElapsed * 3.1;
-      logoCtx.save();
-      logoCtx.rotate(rotAngle2);
-      logoCtx.strokeStyle = '#38bdf8';
+      logoCtx.arc(0, 0, radius + 5, 0, Math.PI * 2);
+      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
       logoCtx.lineWidth = 2.2;
-      logoCtx.lineCap = 'round';
-      logoCtx.setLineDash([radius * 0.45, radius * 0.45]);
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, radius + 3.2, 0, Math.PI * 2);
       logoCtx.stroke();
-      logoCtx.restore();
 
+      // মূল প্রোফাইল ছবি ক্লিপিং
       logoCtx.save();
       logoCtx.beginPath();
       logoCtx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -1727,6 +1735,7 @@
       logoCtx.drawImage(activeLogoPhoto, -radius, -radius, radius * 2, radius * 2);
       logoCtx.restore();
 
+      // ছবির মূল সাদা বর্ডার
       logoCtx.beginPath();
       logoCtx.arc(0, 0, radius, 0, Math.PI * 2);
       logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
@@ -1879,7 +1888,6 @@
           cardPopFlags[idx] = true;
           playTonePop(780 + idx * 80, 0.1, 0.08);
         }
-        // চেক মার্ক ও টিক ব্যাজ দৃশ্যমান হওয়ার সময় ছোট সাউন্ড
         const checkVisibleT = Math.max(0, sceneElapsed - (card.startSec + 0.16));
         if (checkVisibleT > 0 && !checkMarkSoundFlags[idx]) {
           checkMarkSoundFlags[idx] = true;
@@ -2002,8 +2010,15 @@
           uavGroup.position.z = Math.sin(globalTime * 0.75) * 1.45;
           uavGroup.position.y = 2.25 + Math.sin(globalTime * 2.2) * 0.12;
         }
+        if (scannerGroup) {
+          // উপরে ঝুলে চারিদিকে মুভ করা
+          scannerGroup.position.x = -1.45 + Math.cos(globalTime * 1.15) * 0.75;
+          scannerGroup.position.z = -1.10 + Math.sin(globalTime * 1.15) * 0.75;
+          scannerGroup.position.y = 1.65 + Math.sin(globalTime * 2.4) * 0.14;
+        }
         if (scannerHead) {
-          scannerHead.rotation.y = globalTime * 1.8;
+          scannerHead.rotation.y = globalTime * 2.1;
+          scannerHead.rotation.z = Math.sin(globalTime * 1.6) * 0.18;
         }
         if (isOrbiting && !isOrbitDragging) {
           orbitAngle += orbitSpeed * delta;
