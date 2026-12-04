@@ -618,6 +618,25 @@
 
     <canvas id="logo-outro-canvas"></canvas>
 
+    <div id="svg-3d-icons-layer" style="position:fixed;inset:0;pointer-events:none;z-index:26;overflow:hidden;">
+      <div id="svg-scanner-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(34,211,238,0.65));">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="10" width="36" height="28" rx="6" fill="rgba(11,19,36,0.88)" stroke="#22d3ee" stroke-width="2.2"/>
+          <path d="M13 17V14H17M31 14H35V17M35 31V34H31M17 34H13V31" stroke="#5ce5be" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="10" y1="24" x2="38" y2="24" stroke="#f7af72" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="3.5" fill="#22d3ee"/>
+        </svg>
+      </div>
+      <div id="svg-drone-camera-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(92,229,190,0.65));">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="13" width="34" height="24" rx="6" fill="rgba(11,19,36,0.9)" stroke="#5ce5be" stroke-width="2.2"/>
+          <path d="M17 13L19.5 9.5H28.5L31 13" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="24" cy="25" r="7.5" fill="rgba(15,23,42,0.95)" stroke="#22d3ee" stroke-width="2.2"/>
+          <circle cx="24" cy="25" r="3.2" fill="#f7af72"/>
+          <circle cx="35.5" cy="18.5" r="1.8" fill="#5ce5be"/>
+        </svg>
+      </div>
+    </div>
     <div id="callout-layer"></div>
     <div id="voiceover-caption-wrap"></div>
   </div>
@@ -1654,53 +1673,16 @@
         propellerAssemblies.push(fan);
       });
 
-      const coneGeo = new THREE.ConeGeometry(1.15, 2.25, 24, 1, true);
-      const coneMat = new THREE.MeshBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.14,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      scanCone = new THREE.Mesh(coneGeo, coneMat);
-      scanCone.position.set(0, -1.15, 0);
-      uavGroup.add(scanCone);
+      scanCone = null;
 
       uavGroup.scale.set(1.25, 1.25, 1.25);
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
 
       scannerGroup = new THREE.Group();
-      const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
-      for (let i = 0; i < 3; i++) {
-        const ang = (i * Math.PI * 2) / 3;
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 8), tripodMat);
-        leg.position.set(Math.cos(ang) * 0.18, 0.45, Math.sin(ang) * 0.18);
-        leg.rotation.z = Math.cos(ang) * 0.25;
-        leg.rotation.x = Math.sin(ang) * 0.25;
-        scannerGroup.add(leg);
-      }
-
       scannerHead = new THREE.Group();
       scannerHead.position.y = 1.02;
-      const headCore = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
-        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, metalness: 0.5, roughness: 0.2 })
-      );
-      scannerHead.add(headCore);
-
-      const beamGeo = new THREE.CylinderGeometry(0.012, 0.032, 0.98, 16, 1, true);
-      const beamMat = new THREE.MeshBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.68,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-      scannerBeam = new THREE.Mesh(beamGeo, beamMat);
-      scannerBeam.position.set(0, -0.56, 0);
-      scannerHead.add(scannerBeam);
-
+      scannerBeam = null;
       scannerGroup.add(scannerHead);
       scannerGroup.position.set(-1.45, 0.02, -1.1);
       threeScene.add(scannerGroup);
@@ -1751,9 +1733,40 @@
       return new THREE.Vector3(0, 0.3, 0);
     }
 
+    const svgScannerIconWrap = document.getElementById('svg-scanner-icon-wrap');
+    const svgDroneCameraIconWrap = document.getElementById('svg-drone-camera-icon-wrap');
+
+    function updateSvg3dIconsPosition(is3DActive) {
+      if (!is3DActive || !webglReady || !camera) {
+        if (svgScannerIconWrap) svgScannerIconWrap.style.opacity = '0';
+        if (svgDroneCameraIconWrap) svgDroneCameraIconWrap.style.opacity = '0';
+        return;
+      }
+      if (svgScannerIconWrap && scannerGroup) {
+        const scannerPos = new THREE.Vector3(-1.45, 0.85, -1.1);
+        const projS = scannerPos.clone().project(camera);
+        const sx = (projS.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-projS.y * 0.5 + 0.5) * window.innerHeight;
+        svgScannerIconWrap.style.left = `${sx.toFixed(1)}px`;
+        svgScannerIconWrap.style.top = `${sy.toFixed(1)}px`;
+        svgScannerIconWrap.style.opacity = (projS.z < 1) ? '1' : '0';
+      }
+      if (svgDroneCameraIconWrap && uavGroup) {
+        const camPos = uavGroup.position.clone().add(new THREE.Vector3(0, -0.22, 0));
+        const projC = camPos.clone().project(camera);
+        const cxPt = (projC.x * 0.5 + 0.5) * window.innerWidth;
+        const cyPt = (-projC.y * 0.5 + 0.5) * window.innerHeight;
+        svgDroneCameraIconWrap.style.left = `${cxPt.toFixed(1)}px`;
+        svgDroneCameraIconWrap.style.top = `${cyPt.toFixed(1)}px`;
+        svgDroneCameraIconWrap.style.opacity = (projC.z < 1) ? '1' : '0';
+      }
+    }
+
     function updateCalloutScreenPosition() {
       const scene = SCENES[currentSceneIdx];
-      if (!scene || scene.type !== '3d' || !scene.partKey || !webglReady || !camera) {
+      const is3DActive = Boolean(scene && scene.type === '3d' && webglReady && camera);
+      updateSvg3dIconsPosition(is3DActive);
+      if (!is3DActive || !scene.partKey) {
         calloutEl.classList.remove('visible');
         return;
       }
@@ -2637,6 +2650,7 @@
       if (svgGearOverlay) svgGearOverlay.classList.toggle('active', is3D);
       if (droneOrbitHud) droneOrbitHud.classList.toggle('active', is3D);
       if (logoCanvas) logoCanvas.classList.toggle('active', isLogo);
+      if (!is3D) { updateSvg3dIconsPosition(false); }
 
       if (isMapGeo) {
         resetTrackingSoundFlags();
