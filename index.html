@@ -188,6 +188,10 @@
     #svg-gear-overlay.active {
       opacity: 1;
     }
+    #svg-drone-camera-unit { transition: transform 0.12s linear; }
+    .drone-rec-dot { animation: droneRecBlink 1.1s infinite ease-in-out; }
+    @keyframes droneRecBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    body.is-paused .drone-rec-dot { animation-play-state: paused !important; }
 #svg-drone-camera-unit { transition: transform 0.12s linear; }
     .drone-rec-dot { animation: droneRecBlink 1.1s infinite ease-in-out; }
     @keyframes droneRecBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
