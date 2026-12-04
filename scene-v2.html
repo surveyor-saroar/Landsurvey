@@ -26,7 +26,7 @@
       width: 100vw;
       height: 100vh;
       background-color: var(--bg-dark);
-      font-family: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       overflow: hidden;
       position: relative;
       color: #f8fafc;
@@ -293,437 +293,581 @@
   </div>
 
   <script>
-    if (!CanvasRenderingContext2D.prototype.roundRect) {
-      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
-        const rArr = Array.isArray(radii)
-          ? [radii[0] || 0, radii[1] || 0, radii[2] || 0, radii[3] || 0]
-          : [radii || 0, radii || 0, radii || 0, radii || 0];
-        this.beginPath();
-        this.moveTo(x + rArr[0], y);
-        this.arcTo(x + w, y, x + w, y + h, rArr[1]);
-        this.arcTo(x + w, y + h, x, y + h, rArr[2]);
-        this.arcTo(x, y + h, x, y, rArr[3]);
-        this.arcTo(x, y, x + w, y, rArr[0]);
-        this.closePath();
-        return this;
+    (function () {
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+          const rArr = Array.isArray(radii)
+            ? [radii[0] || 0, radii[1] || 0, radii[2] || 0, radii[3] || 0]
+            : [radii || 0, radii || 0, radii || 0, radii || 0];
+          this.beginPath();
+          this.moveTo(x + rArr[0], y);
+          this.arcTo(x + w, y, x + w, y + h, rArr[1]);
+          this.arcTo(x + w, y + h, x, y + h, rArr[2]);
+          this.arcTo(x, y + h, x, y, rArr[3]);
+          this.arcTo(x, y, x + w, y, rArr[0]);
+          this.closePath();
+          return this;
+        };
+      }
+
+      const SCENES = [
+        { id: 'map_geo_scene', shortName: 'চান্দিনা স্যাটেলাইট ম্যাপ', duration: 9.0, type: 'map_geo', headline: 'স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি', vo: ['চান্দিনা থেকে', 'কাদুটি বাজার'] },
+        { id: 'aerial_imagery', shortName: 'UAV ড্রোন অরবিট', duration: 5.5, type: 'survey', mode: 'uav', headline: 'ড্রোন ও UAV থেকে Aerial Imagery', vo: ['ড্রোন থেকে', 'হাই-রেজ ভিউ'] },
+        { id: 'kaduti_mouza_zoom', shortName: 'মৌজা : কাদুটি জুম', duration: 4.5, type: 'survey', mode: 'mouza_zoom', headline: 'ক্লোজ-আপ জুম: মৌজা : কাদুটি', vo: ['মৌজা কাদুটি', 'প্লট সীমানা'] },
+        { id: 'orthomosaics', shortName: 'Orthomosaics', duration: 4.5, type: 'survey', mode: 'mouza', headline: 'নিখুঁত ম্যাপ তৈরিতে Orthomosaics', vo: ['কাদুটি মৌজার', 'ডিজিটাল প্লট'] },
+        { id: 'scanner_3d', shortName: '3D Scanners', duration: 4.5, type: 'survey', mode: 'scanner', headline: 'লেজার স্ক্যানিংয়ে 3D Scanners', vo: ['লেজার স্ক্যান', '3D ডেটা'] },
+        { id: 'site_data_3d', shortName: '3D Site Data', duration: 4.5, type: 'survey', mode: 'pointcloud', headline: 'সম্পূর্ণ বিশ্লেষণে 3D Site Data', vo: ['পয়েন্ট ক্লাউড', 'সার্ভে ভিউ'] },
+        { id: 'logo_outro', shortName: 'Saroar Alam Saboj', duration: 7.5, type: 'logo', headline: 'ডিজিটাল প্রোফাইল: Saroar Alam Saboj', vo: ['Saroar Alam', 'Saboj'] }
+      ];
+
+      const ROLE_CARDS = [
+        { title: 'Graphics Designer', icon: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: 1.55 },
+        { title: 'Web developer', icon: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: 1.85 },
+        { title: 'Land Surveyor', icon: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: 2.15 }
+      ];
+
+      const stage = document.getElementById('reel-stage');
+      const canvas = document.getElementById('main-canvas');
+      const ctx = canvas.getContext('2d');
+      const svgGearOverlay = document.getElementById('svg-gear-overlay');
+      const svgDroneCamUnit = document.getElementById('svg-drone-camera-unit');
+      const sceneTitleWrap = document.getElementById('scene-title-wrap');
+      const voWrap = document.getElementById('voiceover-caption-wrap');
+      const hudEl = document.getElementById('scene-hud');
+      const hudSceneLabel = document.getElementById('hud-scene-label');
+      const hudTimeLabel = document.getElementById('hud-time-label');
+
+      let isPaused = false;
+      let currentSceneIdx = 0;
+      let sceneTimer = 0;
+      let globalTime = 0;
+      let lastMs = performance.now();
+
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        const x = clamp(t);
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
       };
-    }
 
-    const SCENES = [
-      { id: 'map_geo_scene', shortName: 'চান্দিনা স্যাটেলাইট ম্যাপ', duration: 9.0, type: 'map_geo', headline: 'স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি', vo: ['চান্দিনা থেকে', 'কাদুটি বাজার'] },
-      { id: 'aerial_imagery', shortName: 'UAV ড্রোন অরবিট', duration: 5.5, type: 'survey', mode: 'uav', headline: 'ড্রোন ও UAV থেকে Aerial Imagery', vo: ['ড্রোন থেকে', 'হাই-রেজ ভিউ'] },
-      { id: 'kaduti_mouza_zoom', shortName: 'মৌজা : কাদুটি জুম', duration: 4.5, type: 'survey', mode: 'mouza_zoom', headline: 'ক্লোজ-আপ জুম: মৌজা : কাদুটি', vo: ['মৌজা কাদুটি', 'প্লট সীমানা'] },
-      { id: 'orthomosaics', shortName: 'Orthomosaics', duration: 4.5, type: 'survey', mode: 'mouza', headline: 'নিখুঁত ম্যাপ তৈরিতে Orthomosaics', vo: ['কাদুটি মৌজার', 'ডিজিটাল প্লট'] },
-      { id: 'scanner_3d', shortName: '3D Scanners', duration: 4.5, type: 'survey', mode: 'scanner', headline: 'লেজার স্ক্যানিংয়ে 3D Scanners', vo: ['লেজার স্ক্যান', '3D ডেটা'] },
-      { id: 'site_data_3d', shortName: '3D Site Data', duration: 4.5, type: 'survey', mode: 'pointcloud', headline: 'সম্পূর্ণ বিশ্লেষণে 3D Site Data', vo: ['পয়েন্ট ক্লাউড', 'সার্ভে ভিউ'] },
-      { id: 'logo_outro', shortName: 'Saroar Alam Saboj', duration: 7.5, type: 'logo', headline: 'ডিজিটাল প্রোফাইল: Saroar Alam Saboj', vo: ['Saroar Alam', 'Saboj'] }
-    ];
+      const fallbackAvatar = document.createElement('canvas');
+      fallbackAvatar.width = 280;
+      fallbackAvatar.height = 280;
+      (() => {
+        const fctx = fallbackAvatar.getContext('2d');
+        const g = fctx.createLinearGradient(0, 0, 280, 280);
+        g.addColorStop(0, '#1d4ed8');
+        g.addColorStop(0.55, '#6d28d9');
+        g.addColorStop(1, '#0f766e');
+        fctx.fillStyle = g;
+        fctx.fillRect(0, 0, 280, 280);
+        fctx.fillStyle = '#f8fafc';
+        fctx.beginPath();
+        fctx.arc(140, 102, 46, 0, Math.PI * 2);
+        fctx.fill();
+        fctx.beginPath();
+        fctx.moveTo(56, 254);
+        fctx.bezierCurveTo(56, 186, 96, 162, 140, 162);
+        fctx.bezierCurveTo(184, 162, 224, 186, 224, 254);
+        fctx.closePath();
+        fctx.fill();
+      })();
 
-    const ROLE_CARDS = [
-      { title: 'Graphics Designer', icon: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: 1.55 },
-      { title: 'Web developer', icon: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: 1.85 },
-      { title: 'Land Surveyor', icon: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: 2.15 }
-    ];
+      let activeAvatar = fallbackAvatar;
 
-    const stage = document.getElementById('reel-stage');
-    const canvas = document.getElementById('main-canvas');
-    const ctx = canvas.getContext('2d');
-    const svgGearOverlay = document.getElementById('svg-gear-overlay');
-    const svgDroneCamUnit = document.getElementById('svg-drone-camera-unit');
-    const sceneTitleWrap = document.getElementById('scene-title-wrap');
-    const voWrap = document.getElementById('voiceover-caption-wrap');
-    const hudEl = document.getElementById('scene-hud');
-    const hudSceneLabel = document.getElementById('hud-scene-label');
-    const hudTimeLabel = document.getElementById('hud-time-label');
-
-    let isPaused = false;
-    let currentSceneIdx = 0;
-    let sceneTimer = 0;
-    let globalTime = 0;
-    let lastMs = performance.now();
-
-    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
-    const easeOutBack = (t) => {
-      const c1 = 1.70158;
-      const c3 = c1 + 1;
-      const x = clamp(t);
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-    };
-
-    const fallbackAvatar = document.createElement('canvas');
-    fallbackAvatar.width = 280;
-    fallbackAvatar.height = 280;
-    (() => {
-      const fctx = fallbackAvatar.getContext('2d');
-      const g = fctx.createLinearGradient(0, 0, 280, 280);
-      g.addColorStop(0, '#1d4ed8');
-      g.addColorStop(0.55, '#6d28d9');
-      g.addColorStop(1, '#0f766e');
-      fctx.fillStyle = g;
-      fctx.fillRect(0, 0, 280, 280);
-      fctx.fillStyle = '#f8fafc';
-      fctx.beginPath();
-      fctx.arc(140, 102, 46, 0, Math.PI * 2);
-      fctx.fill();
-      fctx.beginPath();
-      fctx.moveTo(56, 254);
-      fctx.bezierCurveTo(56, 186, 96, 162, 140, 162);
-      fctx.bezierCurveTo(184, 162, 224, 186, 224, 254);
-      fctx.closePath();
-      fctx.fill();
-    })();
-
-    let activeAvatar = fallbackAvatar;
-    (() => {
-      const candidates = ['saroar01.png', 'saroar01.jpg', 'saroar01.jpeg', 'saroar01.webp'];
-      let idx = 0;
-      const tryLoad = () => {
-        if (idx >= candidates.length) return;
-        const img = new Image();
-        img.onload = () => { activeAvatar = img; };
-        img.onerror = () => { idx += 1; tryLoad(); };
-        img.src = candidates[idx];
-      };
-      tryLoad();
-    })();
-
-    function setHeadline(text) {
-      const words = (text || '').trim().split(/\s+/).filter(Boolean);
-      if (!words.length) {
-        sceneTitleWrap.innerHTML = '';
-        return;
-      }
-      if (words.length > 2) {
-        const prefix = words.slice(0, -2).join(' ');
-        const tail = words.slice(-2).join(' ');
-        sceneTitleWrap.innerHTML = `<h1 class="scene-headline">${prefix} <span class="hl-words">${tail}</span></h1>`;
-      } else {
-        sceneTitleWrap.innerHTML = `<h1 class="scene-headline"><span class="hl-words">${words.join(' ')}</span></h1>`;
-      }
-    }
-
-    function setVoiceover(pair) {
-      if (!pair || !pair.length) {
-        voWrap.innerHTML = '';
-        return;
-      }
-      if (pair.length >= 2) {
-        voWrap.innerHTML = `<div class="vo-pill"><span>${pair[0]}</span> <span class="vo-accent">${pair[1]}</span></div>`;
-      } else {
-        voWrap.innerHTML = `<div class="vo-pill"><span class="vo-accent">${pair[0]}</span></div>`;
-      }
-    }
-
-    function applyScene(idx) {
-      currentSceneIdx = idx % SCENES.length;
-      sceneTimer = 0;
-      const sc = SCENES[currentSceneIdx];
-
-      hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
-      setHeadline(sc.headline);
-      setVoiceover(sc.vo);
-
-      const lines = document.querySelectorAll('#full-screen-text-layer .fs-marquee-line');
-      if (lines.length >= 2) {
-        lines[0].textContent = `${sc.headline} • ${sc.shortName}`;
-        lines[1].textContent = `${sc.vo.join(' ')} • Saroar Alam Saboj`;
+      function setHeadline(text) {
+        const words = (text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          sceneTitleWrap.innerHTML = '';
+          return;
+        }
+        if (words.length > 2) {
+          const prefix = words.slice(0, -2).join(' ');
+          const tail = words.slice(-2).join(' ');
+          sceneTitleWrap.innerHTML = `<h1 class="scene-headline">${prefix} <span class="hl-words">${tail}</span></h1>`;
+        } else {
+          sceneTitleWrap.innerHTML = `<h1 class="scene-headline"><span class="hl-words">${words.join(' ')}</span></h1>`;
+        }
       }
 
-      svgGearOverlay.classList.toggle('active', sc.type === 'survey');
+      function setVoiceover(pair) {
+        if (!pair || !pair.length) {
+          voWrap.innerHTML = '';
+          return;
+        }
+        if (pair.length >= 2) {
+          voWrap.innerHTML = `<div class="vo-pill"><span>${pair[0]}</span> <span class="vo-accent">${pair[1]}</span></div>`;
+        } else {
+          voWrap.innerHTML = `<div class="vo-pill"><span class="vo-accent">${pair[0]}</span></div>`;
+        }
+      }
 
-      stage.classList.remove('bounce-switch');
-      void stage.offsetWidth;
-      stage.classList.add('bounce-switch');
-    }
+      function applyScene(idx) {
+        currentSceneIdx = idx % SCENES.length;
+        sceneTimer = 0;
+        const sc = SCENES[currentSceneIdx];
 
-    stage.addEventListener('click', () => {
-      isPaused = !isPaused;
-      document.body.classList.toggle('is-paused', isPaused);
-      hudEl.classList.toggle('paused', isPaused);
-      lastMs = performance.now();
-    });
+        hudSceneLabel.textContent = `SCENE ${currentSceneIdx + 1}/${SCENES.length}`;
+        setHeadline(sc.headline);
+        setVoiceover(sc.vo);
 
-    function resize() {
-      const w = window.innerWidth || 1280;
-      const h = window.innerHeight || 720;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    applyScene(0);
+        const lines = document.querySelectorAll('#full-screen-text-layer .fs-marquee-line');
+        if (lines.length >= 2) {
+          lines[0].textContent = `${sc.headline} • ${sc.shortName}`;
+          lines[1].textContent = `${sc.vo.join(' ')} • Saroar Alam Saboj`;
+        }
 
-    function drawMapScene(w, h, elapsed, t) {
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-      bg.addColorStop(0, '#0e243d');
-      bg.addColorStop(1, '#060a12');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
+        svgGearOverlay.classList.toggle('active', sc.type === 'survey');
 
-      const zoomP = easeOutCubic(clamp((elapsed - 1.5) / 5.5));
-      const scale = lerp(0.95, 1.42, zoomP);
-      const cx = lerp(w * 0.46, w * 0.54, zoomP);
-      const cy = lerp(h * 0.48, h * 0.54, zoomP);
+        stage.classList.remove('bounce-switch');
+        void stage.offsetWidth;
+        stage.classList.add('bounce-switch');
+      }
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
+      stage.addEventListener('click', () => {
+        isPaused = !isPaused;
+        document.body.classList.toggle('is-paused', isPaused);
+        hudEl.classList.toggle('paused', isPaused);
+        lastMs = performance.now();
+      });
 
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
-      ctx.lineWidth = 1;
-      for (let gx = -500; gx <= 500; gx += 48) {
+      function resize() {
+        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      applyScene(0);
+
+      function drawMapScene(w, h, elapsed, t) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bg.addColorStop(0, '#0e243d');
+        bg.addColorStop(1, '#060a12');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const zoomP = easeOutCubic(clamp((elapsed - 1.5) / 5.5));
+        const scale = lerp(0.95, 1.42, zoomP);
+        const cx = lerp(w * 0.46, w * 0.54, zoomP);
+        const cy = lerp(h * 0.48, h * 0.54, zoomP);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
+        ctx.lineWidth = 1;
+        for (let gx = -500; gx <= 500; gx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(gx, -360);
+          ctx.lineTo(gx, 360);
+          ctx.stroke();
+        }
+        for (let gy = -360; gy <= 360; gy += 48) {
+          ctx.beginPath();
+          ctx.moveTo(-500, gy);
+          ctx.lineTo(500, gy);
+          ctx.stroke();
+        }
+
         ctx.beginPath();
-        ctx.moveTo(gx, -360);
-        ctx.lineTo(gx, 360);
+        ctx.moveTo(-160, -90);
+        ctx.lineTo(-40, -145);
+        ctx.lineTo(120, -110);
+        ctx.lineTo(185, 25);
+        ctx.lineTo(95, 135);
+        ctx.lineTo(-85, 120);
+        ctx.lineTo(-175, 18);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+        ctx.fill();
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -t * 28;
+        ctx.strokeStyle = '#f7af72';
+        ctx.lineWidth = 2.2;
         ctx.stroke();
-      }
-      for (let gy = -360; gy <= 360; gy += 48) {
+        ctx.setLineDash([]);
+
+        const tx = lerp(-35, 58, zoomP);
+        const ty = lerp(-15, 28, zoomP);
+
         ctx.beginPath();
-        ctx.moveTo(-500, gy);
-        ctx.lineTo(500, gy);
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(-160, -90);
-      ctx.lineTo(-40, -145);
-      ctx.lineTo(120, -110);
-      ctx.lineTo(185, 25);
-      ctx.lineTo(95, 135);
-      ctx.lineTo(-85, 120);
-      ctx.lineTo(-175, 18);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
-      ctx.fill();
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -t * 28;
-      ctx.strokeStyle = '#f7af72';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const tx = lerp(-35, 58, zoomP);
-      const ty = lerp(-15, 28, zoomP);
-
-      ctx.beginPath();
-      ctx.moveTo(-35, -15);
-      ctx.lineTo(tx, ty);
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      for (let r = 0; r < 3; r++) {
-        const wave = ((t * 0.75 + r * 0.33) % 1);
-        ctx.beginPath();
-        ctx.arc(tx, ty, 8 + wave * 42, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.8})`;
+        ctx.moveTo(-35, -15);
+        ctx.lineTo(tx, ty);
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#22d3ee';
         ctx.lineWidth = 2;
         ctx.stroke();
-      }
+        ctx.setLineDash([]);
 
-      ctx.fillStyle = '#5ce5be';
-      ctx.beginPath();
-      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 16px "Hind Siliguri", sans-serif';
-      ctx.fillText(zoomP < 0.5 ? 'চান্দিনা উপজেলা' : 'CX48+C4X, Kaduti', tx + 14, ty - 10);
-
-      ctx.restore();
-    }
-
-    function drawSurveyScene(w, h, mode, elapsed, t) {
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      bg.addColorStop(0, '#0e1d34');
-      bg.addColorStop(1, '#060a12');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const cx = w * 0.5;
-      const cy = h * 0.54;
-      const zoom = mode === 'mouza_zoom' ? 1.48 : (mode === 'pointcloud' ? 0.92 : 1.08);
-
-      if (svgDroneCamUnit) {
-        const dx = 96 + Math.cos(t * 2.0) * 6;
-        const dy = 132 + Math.sin(t * 2.4) * 6;
-        const rot = Math.sin(t * 1.8) * 4;
-        svgDroneCamUnit.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)}, 33, 36)`);
-      }
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(zoom, zoom);
-
-      const cols = 6;
-      const rows = 4;
-      const cellW = 68;
-      const cellH = 38;
-      const tilt = 0.52;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const plotNo = 120 + r * cols + c;
-          const x = (c - cols / 2 + 0.5) * cellW;
-          const y = (r - rows / 2 + 0.5) * cellH * tilt + 26;
-
-          ctx.save();
-          ctx.translate(x, y);
+        for (let r = 0; r < 3; r++) {
+          const wave = ((t * 0.75 + r * 0.33) % 1);
           ctx.beginPath();
-          ctx.roundRect(-cellW * 0.45, -cellH * 0.35, cellW * 0.9, cellH * 0.7, 4);
-          ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(22, 78, 99, 0.42)' : 'rgba(30, 58, 95, 0.42)';
+          ctx.arc(tx, ty, 8 + wave * 42, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.8})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#5ce5be';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 16px sans-serif';
+        ctx.fillText(zoomP < 0.5 ? 'চান্দিনা উপজেলা' : 'CX48+C4X, Kaduti', tx + 14, ty - 10);
+
+        ctx.restore();
+      }
+
+      function drawSurveyScene(w, h, mode, elapsed, t) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        bg.addColorStop(0, '#0e1d34');
+        bg.addColorStop(1, '#060a12');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+        const zoom = mode === 'mouza_zoom' ? 1.48 : (mode === 'pointcloud' ? 0.92 : 1.08);
+
+        if (svgDroneCamUnit) {
+          const dx = 96 + Math.cos(t * 2.0) * 6;
+          const dy = 132 + Math.sin(t * 2.4) * 6;
+          const rot = Math.sin(t * 1.8) * 4;
+          svgDroneCamUnit.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)}, 33, 36)`);
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(zoom, zoom);
+
+        const cols = 6;
+        const rows = 4;
+        const cellW = 68;
+        const cellH = 38;
+        const tilt = 0.52;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const plotNo = 120 + r * cols + c;
+            const x = (c - cols / 2 + 0.5) * cellW;
+            const y = (r - rows / 2 + 0.5) * cellH * tilt + 26;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            ctx.roundRect(-cellW * 0.45, -cellH * 0.35, cellW * 0.9, cellH * 0.7, 4);
+            ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(22, 78, 99, 0.42)' : 'rgba(30, 58, 95, 0.42)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.font = '700 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(plotNo), 0, 0);
+            ctx.restore();
+          }
+        }
+
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
+        ctx.font = '700 32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('মৌজা : কাদুটি', 0, 28);
+
+        if (mode === 'pointcloud' || mode === 'scanner') {
+          const pts = 110;
+          for (let i = 0; i < pts; i++) {
+            const ang = i * 0.65 + t * 0.8;
+            const rad = 25 + (i % 14) * 14;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad * 0.45 - 12 - Math.abs(Math.sin(i * 0.4 + t)) * 28;
+            ctx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#5ce5be';
+            ctx.beginPath();
+            ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        const droneX = Math.cos(t * 1.4) * 95;
+        const droneY = -115 + Math.sin(t * 2.2) * 12;
+
+        ctx.beginPath();
+        ctx.moveTo(droneX, droneY + 10);
+        ctx.lineTo(droneX - 68, 36);
+        ctx.lineTo(droneX + 68, 36);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(droneX, droneY);
+        ctx.fillStyle = '#07111e';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-24, -8, 48, 16, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        [-28, 28].forEach((px) => {
+          const bladeW = 14 * Math.abs(Math.cos(t * 22 + px));
+          ctx.strokeStyle = '#5ce5be';
+          ctx.beginPath();
+          ctx.moveTo(px - bladeW, -10);
+          ctx.lineTo(px + bladeW, -10);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawRoleIcon(type, cx, cy, color, t) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1 + Math.sin(t * 3) * 0.06, 1 + Math.sin(t * 3) * 0.06);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (type === 'graphics') {
+          ctx.beginPath();
+          ctx.moveTo(0, -8);
+          ctx.lineTo(7, 3);
+          ctx.lineTo(2.5, 8);
+          ctx.lineTo(-2.5, 8);
+          ctx.lineTo(-7, 3);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (type === 'web') {
+          ctx.beginPath();
+          ctx.moveTo(-4, -4);
+          ctx.lineTo(-8, 0);
+          ctx.lineTo(-4, 4);
+          ctx.moveTo(4, -4);
+          ctx.lineTo(8, 0);
+          ctx.lineTo(4, 4);
+          ctx.stroke();
+        } else {
+          ctx.strokeRect(-7, -6, 14, 12);
+          ctx.beginPath();
+          ctx.moveTo(-7, 0);
+          ctx.lineTo(7, 0);
+          ctx.moveTo(-1, -6);
+          ctx.lineTo(-1, 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawLogoOutro(w, h, elapsed, t) {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#8b2cf5');
+        bg.addColorStop(0.55, '#5b21b6');
+        bg.addColorStop(1, '#006b76');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const p = easeOutCubic((elapsed - 0.15) / 0.35);
+        const photoR = lerp(24, 62, p);
+        const photoY = Math.max(155, h * 0.27);
+
+        ctx.save();
+        ctx.translate(cx, photoY);
+        ctx.strokeStyle = '#5ce5be';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, photoR + 11, t * 2.2, t * 2.2 + 2.1);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f7af72';
+        ctx.beginPath();
+        ctx.arc(0, 0, photoR + 17, -t * 1.8, -t * 1.8 + 1.8);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, photoR, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(activeAvatar, -photoR, -photoR, photoR * 2, photoR * 2);
+        ctx.restore();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+
+        const badges = [
+          { label: 'Saroar Alam Saboj', color: '#1877F2', tag: 'f', start: 0.65 },
+          { label: 'Saroar Alam Saboj', color: '#1DA1F2', tag: 'X', start: 1.05 }
+        ];
+
+        let nextY = photoY + photoR + 36;
+        badges.forEach((b) => {
+          const bp = easeOutBack((elapsed - b.start) / 0.35);
+          if (bp <= 0.01) return;
+          const bw = 228;
+          const bh = 34;
+          ctx.save();
+          ctx.translate(cx, nextY);
+          ctx.scale(bp, bp);
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
+          ctx.fillStyle = b.color;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
-          ctx.font = '700 12px sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 14px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(String(plotNo), 0, 0);
+          ctx.fillText(`${b.tag}  ${b.label}`, 0, 1);
           ctx.restore();
-        }
-      }
+          nextY += 44;
+        });
 
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
-      ctx.font = '700 32px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('মৌজা : কাদুটি', 0, 28);
+        const cardWBase = Math.min(276, w * 0.78);
+        const cardH = 42;
+        ROLE_CARDS.forEach((card, i) => {
+          const cp = easeOutBack((elapsed - card.startSec) / 0.38);
+          if (cp <= 0.01) return;
+          const cw = cardWBase * card.widthFactor;
+          const cy = nextY + i * 50;
 
-      if (mode === 'pointcloud' || mode === 'scanner') {
-        const pts = 110;
-        for (let i = 0; i < pts; i++) {
-          const ang = i * 0.65 + t * 0.8;
-          const rad = 25 + (i % 14) * 14;
-          const px = Math.cos(ang) * rad;
-          const py = Math.sin(ang) * rad * 0.45 - 12 - Math.abs(Math.sin(i * 0.4 + t)) * 28;
-          ctx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#5ce5be';
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(cp, cp);
           ctx.beginPath();
-          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+          ctx.roundRect(-cw / 2, -cardH / 2, cw, cardH, 11);
+          ctx.fillStyle = 'rgba(11, 19, 36, 0.86)';
           ctx.fill();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          drawRoleIcon(card.icon, -cw / 2 + 22, 0, card.accent, t + i);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 14px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(card.title, -cw / 2 + 40, 1);
+
+          ctx.beginPath();
+          ctx.arc(cw / 2 - 18, 0, 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#1877F2';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cw / 2 - 21.5, 0.2);
+          ctx.lineTo(cw / 2 - 18.8, 3);
+          ctx.lineTo(cw / 2 - 14.2, -2.6);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const followShow = easeOutBack((elapsed - 2.55) / 0.35);
+        const followClicked = elapsed >= 3.05;
+        const btnY = Math.min(h - 95, nextY + ROLE_CARDS.length * 50 + 18);
+
+        if (followShow > 0.01) {
+          const bw = 156;
+          const bh = 42;
+          ctx.save();
+          ctx.translate(cx, btnY);
+          ctx.scale(followShow, followShow);
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2);
+          ctx.fillStyle = followClicked ? '#10b981' : '#22d3ee';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#07101d';
+          ctx.font = '700 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(followClicked ? 'Following' : '+ Follow', 0, 1);
+          ctx.restore();
+
+          if (elapsed >= 2.4 && elapsed < 4.4) {
+            const mp = easeOutCubic((elapsed - 2.4) / 0.65);
+            const curX = lerp(cx + 45, cx + 12, mp);
+            const curY = lerp(photoY, btnY + 8, mp);
+            ctx.save();
+            ctx.translate(curX, curY);
+            ctx.fillStyle = '#f7af72';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 22);
+            ctx.lineTo(6, 17);
+            ctx.lineTo(11, 26);
+            ctx.lineTo(15, 24);
+            ctx.lineTo(10, 15);
+            ctx.lineTo(18, 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
 
-      const droneX = Math.cos(t * 1.4) * 95;
-      const droneY = -115 + Math.sin(t * 2.2) * 12;
+      function loop(nowMs) {
+        const rawDt = (nowMs - lastMs) / 1000;
+        lastMs = nowMs;
+        const dt = isPaused ? 0 : Math.min(Math.max(rawDt, 0.001), 0.08);
 
-      ctx.beginPath();
-      ctx.moveTo(droneX, droneY + 10);
-      ctx.lineTo(droneX - 68, 36);
-      ctx.lineTo(droneX + 68, 36);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
-      ctx.fill();
+        const sc = SCENES[currentSceneIdx];
+        if (!isPaused) {
+          globalTime += dt;
+          sceneTimer += dt;
+          if (sceneTimer >= sc.duration) {
+            applyScene(currentSceneIdx + 1);
+          }
+        }
 
-      ctx.save();
-      ctx.translate(droneX, droneY);
-      ctx.fillStyle = '#07111e';
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.roundRect(-24, -8, 48, 16, 6);
-      ctx.fill();
-      ctx.stroke();
+        const rem = Math.max(0, sc.duration - sceneTimer);
+        hudTimeLabel.textContent = isPaused ? `${rem.toFixed(1)}s • PAUSED` : `${rem.toFixed(1)}s`;
 
-      [-28, 28].forEach((px) => {
-        const bladeW = 14 * Math.abs(Math.cos(t * 22 + px));
-        ctx.strokeStyle = '#5ce5be';
-        ctx.beginPath();
-        ctx.moveTo(px - bladeW, -10);
-        ctx.lineTo(px + bladeW, -10);
-        ctx.stroke();
-      });
-      ctx.restore();
+        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
 
-      ctx.restore();
-    }
+        if (sc.type === 'map_geo') {
+          drawMapScene(w, h, sceneTimer, globalTime);
+        } else if (sc.type === 'logo') {
+          drawLogoOutro(w, h, sceneTimer, globalTime);
+        } else {
+          drawSurveyScene(w, h, sc.mode, sceneTimer, globalTime);
+        }
 
-    function drawRoleIcon(type, cx, cy, color, t) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1 + Math.sin(t * 3) * 0.06, 1 + Math.sin(t * 3) * 0.06);
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      if (type === 'graphics') {
-        ctx.beginPath();
-        ctx.moveTo(0, -8);
-        ctx.lineTo(7, 3);
-        ctx.lineTo(2.5, 8);
-        ctx.lineTo(-2.5, 8);
-        ctx.lineTo(-7, 3);
-        ctx.closePath();
-        ctx.stroke();
-      } else if (type === 'web') {
-        ctx.beginPath();
-        ctx.moveTo(-4, -4);
-        ctx.lineTo(-8, 0);
-        ctx.lineTo(-4, 4);
-        ctx.moveTo(4, -4);
-        ctx.lineTo(8, 0);
-        ctx.lineTo(4, 4);
-        ctx.stroke();
-      } else {
-        ctx.strokeRect(-7, -6, 14, 12);
-        ctx.beginPath();
-        ctx.moveTo(-7, 0);
-        ctx.lineTo(7, 0);
-        ctx.moveTo(-1, -6);
-        ctx.lineTo(-1, 6);
-        ctx.stroke();
+        requestAnimationFrame(loop);
       }
-      ctx.restore();
-    }
 
-    function drawLogoOutro(w, h, elapsed, t) {
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, '#8b2cf5');
-      bg.addColorStop(0.55, '#5b21b6');
-      bg.addColorStop(1, '#006b76');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const cx = w * 0.5;
-      const p = easeOutCubic((elapsed - 0.15) / 0.35);
-      const photoR = lerp(24, 62, p);
-      const photoY = Math.max(155, h * 0.27);
-
-      ctx.save();
-      ctx.translate(cx, photoY);
-      ctx.strokeStyle = '#5ce5be';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(0, 0, photoR + 11, t * 2.2, t * 2.2 + 2.1);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#f7af72';
-      ctx.beginPath();
-      ctx.arc(0, 0, photoR + 17, -t * 1.8, -t * 1.8 + 1.8);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, photoR, 0, Math.PI * 2);
-      ctx.save();
-      ctx.clip();
-      ctx.drawImage(activeAvatar, -photoR, -photoR, photoR * 2, photoR * 2);
-      ctx.restore();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-      ctx.restore();
-
-      const badges = [
-        { label: 'Saroar Alam Saboj', color: '#1877F2', tag: 'f', start: 0.65 },
-        { label: 'Saroar Alam Saboj', color: '#1DA1F2', tag: '𝕏', start: 1.05 }
-      ];
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
