@@ -620,30 +620,21 @@
 
     <div id="svg-3d-icons-layer" style="position:fixed;inset:0;pointer-events:none;z-index:26;overflow:hidden;">
       <div id="svg-drone-camera-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(92,229,190,0.65));">
-        <svg width="68" height="68" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Four White Rotor Blades -->
-          <g id="svg-cam-blade-1" transform="translate(18, 18)">
-            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
-            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+        <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Four Small White Rotor Blades -->
+          <g id="svg-cam-blade-1" transform="translate(21, 21)">
+            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
           </g>
-          <g id="svg-cam-blade-2" transform="translate(62, 18)">
-            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
-            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          <g id="svg-cam-blade-2" transform="translate(59, 21)">
+            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
           </g>
-          <g id="svg-cam-blade-3" transform="translate(18, 62)">
-            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
-            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          <g id="svg-cam-blade-3" transform="translate(21, 59)">
+            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
           </g>
-          <g id="svg-cam-blade-4" transform="translate(62, 62)">
-            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
-            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          <g id="svg-cam-blade-4" transform="translate(59, 59)">
+            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
           </g>
-          <!-- Struts from blades to Camera -->
-          <line x1="18" y1="18" x2="31" y2="31" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          <line x1="62" y1="18" x2="49" y2="31" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          <line x1="18" y1="62" x2="31" y2="49" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          <line x1="62" y1="62" x2="49" y2="49" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          <!-- SVG Camera Body -->
+          <!-- SVG Camera Icon -->
           <rect x="23" y="29" width="34" height="24" rx="6" fill="rgba(11,19,36,0.92)" stroke="#5ce5be" stroke-width="2.2"/>
           <path d="M33 29L35.5 25.5H44.5L47 29" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/>
           <circle cx="40" cy="41" r="7.5" fill="rgba(15,23,42,0.96)" stroke="#22d3ee" stroke-width="2.2"/>
@@ -1427,7 +1418,18 @@
       }
 
       const polyCoords = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
+      let polyAvgLon = chandinaLon;
+      let polyAvgLat = chandinaLat;
       if (polyCoords && polyCoords.length > 0) {
+        let sumLon = 0;
+        let sumLat = 0;
+        polyCoords.forEach(([lon, lat]) => {
+          sumLon += lon;
+          sumLat += lat;
+        });
+        polyAvgLon = sumLon / polyCoords.length;
+        polyAvgLat = sumLat / polyCoords.length;
+
         ctx.save();
         ctx.beginPath();
         polyCoords.forEach(([lon, lat], idx) => {
@@ -1446,7 +1448,9 @@
         ctx.restore();
       }
 
-      const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
+      const chandinaCenterLon = (chandinaLon + polyAvgLon) * 0.5;
+      const chandinaCenterLat = (chandinaLat + polyAvgLat) * 0.5;
+      const chandinaPt = projectLonLat(chandinaCenterLon, chandinaCenterLat);
       const targetPt = projectLonLat(targetLon, targetLat);
 
       ctx.save();
@@ -1471,14 +1475,19 @@
         ctx.restore();
       }
 
-      const chandinaScreenPt = projectLonLat(chandinaLon, chandinaLat);
-      const kadutiScreenPt = projectLonLat(targetLon, targetLat);
-      if (sceneElapsed < tTrackEnd) {
+      if (sceneElapsed < tTrackStart) {
         setGeoSingleCalloutMode('chandina');
-        positionGeoCalloutExact(geoSingleCallout, chandinaScreenPt);
+        positionGeoCalloutExact(geoSingleCallout, chandinaPt);
+      } else if (sceneElapsed < tTrackEnd) {
+        const lockP = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / (tTrackEnd - tTrackStart), 1));
+        setGeoSingleCalloutMode('chandina');
+        positionGeoCalloutExact(geoSingleCallout, {
+          x: chandinaPt.x + (targetPt.x - chandinaPt.x) * lockP,
+          y: chandinaPt.y + (targetPt.y - chandinaPt.y) * lockP
+        });
       } else {
         setGeoSingleCalloutMode('kaduti');
-        positionGeoCalloutExact(geoSingleCallout, kadutiScreenPt);
+        positionGeoCalloutExact(geoSingleCallout, targetPt);
       }
     }
 
@@ -1671,27 +1680,8 @@
       plotGroup.add(mouzaGroup);
 
       uavGroup = new THREE.Group();
-      const droneBody = new THREE.Mesh(
-        new THREE.BoxGeometry(0.62, 0.14, 0.42),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
-      );
-      uavGroup.add(droneBody);
-      const armMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 });
-      [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az], idx) => {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
-        arm.position.set(ax * 0.6, 0.02, az * 0.6);
-        arm.rotation.y = Math.atan2(az, ax);
-        uavGroup.add(arm);
-
-        const fan = createSmoothPropellerFan(0.22);
-        fan.position.set(ax, 0.065, az);
-        fan.userData.spinDir = idx % 2 === 0 ? 1 : -1;
-        uavGroup.add(fan);
-        propellerAssemblies.push(fan);
-      });
-
+      propellerAssemblies = [];
       scanCone = null;
-
       uavGroup.scale.set(1.25, 1.25, 1.25);
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
@@ -1752,10 +1742,10 @@
 
     const svgDroneCameraIconWrap = document.getElementById('svg-drone-camera-icon-wrap');
     const svgCamBlades = [
-      { el: document.getElementById('svg-cam-blade-1'), x: 18, y: 18, dir: 1 },
-      { el: document.getElementById('svg-cam-blade-2'), x: 62, y: 18, dir: -1 },
-      { el: document.getElementById('svg-cam-blade-3'), x: 18, y: 62, dir: -1 },
-      { el: document.getElementById('svg-cam-blade-4'), x: 62, y: 62, dir: 1 }
+      { el: document.getElementById('svg-cam-blade-1'), x: 21, y: 21, dir: 1 },
+      { el: document.getElementById('svg-cam-blade-2'), x: 59, y: 21, dir: -1 },
+      { el: document.getElementById('svg-cam-blade-3'), x: 21, y: 59, dir: -1 },
+      { el: document.getElementById('svg-cam-blade-4'), x: 59, y: 59, dir: 1 }
     ];
 
     function updateSvg3dIconsPosition(is3DActive) {
@@ -1894,22 +1884,19 @@
     }
 
     function drawLogoBg(w, h, norm) {
-      const ph = norm * Math.PI * 2;
-      const sx = Math.sin(ph) * w * 0.22;
-      const sy = Math.cos(ph) * h * 0.06;
-      const g = logoCtx.createLinearGradient(sx, 0, w + sx, h);
+      const g = logoCtx.createLinearGradient(0, 0, w, h);
       g.addColorStop(0, LOGO_COLORS.leftViolet);
-      g.addColorStop(clampL(0.52 + Math.sin(ph) * 0.15, 0.25, 0.78), LOGO_COLORS.centerViolet);
+      g.addColorStop(0.52, LOGO_COLORS.centerViolet);
       g.addColorStop(1, LOGO_COLORS.deepTeal);
       logoCtx.fillStyle = g;
       logoCtx.fillRect(0, 0, w, h);
 
       const rg = logoCtx.createRadialGradient(
-        w * 0.85 + sx,
-        h * 0.52 - sy,
+        w * 0.85,
+        h * 0.52,
         12,
-        w * 0.78 + sx,
-        h * 0.52 - sy,
+        w * 0.78,
+        h * 0.52,
         Math.max(w, h) * 0.52
       );
       rg.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
@@ -2138,7 +2125,7 @@
       const popEase = easeOutBackL(clampL(animT / 0.45, 0, 1));
       const slideY = lerpL(12, 0, easeOutFastL(animT / 0.42));
       const alpha = clampL(animT / 0.22, 0, 1) * itemAlpha;
-      const hoverFloat = Math.sin(pulsePhase) * 1.2;
+      const hoverFloat = 0;
 
       logoCtx.save();
       logoCtx.translate(centerX, centerY + slideY + hoverFloat);
@@ -2403,8 +2390,8 @@
       logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
       logoCtx.stroke();
 
-      const coralWave = Math.sin(elapsedSec * Math.PI * 3.8) * lerpL(24, 14, p);
-      const coralSwing = Math.cos(elapsedSec * Math.PI * 3.2) * lerpL(14, 10, p);
+      const coralWave = 0;
+      const coralSwing = 0;
       logoCtx.strokeStyle = LOGO_COLORS.coral;
       logoCtx.lineWidth = 10;
       logoCtx.beginPath();
