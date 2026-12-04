@@ -1670,22 +1670,14 @@
       logoCtx.restore();
     }
 
-    // প্রোফাইল ছবির চারপাশে ভায়োলেট-টিল গ্রেডিয়েন্ট ফ্লো, ১ ইঞ্চি (96px) আপলিফট ও ছবির মুভমেন্ট
-    function drawProfilePhotoWithVioletTealFlow(cx, cy, radius, animT, sceneElapsed) {
+    // প্রোফাইল ছবি: ফেইসবুক আইকনের ০.২৫ ইঞ্চি (24px) উপরে লকড অবস্থান + ভায়োলেট-টিল গ্রেডিয়েন্ট ফ্লো
+    function drawProfilePhotoWithVioletTealFlow(cx, lockedCy, radius, animT, sceneElapsed) {
       if (animT <= 0.01) return;
       const popScale = easeOutBackL(clampL(animT / 0.35, 0, 1));
       const alpha = clampL(animT / 0.20, 0, 1);
 
-      // ১ ইঞ্চি (96px) আপলিফট অ্যানিমেশন
-      const upliftProgress = easeOutFastL(clampL((animT - 0.12) / 0.55, 0, 1));
-      const upliftY = -96 * upliftProgress;
-
-      // ছবির সূক্ষ্ম মুভমেন্ট
-      const moveX = Math.sin(sceneElapsed * 1.4) * 7;
-      const moveY = Math.cos(sceneElapsed * 1.1) * 5;
-
       logoCtx.save();
-      logoCtx.translate(cx + moveX, cy + upliftY + moveY);
+      logoCtx.translate(cx, lockedCy);
       logoCtx.scale(popScale, popScale);
       logoCtx.globalAlpha = alpha;
 
@@ -1709,10 +1701,7 @@
       logoCtx.stroke();
       logoCtx.restore();
 
-      // ছবির ভেতরে হালকা মুভমেন্টসহ ছবি রেন্ডার
-      const innerMoveX = Math.cos(sceneElapsed * 1.6) * 2.5;
-      const innerMoveY = Math.sin(sceneElapsed * 1.3) * 2.5;
-
+      // স্থির অবস্থানে প্রোফাইল ছবি রেন্ডার
       logoCtx.save();
       logoCtx.beginPath();
       logoCtx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -1720,8 +1709,8 @@
       logoCtx.clip();
       logoCtx.drawImage(
         activeLogoPhoto,
-        -radius + innerMoveX,
-        -radius + innerMoveY,
+        -radius,
+        -radius,
         radius * 2,
         radius * 2
       );
@@ -1828,17 +1817,18 @@
       drawLogoBg(vpW, vpH, sceneElapsed);
 
       const cx = vpW * 0.5;
-      const photoCy = vpH * 0.23;
       const photoRadius = Math.min(vpW, vpH) * 0.095;
+      const fbCenterY = vpH * 0.23 + photoRadius + 38;
+      const fbCircleR = 18;
+      const fbTopEdgeY = fbCenterY - fbCircleR;
+      const lockedPhotoCy = fbTopEdgeY - 24 - photoRadius;
 
       const photoAnimT = Math.max(0, sceneElapsed - LOGO_PHOTO_START_SEC);
       if (photoAnimT > 0 && !photoPop3Played) {
         photoPop3Played = true;
         playTonePop(580, 0.12, 0.09);
       }
-      drawProfilePhotoWithVioletTealFlow(cx, photoCy, photoRadius, photoAnimT, sceneElapsed);
-
-      const fbCenterY = photoCy + photoRadius + 38;
+      drawProfilePhotoWithVioletTealFlow(cx, lockedPhotoCy, photoRadius, photoAnimT, sceneElapsed);
       const fbT = Math.max(0, sceneElapsed - LOGO_FB_START_SEC);
       if (fbT > 0) {
         if (!fbPop3Played) { fbPop3Played = true; playCheckmarkTickSound(1.0); }
