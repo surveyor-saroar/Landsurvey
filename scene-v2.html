@@ -619,21 +619,36 @@
     <canvas id="logo-outro-canvas"></canvas>
 
     <div id="svg-3d-icons-layer" style="position:fixed;inset:0;pointer-events:none;z-index:26;overflow:hidden;">
-      <div id="svg-scanner-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(34,211,238,0.65));">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="10" width="36" height="28" rx="6" fill="rgba(11,19,36,0.88)" stroke="#22d3ee" stroke-width="2.2"/>
-          <path d="M13 17V14H17M31 14H35V17M35 31V34H31M17 34H13V31" stroke="#5ce5be" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="10" y1="24" x2="38" y2="24" stroke="#f7af72" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="24" cy="24" r="3.5" fill="#22d3ee"/>
-        </svg>
-      </div>
       <div id="svg-drone-camera-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(92,229,190,0.65));">
-        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="7" y="13" width="34" height="24" rx="6" fill="rgba(11,19,36,0.9)" stroke="#5ce5be" stroke-width="2.2"/>
-          <path d="M17 13L19.5 9.5H28.5L31 13" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="24" cy="25" r="7.5" fill="rgba(15,23,42,0.95)" stroke="#22d3ee" stroke-width="2.2"/>
-          <circle cx="24" cy="25" r="3.2" fill="#f7af72"/>
-          <circle cx="35.5" cy="18.5" r="1.8" fill="#5ce5be"/>
+        <svg width="68" height="68" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Four White Rotor Blades -->
+          <g id="svg-cam-blade-1" transform="translate(18, 18)">
+            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
+            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          </g>
+          <g id="svg-cam-blade-2" transform="translate(62, 18)">
+            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
+            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          </g>
+          <g id="svg-cam-blade-3" transform="translate(18, 62)">
+            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
+            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          </g>
+          <g id="svg-cam-blade-4" transform="translate(62, 62)">
+            <ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#ffffff" stroke="rgba(15,23,42,0.4)" stroke-width="0.8"/>
+            <circle cx="0" cy="0" r="2.5" fill="#22d3ee"/>
+          </g>
+          <!-- Struts from blades to Camera -->
+          <line x1="18" y1="18" x2="31" y2="31" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="62" y1="18" x2="49" y2="31" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="18" y1="62" x2="31" y2="49" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="62" y1="62" x2="49" y2="49" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <!-- SVG Camera Body -->
+          <rect x="23" y="29" width="34" height="24" rx="6" fill="rgba(11,19,36,0.92)" stroke="#5ce5be" stroke-width="2.2"/>
+          <path d="M33 29L35.5 25.5H44.5L47 29" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="40" cy="41" r="7.5" fill="rgba(15,23,42,0.96)" stroke="#22d3ee" stroke-width="2.2"/>
+          <circle cx="40" cy="41" r="3.2" fill="#f7af72"/>
+          <circle cx="51.5" cy="34.5" r="1.8" fill="#5ce5be"/>
         </svg>
       </div>
     </div>
@@ -924,7 +939,7 @@
     const FIRST_SCENE_TRACK_END_SEC = 11.5;
     const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
-    const LOGO_SCENE_DURATION_SEC = 7.6;
+    const LOGO_SCENE_DURATION_SEC = 10.0;
     const LOGO_PHOTO_START_SEC = 0.18;
     const LOGO_FB_START_SEC = 0.72;
     const LOGO_TW_START_SEC = 1.22;
@@ -936,7 +951,7 @@
     const LOGO_DIM_STAY_START_SEC = 2.95;
     const LOGO_FOLLOW_SHOW_SEC = 3.15;
     const LOGO_FOLLOW_CLICK_SEC = 2.50;
-    const LOGO_BOUNCE_RETURN_SEC = 7.50;
+    const LOGO_BOUNCE_RETURN_SEC = 9.90;
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -1456,12 +1471,14 @@
         ctx.restore();
       }
 
+      const chandinaScreenPt = projectLonLat(chandinaLon, chandinaLat);
+      const kadutiScreenPt = projectLonLat(targetLon, targetLat);
       if (sceneElapsed < tTrackEnd) {
         setGeoSingleCalloutMode('chandina');
-        positionGeoCalloutExact(geoSingleCallout, chandinaPt);
+        positionGeoCalloutExact(geoSingleCallout, chandinaScreenPt);
       } else {
         setGeoSingleCalloutMode('kaduti');
-        positionGeoCalloutExact(geoSingleCallout, targetPt);
+        positionGeoCalloutExact(geoSingleCallout, kadutiScreenPt);
       }
     }
 
@@ -1733,24 +1750,25 @@
       return new THREE.Vector3(0, 0.3, 0);
     }
 
-    const svgScannerIconWrap = document.getElementById('svg-scanner-icon-wrap');
     const svgDroneCameraIconWrap = document.getElementById('svg-drone-camera-icon-wrap');
+    const svgCamBlades = [
+      { el: document.getElementById('svg-cam-blade-1'), x: 18, y: 18, dir: 1 },
+      { el: document.getElementById('svg-cam-blade-2'), x: 62, y: 18, dir: -1 },
+      { el: document.getElementById('svg-cam-blade-3'), x: 18, y: 62, dir: -1 },
+      { el: document.getElementById('svg-cam-blade-4'), x: 62, y: 62, dir: 1 }
+    ];
 
     function updateSvg3dIconsPosition(is3DActive) {
       if (!is3DActive || !webglReady || !camera) {
-        if (svgScannerIconWrap) svgScannerIconWrap.style.opacity = '0';
         if (svgDroneCameraIconWrap) svgDroneCameraIconWrap.style.opacity = '0';
         return;
       }
-      if (svgScannerIconWrap && scannerGroup) {
-        const scannerPos = new THREE.Vector3(-1.45, 0.85, -1.1);
-        const projS = scannerPos.clone().project(camera);
-        const sx = (projS.x * 0.5 + 0.5) * window.innerWidth;
-        const sy = (-projS.y * 0.5 + 0.5) * window.innerHeight;
-        svgScannerIconWrap.style.left = `${sx.toFixed(1)}px`;
-        svgScannerIconWrap.style.top = `${sy.toFixed(1)}px`;
-        svgScannerIconWrap.style.opacity = (projS.z < 1) ? '1' : '0';
-      }
+      svgCamBlades.forEach((b) => {
+        if (b.el) {
+          const deg = ((globalTime * 900 * b.dir) % 360).toFixed(1);
+          b.el.setAttribute('transform', `translate(${b.x}, ${b.y}) rotate(${deg})`);
+        }
+      });
       if (svgDroneCameraIconWrap && uavGroup) {
         const camPos = uavGroup.position.clone().add(new THREE.Vector3(0, -0.22, 0));
         const projC = camPos.clone().project(camera);
@@ -2339,9 +2357,8 @@
 
       drawLogoBg(w, h, norm);
 
-      const dimStartP = clampL((elapsedSec - LOGO_DIM_STAY_START_SEC) / 0.22, 0, 1);
-      const itemOpacity = lerpL(1.0, 0.5, easeOutFastL(dimStartP));
-      const stayDownY = lerpL(0, 26, easeOutFastL(dimStartP));
+      const itemOpacity = 1.0;
+      const stayDownY = 0;
 
       const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
       if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
