@@ -359,11 +359,10 @@
       gap: 8px;
       font-size: 20px;
       font-weight: 700;
-      background: rgba(9, 13, 22, 0.32);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 13, 22, 0.78);
       padding: 6px 16px;
-      border-radius: 7px;
-      border: 1px solid rgba(34, 211, 238, 0.24);
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.32);
     }
 
     .vo-word-left {
@@ -565,41 +564,18 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
 
-    <!-- স্ক্রিনজুড়ে বিস্তৃত গ্রাফ লাইন (সিন ২-৫) -->
+    <!-- স্ক্রিনজুড়ে নিচের গ্রাফ লাইন (SVG) -->
     <svg id="screen-graph-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
       <defs>
         <linearGradient id="graphLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.25" />
-          <stop offset="50%" stop-color="#5ce5be" stop-opacity="0.75" />
-          <stop offset="100%" stop-color="#f7af72" stop-opacity="0.25" />
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.15" />
+          <stop offset="50%" stop-color="#5ce5be" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#f7af72" stop-opacity="0.2" />
         </linearGradient>
       </defs>
-      <g id="full-screen-graph-grid" opacity="0.34">
-        <line x1="0" y1="0" x2="1200" y2="0" stroke="rgba(34,211,238,0.35)" stroke-width="1" />
-        <line x1="0" y1="80" x2="1200" y2="80" stroke="rgba(34,211,238,0.35)" stroke-width="1" stroke-dasharray="6 6" />
-        <line x1="0" y1="160" x2="1200" y2="160" stroke="rgba(34,211,238,0.35)" stroke-width="1" />
-        <line x1="0" y1="240" x2="1200" y2="240" stroke="rgba(34,211,238,0.38)" stroke-width="1" />
-        <line x1="0" y1="320" x2="1200" y2="320" stroke="rgba(92,229,190,0.35)" stroke-width="1" stroke-dasharray="5 5" />
-        <line x1="0" y1="400" x2="1200" y2="400" stroke="rgba(34,211,238,0.38)" stroke-width="1" />
-        <line x1="0" y1="480" x2="1200" y2="480" stroke="rgba(34,211,238,0.38)" stroke-width="1" />
-        <line x1="0" y1="560" x2="1200" y2="560" stroke="rgba(92,229,190,0.4)" stroke-width="1.1" />
-        <line x1="0" y1="640" x2="1200" y2="640" stroke="rgba(34,211,238,0.38)" stroke-width="1" />
-        <line x1="0" y1="720" x2="1200" y2="720" stroke="rgba(34,211,238,0.38)" stroke-width="1" stroke-dasharray="4 8" />
-        <line x1="0" y1="800" x2="1200" y2="800" stroke="rgba(34,211,238,0.4)" stroke-width="1.2" />
-        <line x1="0" y1="0" x2="0" y2="800" stroke="rgba(34,211,238,0.28)" stroke-width="1" />
-        <line x1="120" y1="0" x2="120" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="240" y1="0" x2="240" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" stroke-dasharray="6 6" />
-        <line x1="360" y1="0" x2="360" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="480" y1="0" x2="480" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="600" y1="0" x2="600" y2="800" stroke="rgba(92,229,190,0.32)" stroke-width="1.1" />
-        <line x1="720" y1="0" x2="720" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="840" y1="0" x2="840" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" stroke-dasharray="6 6" />
-        <line x1="960" y1="0" x2="960" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="1080" y1="0" x2="1080" y2="800" stroke="rgba(34,211,238,0.26)" stroke-width="1" />
-        <line x1="1200" y1="0" x2="1200" y2="800" stroke="rgba(34,211,238,0.28)" stroke-width="1" />
-      </g>
-      <path id="graph-wave-top" d="M 0 240 L 1200 240" fill="none" stroke="rgba(34,211,238,0.34)" stroke-width="1.4" />
-      <path id="graph-wave-mid" d="M 0 480 L 1200 480" fill="none" stroke="rgba(92,229,190,0.42)" stroke-width="1.6" />
+      <line x1="0" y1="625" x2="1200" y2="625" stroke="rgba(34,211,238,0.16)" stroke-width="1" stroke-dasharray="6 6" />
+      <line x1="0" y1="675" x2="1200" y2="675" stroke="rgba(34,211,238,0.22)" stroke-width="1.2" />
+      <line x1="0" y1="725" x2="1200" y2="725" stroke="rgba(92,229,190,0.16)" stroke-width="1" stroke-dasharray="4 8" />
       <path id="graph-wave-primary" d="M 0 675 L 1200 675" fill="none" stroke="url(#graphLineGrad)" stroke-width="2.4" />
       <path id="graph-wave-secondary" d="M 0 705 L 1200 705" fill="none" stroke="rgba(34,211,238,0.38)" stroke-width="1.4" />
     </svg>
@@ -626,32 +602,11 @@
         <circle cx="50" cy="16" r="2.2" fill="#5ce5be" />
       </g>
 
-      <!-- ডান পাশের 3D স্ক্যানার আইকন -->
-      <g id="svg-scanner-unit" transform="translate(880, 175)">
+      <!-- SVG স্ক্যানার (ডান-উপরে) -->
+      <g id="svg-scanner-unit" transform="translate(1035, 145)">
         <rect x="8" y="8" width="48" height="38" rx="6" fill="rgba(11,19,36,0.85)" stroke="url(#svgScanGrad)" stroke-width="2.4" />
         <line x1="14" y1="27" x2="50" y2="27" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" />
         <path d="M 14 16 L 14 13 L 18 13 M 46 13 L 50 13 L 50 16 M 14 38 L 14 41 L 18 41 M 46 41 L 50 41 L 50 38" fill="none" stroke="#5ce5be" stroke-width="1.8" />
-      </g>
-
-      <!-- বাম পাশের 3D স্ক্যানার আইকন -->
-      <g id="svg-scanner-unit-left" transform="translate(260, 175)">
-        <rect x="8" y="8" width="48" height="38" rx="6" fill="rgba(11,19,36,0.85)" stroke="url(#svgScanGrad)" stroke-width="2.4" />
-        <line x1="14" y1="27" x2="50" y2="27" stroke="#5ce5be" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M 14 16 L 14 13 L 18 13 M 46 13 L 50 13 L 50 16 M 14 38 L 14 41 L 18 41 M 46 41 L 50 41 L 50 38" fill="none" stroke="#22d3ee" stroke-width="1.8" />
-      </g>
-
-      <!-- ড্রোন ক্যামেরা ও স্ক্যানার থেকে গ্রাউন্ডে আরও চিকন ও কালারফুল রশ্মি -->
-      <g id="svg-scanner-ground-rays" opacity="0.92">
-        <line id="svg-ray-left" x1="292" y1="221" x2="220" y2="795" stroke="#22d3ee" stroke-width="0.95" stroke-dasharray="5 3" />
-        <line id="svg-ray-center" x1="592" y1="201" x2="600" y2="795" stroke="#f43f5e" stroke-width="0.95" stroke-dasharray="5 3" />
-        <line id="svg-ray-center-2" x1="592" y1="201" x2="520" y2="795" stroke="#facc15" stroke-width="0.85" stroke-dasharray="4 4" />
-        <line id="svg-ray-center-3" x1="592" y1="201" x2="680" y2="795" stroke="#a855f7" stroke-width="0.85" stroke-dasharray="4 4" />
-        <line id="svg-ray-right" x1="912" y1="221" x2="980" y2="795" stroke="#5ce5be" stroke-width="0.95" stroke-dasharray="5 3" />
-        <circle id="svg-spot-left" cx="220" cy="792" r="3.4" fill="#22d3ee" />
-        <circle id="svg-spot-center" cx="600" cy="792" r="3.4" fill="#f43f5e" />
-        <circle id="svg-spot-center-2" cx="520" cy="792" r="3.0" fill="#facc15" />
-        <circle id="svg-spot-center-3" cx="680" cy="792" r="3.0" fill="#a855f7" />
-        <circle id="svg-spot-right" cx="980" cy="792" r="3.4" fill="#5ce5be" />
       </g>
     </svg>
 
@@ -663,31 +618,6 @@
 
     <canvas id="logo-outro-canvas"></canvas>
 
-    <div id="svg-3d-icons-layer" style="position:fixed;inset:0;pointer-events:none;z-index:26;overflow:hidden;">
-      <div id="svg-drone-camera-icon-wrap" style="position:fixed;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity 0.16s ease;filter:drop-shadow(0 0 10px rgba(92,229,190,0.65));">
-        <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Four Small White Rotor Blades -->
-          <g id="svg-cam-blade-1" transform="translate(21, 21)">
-            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
-          </g>
-          <g id="svg-cam-blade-2" transform="translate(59, 21)">
-            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
-          </g>
-          <g id="svg-cam-blade-3" transform="translate(21, 59)">
-            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
-          </g>
-          <g id="svg-cam-blade-4" transform="translate(59, 59)">
-            <ellipse cx="0" cy="0" rx="6.5" ry="1.8" fill="#ffffff"/>
-          </g>
-          <!-- SVG Camera Icon -->
-          <rect x="23" y="29" width="34" height="24" rx="6" fill="rgba(11,19,36,0.92)" stroke="#5ce5be" stroke-width="2.2"/>
-          <path d="M33 29L35.5 25.5H44.5L47 29" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="40" cy="41" r="7.5" fill="rgba(15,23,42,0.96)" stroke="#22d3ee" stroke-width="2.2"/>
-          <circle cx="40" cy="41" r="3.2" fill="#f7af72"/>
-          <circle cx="51.5" cy="34.5" r="1.8" fill="#5ce5be"/>
-        </svg>
-      </div>
-    </div>
     <div id="callout-layer"></div>
     <div id="voiceover-caption-wrap"></div>
   </div>
@@ -969,14 +899,13 @@
       lat: 23.4060625
     };
 
-    const FIRST_SCENE_DURATION_SEC = 21.0;
-    const FIRST_SCENE_GROW_START_SEC = 3.5;
-    const FIRST_SCENE_TRACK_START_SEC = 5.0;
-    const FIRST_SCENE_TRACK_END_SEC = 8.0;
-    const FIRST_SCENE_UNZOOM1_START_SEC = 13.0;
-    const FIRST_SCENE_UNZOOM2_START_SEC = 16.0;
+    const FIRST_SCENE_DURATION_SEC = 20.0;
+    const FIRST_SCENE_GROW_START_SEC = 5.0;
+    const FIRST_SCENE_TRACK_START_SEC = 9.0;
+    const FIRST_SCENE_TRACK_END_SEC = 11.5;
+    const FIRST_SCENE_END_PHASE_1_SEC = 17.5;
 
-    const LOGO_SCENE_DURATION_SEC = 10.0;
+    const LOGO_SCENE_DURATION_SEC = 7.6;
     const LOGO_PHOTO_START_SEC = 0.18;
     const LOGO_FB_START_SEC = 0.72;
     const LOGO_TW_START_SEC = 1.22;
@@ -988,7 +917,7 @@
     const LOGO_DIM_STAY_START_SEC = 2.95;
     const LOGO_FOLLOW_SHOW_SEC = 3.15;
     const LOGO_FOLLOW_CLICK_SEC = 2.50;
-    const LOGO_BOUNCE_RETURN_SEC = 9.90;
+    const LOGO_BOUNCE_RETURN_SEC = 7.50;
 
     // ==================== SCENES ====================
     const SCENES = [
@@ -1223,74 +1152,25 @@
 
     function updateScreenGraphLines(tNow) {
       if (!graphWavePrimary || !graphWaveSecondary) return;
-      const wTop = document.getElementById('graph-wave-top');
-      const wMid = document.getElementById('graph-wave-mid');
-      let dTop = 'M 0 240';
-      let dMid = 'M 0 480';
       let d1 = 'M 0 675';
       let d2 = 'M 0 705';
       for (let x = 0; x <= 1200; x += 24) {
-        const yTop = 240 + Math.sin(x * 0.01 + tNow * 2.2) * 10;
-        const yMid = 480 + Math.cos(x * 0.011 - tNow * 2.6) * 12;
         const y1 = 675 + Math.sin(x * 0.012 + tNow * 3.0) * 14 + Math.cos(x * 0.025 - tNow * 2.1) * 6;
         const y2 = 705 + Math.cos(x * 0.015 - tNow * 2.5) * 10;
-        dTop += ` L ${x} ${yTop.toFixed(1)}`;
-        dMid += ` L ${x} ${yMid.toFixed(1)}`;
         d1 += ` L ${x} ${y1.toFixed(1)}`;
         d2 += ` L ${x} ${y2.toFixed(1)}`;
       }
-      if (wTop) wTop.setAttribute('d', dTop);
-      if (wMid) wMid.setAttribute('d', dMid);
       graphWavePrimary.setAttribute('d', d1);
       graphWaveSecondary.setAttribute('d', d2);
-      const camX = 560 + Math.sin(tNow * 1.1) * 140;
-      const camY = 155 + Math.sin(tNow * 2.2) * 8;
       if (svgCameraUnit) {
+        const camBobY = 145 + Math.sin(tNow * 2.2) * 6;
         const camTilt = Math.sin(tNow * 1.6) * 4;
-        svgCameraUnit.setAttribute('transform', `translate(${camX.toFixed(1)}, ${camY.toFixed(1)}) rotate(${camTilt.toFixed(1)}, 32, 27)`);
-      }
-      const closerFactor = 0.55 + (Math.sin(tNow * 1.5) * 0.5 + 0.5) * 0.35;
-      if (svgScannerUnit) {
-        const rightX = camX + (1035 - camX) * (1 - closerFactor * 0.45);
-        const scanBobY = camY + 12 + Math.cos(tNow * 2.4) * 8;
-        svgScannerUnit.setAttribute('transform', `translate(${rightX.toFixed(1)}, ${scanBobY.toFixed(1)})`);
-      }
-      const leftScannerEl = document.getElementById('svg-scanner-unit-left');
-      let leftX = 260, leftBobY = 175, rightX = 880, scanBobY = 175;
-      if (leftScannerEl) {
-        leftX = camX - (camX - 110) * (1 - closerFactor * 0.45);
-        leftBobY = camY + 12 + Math.sin(tNow * 2.4) * 8;
-        leftScannerEl.setAttribute('transform', `translate(${leftX.toFixed(1)}, ${leftBobY.toFixed(1)})`);
+        svgCameraUnit.setAttribute('transform', `translate(110, ${camBobY.toFixed(1)}) rotate(${camTilt.toFixed(1)}, 32, 27)`);
       }
       if (svgScannerUnit) {
-        rightX = camX + (1035 - camX) * (1 - closerFactor * 0.45);
-        scanBobY = camY + 12 + Math.cos(tNow * 2.4) * 8;
+        const scanBobY = 145 + Math.cos(tNow * 2.4) * 6;
+        svgScannerUnit.setAttribute('transform', `translate(1035, ${scanBobY.toFixed(1)})`);
       }
-      const rayL = document.getElementById('svg-ray-left');
-      const rayC = document.getElementById('svg-ray-center');
-      const rayC2 = document.getElementById('svg-ray-center-2');
-      const rayC3 = document.getElementById('svg-ray-center-3');
-      const rayR = document.getElementById('svg-ray-right');
-      const spotL = document.getElementById('svg-spot-left');
-      const spotC = document.getElementById('svg-spot-center');
-      const spotC2 = document.getElementById('svg-spot-center-2');
-      const spotC3 = document.getElementById('svg-spot-center-3');
-      const spotR = document.getElementById('svg-spot-right');
-      const gxL = 220 + Math.sin(tNow * 1.9) * 35;
-      const gxC = 600 + Math.cos(tNow * 2.1) * 45;
-      const gxC2 = 520 + Math.sin(tNow * 2.3) * 40;
-      const gxC3 = 680 + Math.cos(tNow * 1.8) * 40;
-      const gxR = 980 + Math.sin(tNow * 1.7) * 35;
-      if (rayL) { rayL.setAttribute('x1', (leftX + 32).toFixed(1)); rayL.setAttribute('y1', (leftBobY + 46).toFixed(1)); rayL.setAttribute('x2', gxL.toFixed(1)); rayL.setAttribute('y2', '795'); }
-      if (rayC) { rayC.setAttribute('x1', (camX + 32).toFixed(1)); rayC.setAttribute('y1', (camY + 44).toFixed(1)); rayC.setAttribute('x2', gxC.toFixed(1)); rayC.setAttribute('y2', '795'); }
-      if (rayC2) { rayC2.setAttribute('x1', (camX + 26).toFixed(1)); rayC2.setAttribute('y1', (camY + 44).toFixed(1)); rayC2.setAttribute('x2', gxC2.toFixed(1)); rayC2.setAttribute('y2', '795'); }
-      if (rayC3) { rayC3.setAttribute('x1', (camX + 38).toFixed(1)); rayC3.setAttribute('y1', (camY + 44).toFixed(1)); rayC3.setAttribute('x2', gxC3.toFixed(1)); rayC3.setAttribute('y2', '795'); }
-      if (rayR) { rayR.setAttribute('x1', (rightX + 32).toFixed(1)); rayR.setAttribute('y1', (scanBobY + 46).toFixed(1)); rayR.setAttribute('x2', gxR.toFixed(1)); rayR.setAttribute('y2', '795'); }
-      if (spotL) spotL.setAttribute('cx', gxL.toFixed(1));
-      if (spotC) spotC.setAttribute('cx', gxC.toFixed(1));
-      if (spotC2) spotC2.setAttribute('cx', gxC2.toFixed(1));
-      if (spotC3) spotC3.setAttribute('cx', gxC3.toFixed(1));
-      if (spotR) spotR.setAttribute('cx', gxR.toFixed(1));
     }
 
     function getStageSize() {
@@ -1401,94 +1281,64 @@
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
 
-    function mapCanvasPtToViewport(pt) {
-      if (!geoMapCanvas) return pt;
-      const rect = geoMapCanvas.getBoundingClientRect();
-      const logicalW = geoMapCanvas.width / Math.min(window.devicePixelRatio || 1, 2) || 1;
-      const logicalH = geoMapCanvas.height / Math.min(window.devicePixelRatio || 1, 2) || 1;
-      const sx = rect.width / logicalW;
-      const sy = rect.height / logicalH;
-      return {
-        x: rect.left + pt.x * sx,
-        y: rect.top + pt.y * sy
-      };
-    }
-
     function drawChandinaGeoMapScene(ctx, width, height, sceneElapsed, sceneDuration, tNow, delta) {
       ctx.clearRect(0, 0, width, height);
 
-      const _poly0 = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0] || [];
-      let _sumLon = 0, _sumLat = 0;
-      _poly0.forEach(([lo, la]) => { _sumLon += lo; _sumLat += la; });
-      const chandinaLon = _poly0.length ? (_sumLon / _poly0.length) : CHANDINA_GEOJSON_FEATURE.properties.lon;
-      const chandinaLat = _poly0.length ? (_sumLat / _poly0.length) : CHANDINA_GEOJSON_FEATURE.properties.lat;
+      const chandinaLon = CHANDINA_GEOJSON_FEATURE.properties.lon;
+      const chandinaLat = CHANDINA_GEOJSON_FEATURE.properties.lat;
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
       const tGrowStart = FIRST_SCENE_GROW_START_SEC;
       const tTrackStart = FIRST_SCENE_TRACK_START_SEC;
       const tTrackEnd = FIRST_SCENE_TRACK_END_SEC;
-      const tUnzoom1 = FIRST_SCENE_UNZOOM1_START_SEC;
-      const tUnzoom2 = FIRST_SCENE_UNZOOM2_START_SEC;
+      const tEndPhase1 = FIRST_SCENE_END_PHASE_1_SEC;
 
       ctx.fillStyle = '#07111d';
       ctx.fillRect(0, 0, width, height);
 
       const baseZoom = 12.2;
       const focusZoom = 16.0;
-      const unzoom1Zoom = 14.3;
-      const unzoom2Zoom = 12.4;
 
       let desiredLon = chandinaLon;
       let desiredLat = chandinaLat;
       let desiredZoom = baseZoom;
-      const zAmpDeg = 7.5 + Math.sin(tNow * 1.1) * 2.5;
-      let rotZ = Math.sin(tNow * 1.45) * zAmpDeg;
+      let rotZ = 0;
       let stageScale = 1.0;
-      let trimProgress = 0.0;
 
       if (sceneElapsed < tGrowStart) {
-        desiredZoom = baseZoom + Math.sin(tNow * 1.4) * 0.08;
-        stageScale = 0.99 + (sceneElapsed / tGrowStart) * 0.025;
-        trimProgress = 0.0;
+        desiredZoom = baseZoom + Math.sin(tNow * 1.4) * 0.1;
+        rotZ = Math.sin(tNow * 0.9) * 1.1;
+        stageScale = 0.99 + (sceneElapsed / tGrowStart) * 0.03;
       } else if (sceneElapsed < tTrackStart) {
         const gp = easeInOutQuint(Math.min((sceneElapsed - tGrowStart) / (tTrackStart - tGrowStart), 1));
-        desiredZoom = baseZoom + gp * 0.65;
-        stageScale = 1.015 + gp * 0.025;
-        trimProgress = 0.0;
+        desiredZoom = baseZoom + gp * 0.85;
+        rotZ = Math.sin(gp * Math.PI) * 2.4;
+        stageScale = 1.02 + gp * 0.04;
       } else if (sceneElapsed < tTrackEnd) {
         if (!trackingStartSpeedSoundPlayed) {
           trackingStartSpeedSoundPlayed = true;
           playSpeedRulling1Sec();
         }
         const tp = easeInOutQuint(Math.min((sceneElapsed - tTrackStart) / (tTrackEnd - tTrackStart), 1));
-        trimProgress = tp;
         desiredLon = chandinaLon + (targetLon - chandinaLon) * tp;
         desiredLat = chandinaLat + (targetLat - chandinaLat) * tp;
-        desiredZoom = (baseZoom + 0.65) + tp * (focusZoom - (baseZoom + 0.65));
-        stageScale = 1.04 + tp * 0.03;
-      } else if (sceneElapsed < tUnzoom1) {
-        trimProgress = 1.0;
+        desiredZoom = (baseZoom + 0.85) + tp * (focusZoom - (baseZoom + 0.85));
+        rotZ = 2.4 - tp * 1.4;
+        stageScale = 1.06 + tp * 0.03;
+      } else if (sceneElapsed < tEndPhase1) {
         desiredLon = targetLon;
         desiredLat = targetLat;
         desiredZoom = focusZoom;
-        stageScale = 1.07 + Math.sin(tNow * 2.0) * 0.01;
-      } else if (sceneElapsed < tUnzoom2) {
-        trimProgress = 1.0;
-        const u1p = easeInOutQuint(Math.min((sceneElapsed - tUnzoom1) / (tUnzoom2 - tUnzoom1), 1));
-        desiredLon = targetLon + (chandinaLon - targetLon) * (u1p * 0.45);
-        desiredLat = targetLat + (chandinaLat - targetLat) * (u1p * 0.45);
-        desiredZoom = focusZoom + (unzoom1Zoom - focusZoom) * u1p;
-        stageScale = 1.07 - u1p * 0.04;
+        rotZ = 1.0 + Math.sin(tNow * 1.4) * 0.8;
+        stageScale = 1.09 + Math.sin(tNow * 2.0) * 0.012;
       } else {
-        trimProgress = 1.0;
-        const u2p = easeInOutQuint(Math.min((sceneElapsed - tUnzoom2) / 1.4, 1));
-        const blendedLon = targetLon + (chandinaLon - targetLon) * 0.45;
-        const blendedLat = targetLat + (chandinaLat - targetLat) * 0.45;
-        desiredLon = blendedLon + (chandinaLon - blendedLon) * u2p;
-        desiredLat = blendedLat + (chandinaLat - blendedLat) * u2p;
-        desiredZoom = unzoom1Zoom + (unzoom2Zoom - unzoom1Zoom) * u2p;
-        stageScale = 1.03 - u2p * 0.04;
+        const outP = easeInOutQuint(Math.min((sceneElapsed - tEndPhase1) / Math.max(0.2, sceneDuration - tEndPhase1), 1));
+        desiredLon = targetLon + (chandinaLon - targetLon) * outP;
+        desiredLat = targetLat + (chandinaLat - targetLat) * outP;
+        desiredZoom = focusZoom - outP * (focusZoom - baseZoom);
+        rotZ = 1.0 * (1 - outP);
+        stageScale = 1.09 - outP * 0.1;
       }
 
       desiredZoom += userGeoLayerZoomDelta;
@@ -1543,18 +1393,7 @@
       }
 
       const polyCoords = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0];
-      let polyAvgLon = chandinaLon;
-      let polyAvgLat = chandinaLat;
       if (polyCoords && polyCoords.length > 0) {
-        let sumLon = 0;
-        let sumLat = 0;
-        polyCoords.forEach(([lon, lat]) => {
-          sumLon += lon;
-          sumLat += lat;
-        });
-        polyAvgLon = sumLon / polyCoords.length;
-        polyAvgLat = sumLat / polyCoords.length;
-
         ctx.save();
         ctx.beginPath();
         polyCoords.forEach(([lon, lat], idx) => {
@@ -1563,93 +1402,41 @@
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.06)';
         ctx.fill();
         ctx.setLineDash([7, 5]);
         ctx.lineDashOffset = -(tNow * 32) % 12;
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(247, 175, 114, 0.92)';
         ctx.stroke();
         ctx.restore();
       }
 
-      const chandinaCenterLon = (chandinaLon + polyAvgLon) * 0.5;
-      const chandinaCenterLat = (chandinaLat + polyAvgLat) * 0.5;
-      const chandinaPt = mapCanvasPtToViewport(projectLonLat(chandinaCenterLon, chandinaCenterLat));
-      const targetPt = mapCanvasPtToViewport(projectLonLat(targetLon, targetLat));
+      const chandinaPt = projectLonLat(chandinaLon, chandinaLat);
+      const targetPt = projectLonLat(targetLon, targetLat);
 
-      const overlayCtx = logoCtx;
-      if (overlayCtx && logoCanvas) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const vpW = logoCanvas.width / dpr;
-        const vpH = logoCanvas.height / dpr;
-        overlayCtx.save();
-        overlayCtx.scale(dpr, dpr);
-        overlayCtx.clearRect(0, 0, vpW, vpH);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(chandinaPt.x, chandinaPt.y);
+      ctx.lineTo(targetPt.x, targetPt.y);
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -(tNow * 44) % 14;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.92)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
 
-        // Tracking line from Chandina to Kaduti over 3s (5s -> 8s); once finished at 8s, tracking line is gone
-        if (sceneElapsed >= tTrackStart && sceneElapsed < tTrackEnd && trimProgress > 0.005) {
-          const curTipX = chandinaPt.x + (targetPt.x - chandinaPt.x) * trimProgress;
-          const curTipY = chandinaPt.y + (targetPt.y - chandinaPt.y) * trimProgress;
-
-          overlayCtx.beginPath();
-          overlayCtx.moveTo(chandinaPt.x, chandinaPt.y);
-          overlayCtx.lineTo(curTipX, curTipY);
-          overlayCtx.setLineDash([8, 6]);
-          overlayCtx.lineDashOffset = -(tNow * 44) % 14;
-          overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-          overlayCtx.lineWidth = 2.0;
-          overlayCtx.stroke();
-
-          overlayCtx.setLineDash([]);
-          overlayCtx.beginPath();
-          overlayCtx.arc(curTipX, curTipY, 4.4, 0, Math.PI * 2);
-          overlayCtx.fillStyle = '#ffffff';
-          overlayCtx.fill();
-        }
-
-        // Full-screen ground grid lines & ground cloud data points across the map
-        overlayCtx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
-        overlayCtx.lineWidth = 1;
-        const stepX = vpW / 10;
-        const stepY = vpH / 10;
-        for (let gx = 0; gx <= vpW + 1; gx += stepX) {
-          overlayCtx.beginPath();
-          overlayCtx.moveTo(gx, 0);
-          overlayCtx.lineTo(gx, vpH);
-          overlayCtx.stroke();
-        }
-        for (let gy = 0; gy <= vpH + 1; gy += stepY) {
-          overlayCtx.beginPath();
-          overlayCtx.moveTo(0, gy);
-          overlayCtx.lineTo(vpW, gy);
-          overlayCtx.stroke();
-        }
-        const cloudPalette = ['#22d3ee', '#5ce5be', '#f7af72', '#a855f7'];
-        for (let ci = 0; ci < 140; ci++) {
-          const cxDot = ((ci * 97.3 + Math.sin(tNow * 0.6 + ci) * 6) % vpW + vpW) % vpW;
-          const cyDot = ((ci * 61.7 + Math.cos(tNow * 0.5 + ci * 0.7) * 6) % vpH + vpH) % vpH;
-          overlayCtx.fillStyle = cloudPalette[ci % cloudPalette.length];
-          overlayCtx.globalAlpha = 0.42 + (Math.sin(tNow * 2.5 + ci) * 0.5 + 0.5) * 0.35;
-          overlayCtx.fillRect(cxDot, cyDot, 2.2, 2.2);
-        }
-        overlayCtx.globalAlpha = 1.0;
-
-        // White wave rings on Kaduti when tracking ends at tTrackEnd (8.0s)
-        if (sceneElapsed >= tTrackEnd) {
-          for (let r = 0; r < 3; r++) {
-            const wave = (tNow * 0.8 + r * 0.33) % 1;
-            overlayCtx.beginPath();
-            overlayCtx.arc(targetPt.x, targetPt.y, 10 + wave * 54, 0, Math.PI * 2);
-            overlayCtx.strokeStyle = `rgba(255, 255, 255, ${(1 - wave) * 0.92})`;
-            overlayCtx.lineWidth = 1.9;
-            overlayCtx.stroke();
-          }
-        }
-        overlayCtx.restore();
+      for (let r = 0; r < 3; r++) {
+        const wave = (tNow * 0.8 + r * 0.33) % 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.85})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // At the exact moment tracking ends (tTrackEnd = 8.0s), callout lands on Kaduti wave and locks there
       if (sceneElapsed < tTrackEnd) {
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
@@ -1770,67 +1557,48 @@
       plotGroup = new THREE.Group();
       threeScene.add(plotGroup);
 
-      // 2:2 aspect ratio full-screen survey ground box (16 x 16 units)
-      const boxSize = 16.0;
-      const landMat = new THREE.MeshStandardMaterial({
-        color: 0x0f1f33,
-        roughness: 0.78,
-        metalness: 0.15,
-        transparent: true,
-        opacity: 0.52
-      });
-      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(boxSize, 0.14, boxSize), landMat);
-      groundMesh.position.y = -0.07;
+      const landMat = new THREE.MeshStandardMaterial({ color: 0x162438, roughness: 0.85, metalness: 0.1 });
+      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 5.2), landMat);
+      groundMesh.position.y = -0.08;
       groundMesh.receiveShadow = true;
       plotGroup.add(groundMesh);
 
-      const gridHelper = new THREE.GridHelper(boxSize, 32, 0x22d3ee, 0x1e3a5f);
+      const gridHelper = new THREE.GridHelper(6.8, 16, 0x22d3ee, 0x1e3a5f);
       gridHelper.position.y = 0.01;
       plotGroup.add(gridHelper);
 
-      // গ্রাউন্ডের নিচে থাকা গ্রাউন্ড লাইন স্ক্রিনজুড়ে বিস্তৃত (কোনো অংশ ফাঁকা থাকবে না)
-      const underGridSize = 42.0;
-      const underGridHelper = new THREE.GridHelper(underGridSize, 84, 0x22d3ee, 0x164e63);
-      underGridHelper.position.y = -0.15;
-      if (underGridHelper.material) {
-        underGridHelper.material.transparent = true;
-        underGridHelper.material.opacity = 0.48;
-      }
-      plotGroup.add(underGridHelper);
-
-      const w = boxSize - 0.8, d = boxSize - 0.8;
+      const w = 6.0, d = 4.4, hWall = 0.16;
 
       const dividerLine = new THREE.Mesh(
-        new THREE.BoxGeometry(0.03, 0.015, d),
+        new THREE.BoxGeometry(0.025, 0.015, d - 0.1),
         new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.42 })
       );
       dividerLine.position.set(0, 0.015, 0);
       plotGroup.add(dividerLine);
 
       mouzaGroup = new THREE.Group();
-      const cols = 12;
-      const rows = 12;
-      const startPlotNo = 220;
-      const plotStep = 6; // 220 up to 1000+ in sequence
-      const cellW = w / cols;
-      const cellD = d / rows;
+      const cols = 6;
+      const rows = 4;
+      const startPlotNo = 120;
+      const cellW = (w - 0.5) / cols;
+      const cellD = (d - 0.5) / rows;
       const palette = [0x1e3a5f, 0x164e63, 0x1e293b, 0x134e4a];
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          const plotNo = Math.min(1000, startPlotNo + idx * plotStep);
+          const plotNo = startPlotNo + idx;
           const px = -((cols - 1) * cellW) / 2 + c * cellW;
           const pz = -((rows - 1) * cellD) / 2 + r * cellD;
 
           const plotMat = new THREE.MeshStandardMaterial({
             color: palette[idx % palette.length],
             transparent: true,
-            opacity: 0.58,
+            opacity: 0.65,
             roughness: 0.55
           });
           const plotTile = new THREE.Mesh(
-            new THREE.BoxGeometry(cellW - 0.08, 0.03, cellD - 0.08),
+            new THREE.BoxGeometry(cellW - 0.06, 0.03, cellD - 0.06),
             plotMat
           );
           plotTile.position.set(px, 0.02, pz);
@@ -1839,7 +1607,7 @@
           mouzaMeshes.push(plotTile);
 
           const numPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(cellW * 0.78, cellD * 0.78),
+            new THREE.PlaneGeometry(cellW * 0.74, cellD * 0.74),
             new THREE.MeshBasicMaterial({
               map: createPlotNumberTexture(plotNo),
               transparent: true,
@@ -1853,7 +1621,7 @@
       }
 
       const watermarkPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(8.5, 2.2),
+        new THREE.PlaneGeometry(5.3, 1.35),
         new THREE.MeshBasicMaterial({
           map: createMouzaWatermarkTexture(),
           transparent: true,
@@ -1867,82 +1635,90 @@
       plotGroup.add(mouzaGroup);
 
       uavGroup = new THREE.Group();
-      propellerAssemblies = [];
-      scanCone = null;
+      const droneBody = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.14, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
+      );
+      uavGroup.add(droneBody);
+      const armMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 });
+      [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az], idx) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
+        arm.position.set(ax * 0.6, 0.02, az * 0.6);
+        arm.rotation.y = Math.atan2(az, ax);
+        uavGroup.add(arm);
+
+        const fan = createSmoothPropellerFan(0.22);
+        fan.position.set(ax, 0.065, az);
+        fan.userData.spinDir = idx % 2 === 0 ? 1 : -1;
+        uavGroup.add(fan);
+        propellerAssemblies.push(fan);
+      });
+
+      const coneGeo = new THREE.ConeGeometry(1.15, 2.25, 24, 1, true);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      scanCone = new THREE.Mesh(coneGeo, coneMat);
+      scanCone.position.set(0, -1.15, 0);
+      uavGroup.add(scanCone);
+
       uavGroup.scale.set(1.25, 1.25, 1.25);
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
 
-      // ড্রোন ক্যামেরা থেকে আরও চিকন ও কালারফুল লেজার রশ্মি নিচে গ্রাউন্ডে
-      const scanBeamGroup = new THREE.Group();
-      scanBeamGroup.name = 'thinLaserRaysGroup';
-      const thinRayOffsets = [
-        { x: -0.55, z: -0.35, color: 0x22d3ee, dotColor: 0x22d3ee },
-        { x: -0.20, z: 0.35,  color: 0xf43f5e, dotColor: 0xf43f5e },
-        { x: 0.0,   z: -0.10, color: 0xfacc15, dotColor: 0xfacc15 },
-        { x: 0.25,  z: 0.32,  color: 0xa855f7, dotColor: 0xa855f7 },
-        { x: 0.55,  z: -0.30, color: 0x5ce5be, dotColor: 0x5ce5be }
-      ];
-      thinRayOffsets.forEach((rayCfg, idx) => {
-        const dx = rayCfg.x;
-        const dy = -2.23;
-        const dz = rayCfg.z;
-        const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        const rayGeo = new THREE.CylinderGeometry(0.0032, 0.0032, len, 8);
-        const rayMat = new THREE.MeshBasicMaterial({
-          color: rayCfg.color,
-          transparent: true,
-          opacity: 0.94
-        });
-        const rayMesh = new THREE.Mesh(rayGeo, rayMat);
-        rayMesh.position.set(dx * 0.5, dy * 0.5, dz * 0.5);
-        const dirVec = new THREE.Vector3(dx, dy, dz).normalize();
-        rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec);
-        rayMesh.name = `thinLaserRay_${idx}`;
-        scanBeamGroup.add(rayMesh);
-
-        const spotMesh = new THREE.Mesh(
-          new THREE.CircleGeometry(0.042, 16),
-          new THREE.MeshBasicMaterial({
-            color: rayCfg.dotColor,
-            transparent: true,
-            opacity: 0.95,
-            side: THREE.DoubleSide
-          })
-        );
-        spotMesh.rotation.x = -Math.PI / 2;
-        spotMesh.position.set(dx, -2.22, dz);
-        spotMesh.name = `thinLaserSpot_${idx}`;
-        scanBeamGroup.add(spotMesh);
-      });
-      scanCone = scanBeamGroup;
-      uavGroup.add(scanBeamGroup);
-
       scannerGroup = new THREE.Group();
+      const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 8), tripodMat);
+        leg.position.set(Math.cos(ang) * 0.18, 0.45, Math.sin(ang) * 0.18);
+        leg.rotation.z = Math.cos(ang) * 0.25;
+        leg.rotation.x = Math.sin(ang) * 0.25;
+        scannerGroup.add(leg);
+      }
+
       scannerHead = new THREE.Group();
       scannerHead.position.y = 1.02;
-      scannerBeam = null;
+      const headCore = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
+        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, metalness: 0.5, roughness: 0.2 })
+      );
+      scannerHead.add(headCore);
+
+      const beamGeo = new THREE.CylinderGeometry(0.012, 0.032, 0.98, 16, 1, true);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.68,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      scannerBeam = new THREE.Mesh(beamGeo, beamMat);
+      scannerBeam.position.set(0, -0.56, 0);
+      scannerHead.add(scannerBeam);
+
       scannerGroup.add(scannerHead);
       scannerGroup.position.set(-1.45, 0.02, -1.1);
       threeScene.add(scannerGroup);
 
-      const pointCount = 2600;
+      const pointCount = 900;
       const positions = new Float32Array(pointCount * 3);
       const colors = new Float32Array(pointCount * 3);
       const cMint = new THREE.Color(0x22d3ee);
       const cPeach = new THREE.Color(0x5ce5be);
-      const cCoral = new THREE.Color(0xf7af72);
-      const cViolet = new THREE.Color(0xa855f7);
+      const cCoral = new THREE.Color(0x38bdf8);
       for (let i = 0; i < pointCount; i++) {
-        const px = (Math.random() - 0.5) * 15.6;
-        const pz = (Math.random() - 0.5) * 15.6;
-        const py = 0.07 + Math.max(0, Math.sin(px * 0.85) * Math.cos(pz * 0.85) * 0.42 + Math.random() * 0.22);
+        const px = (Math.random() - 0.5) * 5.6;
+        const pz = (Math.random() - 0.5) * 4.0;
+        const py = 0.08 + Math.max(0, Math.sin(px * 1.4) * Math.cos(pz * 1.6) * 0.55 + Math.random() * 0.25);
         positions[i * 3] = px;
         positions[i * 3 + 1] = py;
         positions[i * 3 + 2] = pz;
-        const mixC = py > 0.48
-          ? cCoral.clone()
-          : (py > 0.30 ? cViolet.clone() : cMint.clone().lerp(cPeach, Math.min(1, py * 2.2)));
+        const mixC = py > 0.42 ? cCoral.clone() : cMint.clone().lerp(cPeach, Math.min(1, py * 1.6));
         colors[i * 3] = mixC.r;
         colors[i * 3 + 1] = mixC.g;
         colors[i * 3 + 2] = mixC.b;
@@ -1952,9 +1728,9 @@
       pointGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       pointCloud = new THREE.Points(
         pointGeo,
-        new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.88 })
+        new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.92 })
       );
-      pointCloud.visible = true;
+      pointCloud.visible = false;
       threeScene.add(pointCloud);
 
       webglReady = true;
@@ -1975,42 +1751,9 @@
       return new THREE.Vector3(0, 0.3, 0);
     }
 
-    const svgDroneCameraIconWrap = document.getElementById('svg-drone-camera-icon-wrap');
-    const svgCamBlades = [
-      { el: document.getElementById('svg-cam-blade-1'), x: 21, y: 21, dir: 1 },
-      { el: document.getElementById('svg-cam-blade-2'), x: 59, y: 21, dir: -1 },
-      { el: document.getElementById('svg-cam-blade-3'), x: 21, y: 59, dir: -1 },
-      { el: document.getElementById('svg-cam-blade-4'), x: 59, y: 59, dir: 1 }
-    ];
-
-    function updateSvg3dIconsPosition(is3DActive) {
-      if (!is3DActive || !webglReady || !camera) {
-        if (svgDroneCameraIconWrap) svgDroneCameraIconWrap.style.opacity = '0';
-        return;
-      }
-      svgCamBlades.forEach((b) => {
-        if (b.el) {
-          const deg = ((globalTime * 900 * b.dir) % 360).toFixed(1);
-          b.el.setAttribute('transform', `translate(${b.x}, ${b.y}) rotate(${deg})`);
-        }
-      });
-      if (svgDroneCameraIconWrap && uavGroup) {
-        const camPos = uavGroup.position.clone().add(new THREE.Vector3(0, -0.22, 0));
-        const projC = camPos.clone().project(camera);
-        const cxPt = (projC.x * 0.5 + 0.5) * window.innerWidth;
-        const cyPt = (-projC.y * 0.5 + 0.5) * window.innerHeight;
-        svgDroneCameraIconWrap.style.left = `${cxPt.toFixed(1)}px`;
-        svgDroneCameraIconWrap.style.top = `${cyPt.toFixed(1)}px`;
-        svgDroneCameraIconWrap.style.opacity = (projC.z < 1) ? '1' : '0';
-      }
-    }
-
     function updateCalloutScreenPosition() {
       const scene = SCENES[currentSceneIdx];
-      const is3DActive = Boolean(scene && scene.type === '3d' && webglReady && camera);
-      updateSvg3dIconsPosition(is3DActive);
-      // Do not lock callout over the drone/camera
-      if (!is3DActive || !scene.partKey || scene.partKey === 'uav') {
+      if (!scene || scene.type !== '3d' || !scene.partKey || !webglReady || !camera) {
         calloutEl.classList.remove('visible');
         return;
       }
@@ -2044,9 +1787,9 @@
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
 
     const ROLE_CARDS_DATA = [
-      { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.86, startSec: 0.35 },
-      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.70, startSec: 0.95 },
-      { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.55, startSec: 1.55 }
+      { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: LOGO_CARD1_START_SEC },
+      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: LOGO_CARD2_START_SEC },
+      { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: LOGO_CARD3_START_SEC }
     ];
 
     const logoFallbackCanvas = document.createElement('canvas');
@@ -2109,7 +1852,6 @@
     let fbPop3Played = false;
     let twPop3Played = false;
     let cardPopFlags = [false, false, false];
-    let cardCheckSoundFlags = [false, false, false];
     let followClickSoundPlayed = false;
 
     function resetLogoSceneAudioFlags() {
@@ -2117,24 +1859,26 @@
       fbPop3Played = false;
       twPop3Played = false;
       cardPopFlags = [false, false, false];
-      cardCheckSoundFlags = [false, false, false];
       followClickSoundPlayed = false;
     }
 
     function drawLogoBg(w, h, norm) {
-      const g = logoCtx.createLinearGradient(0, 0, w, h);
+      const ph = norm * Math.PI * 2;
+      const sx = Math.sin(ph) * w * 0.22;
+      const sy = Math.cos(ph) * h * 0.06;
+      const g = logoCtx.createLinearGradient(sx, 0, w + sx, h);
       g.addColorStop(0, LOGO_COLORS.leftViolet);
-      g.addColorStop(0.52, LOGO_COLORS.centerViolet);
+      g.addColorStop(clampL(0.52 + Math.sin(ph) * 0.15, 0.25, 0.78), LOGO_COLORS.centerViolet);
       g.addColorStop(1, LOGO_COLORS.deepTeal);
       logoCtx.fillStyle = g;
       logoCtx.fillRect(0, 0, w, h);
 
       const rg = logoCtx.createRadialGradient(
-        w * 0.85,
-        h * 0.52,
+        w * 0.85 + sx,
+        h * 0.52 - sy,
         12,
-        w * 0.78,
-        h * 0.52,
+        w * 0.78 + sx,
+        h * 0.52 - sy,
         Math.max(w, h) * 0.52
       );
       rg.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
@@ -2360,12 +2104,13 @@
 
       if (animT <= 0.01 || itemAlpha <= 0.01) return;
 
-      const popEase = easeOutBackL(clampL(animT / 0.36, 0, 1));
-      const slideY = lerpL(14, 0, easeOutFastL(animT / 0.34));
-      const alpha = clampL(animT / 0.18, 0, 1) * itemAlpha;
+      const popEase = easeOutBackL(clampL(animT / 0.45, 0, 1));
+      const slideY = lerpL(12, 0, easeOutFastL(animT / 0.42));
+      const alpha = clampL(animT / 0.22, 0, 1) * itemAlpha;
+      const hoverFloat = Math.sin(pulsePhase) * 1.2;
 
       logoCtx.save();
-      logoCtx.translate(centerX, centerY + slideY);
+      logoCtx.translate(centerX, centerY + slideY + hoverFloat);
       logoCtx.scale(popEase, popEase);
       logoCtx.globalAlpha = alpha;
 
@@ -2395,59 +2140,42 @@
 
       drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 18, accentColor);
 
-      const fontSize = widthFactor <= 0.68 ? 12.2 : (widthFactor <= 0.84 ? 13.4 : 15.2);
+      const fontSize = widthFactor <= 0.55 ? 12.2 : (widthFactor <= 0.65 ? 13.0 : 15.5);
       logoCtx.fillStyle = '#f8fafc';
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       logoCtx.textAlign = 'left';
       logoCtx.textBaseline = 'middle';
       logoCtx.fillText(title, iconBoxX + iconBoxSize + 7, 0.5);
 
-      // Right checkmark descending and floating in with tick
       const checkR = 10;
       const checkCx = left + cardW - 10 - checkR;
-      const checkDelay = 0.14;
-      const checkAnimT = Math.max(0, animT - checkDelay);
-      if (checkAnimT > 0.005) {
-        const checkPop = easeOutBackL(clampL(checkAnimT / 0.28, 0, 1));
-        const checkDescendY = lerpL(-18, 0, easeOutFastL(checkAnimT / 0.26));
-        const checkFloatY = Math.sin(animT * 3.6 + (pulsePhase || 0)) * 2.2;
-        const checkAlpha = clampL(checkAnimT / 0.14, 0, 1);
+      const checkCy = 0;
+      const checkPop = easeOutBackL(clampL((animT - 0.12) / 0.35, 0, 1));
 
-        logoCtx.save();
-        logoCtx.translate(checkCx, checkDescendY + checkFloatY);
-        logoCtx.scale(checkPop, checkPop);
-        logoCtx.globalAlpha = checkAlpha;
+      logoCtx.save();
+      logoCtx.translate(checkCx, checkCy);
+      logoCtx.scale(checkPop, checkPop);
 
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, checkR, 0, Math.PI * 2);
-        logoCtx.fillStyle = '#1877F2';
-        logoCtx.fill();
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, checkR, 0, Math.PI * 2);
+      logoCtx.fillStyle = '#1877F2';
+      logoCtx.fill();
 
-        logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        logoCtx.lineWidth = 1.3;
-        logoCtx.stroke();
+      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      logoCtx.lineWidth = 1.3;
+      logoCtx.stroke();
 
-        // Draw tick inside right checkmark
-        const tickProg = clampL((checkAnimT - 0.06) / 0.18, 0, 1);
-        logoCtx.beginPath();
-        logoCtx.moveTo(-4.2, 0.2);
-        if (tickProg < 0.5) {
-          const p1 = tickProg / 0.5;
-          logoCtx.lineTo(lerpL(-4.2, -1.1, p1), lerpL(0.2, 3.4, p1));
-        } else {
-          const p2 = (tickProg - 0.5) / 0.5;
-          logoCtx.lineTo(-1.1, 3.4);
-          logoCtx.lineTo(lerpL(-1.1, 4.5, p2), lerpL(3.4, -3.1, p2));
-        }
-        logoCtx.strokeStyle = '#ffffff';
-        logoCtx.lineWidth = 2.0;
-        logoCtx.lineCap = 'round';
-        logoCtx.lineJoin = 'round';
-        logoCtx.stroke();
+      logoCtx.beginPath();
+      logoCtx.moveTo(-4.2, 0.2);
+      logoCtx.lineTo(-1.1, 3.4);
+      logoCtx.lineTo(4.5, -3.1);
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.lineWidth = 2.0;
+      logoCtx.lineCap = 'round';
+      logoCtx.lineJoin = 'round';
+      logoCtx.stroke();
 
-        logoCtx.restore();
-      }
-
+      logoCtx.restore();
       logoCtx.restore();
     }
 
@@ -2594,118 +2322,152 @@
 
       const norm = clampL(elapsedSec / LOGO_SCENE_DURATION_SEC, 0, 1);
       const frame916Width = Math.min(w, h * (9 / 16));
-      const baseScale = Math.max(0.8, Math.min(frame916Width / 380, h / 740));
+      const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
 
       drawLogoBg(w, h, norm);
 
-      // Slightly smaller profile photo
-      const scene1Scale = baseScale * 0.46;
-      const fbBadgeScale = baseScale * 0.88;
-      const twBadgeScale = baseScale * 0.74;
+      const dimStartP = clampL((elapsedSec - LOGO_DIM_STAY_START_SEC) / 0.22, 0, 1);
+      const itemOpacity = lerpL(1.0, 0.5, easeOutFastL(dimStartP));
+      const stayDownY = lerpL(0, 26, easeOutFastL(dimStartP));
+
+      const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
+      if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
+        photoPop3Played = true;
+        playBadgePop3Sound(0.22);
+      }
+
+      const scene1Scale = baseScale * 0.50 * 0.8;
+      const badgeScale = baseScale * 0.84;
+      const p = easeOutFastL(photoZoomT);
 
       const titleRect = sceneTitleWrap.getBoundingClientRect();
-      const titleBottomY = titleRect.height > 0 ? Math.min(titleRect.bottom, h * 0.21) : Math.max(106, h * 0.15);
-      const topGapPx = Math.max(18, h * 0.026);
-      const badgeGapPx = Math.max(10, h * 0.014);
+      const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
+      const topGapPx = 34;
+      const badgeGapPx = 12;
 
-      const photoRadiusPx = 104 * scene1Scale;
+      const photoRadiusPx = 112 * scene1Scale;
       const photoCenterX = cx;
-      const photoCenterY = titleBottomY + topGapPx + photoRadiusPx;
+      const photoCenterY = titleBottomY + topGapPx + photoRadiusPx + stayDownY;
 
-      // Stationary decorative rings around profile photo
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY);
       logoCtx.scale(scene1Scale, scene1Scale);
+      logoCtx.globalAlpha = itemOpacity;
 
+      const mintSpin = elapsedSec * Math.PI * 3.2;
       logoCtx.strokeStyle = LOGO_COLORS.mint;
-      logoCtx.lineWidth = 12;
+      logoCtx.lineWidth = 14;
       logoCtx.lineCap = 'round';
       logoCtx.beginPath();
-      logoCtx.arc(0, 0, 122, -1.1, 0.55);
+      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
       logoCtx.stroke();
 
       logoCtx.beginPath();
-      logoCtx.arc(0, 0, 122, Math.PI - 0.55, Math.PI + 1.1);
+      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
       logoCtx.stroke();
 
+      const peachSpin = elapsedSec * Math.PI * 2.6;
       logoCtx.strokeStyle = LOGO_COLORS.peach;
-      logoCtx.lineWidth = 13;
+      logoCtx.lineWidth = 16;
       logoCtx.beginPath();
-      logoCtx.arc(0, 0, 134, 0.25, 1.45);
+      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
+      logoCtx.stroke();
+
+      const coralWave = Math.sin(elapsedSec * Math.PI * 3.8) * lerpL(24, 14, p);
+      const coralSwing = Math.cos(elapsedSec * Math.PI * 3.2) * lerpL(14, 10, p);
+      logoCtx.strokeStyle = LOGO_COLORS.coral;
+      logoCtx.lineWidth = 10;
+      logoCtx.beginPath();
+      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
+      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
       logoCtx.stroke();
       logoCtx.restore();
 
-      // Static Profile Photo Circle
-      const r = 104;
-      logoCtx.save();
-      logoCtx.translate(photoCenterX, photoCenterY);
-      logoCtx.scale(scene1Scale, scene1Scale);
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-      logoCtx.fillStyle = '#1e1b4b';
-      logoCtx.fill();
+      if (photoZoomT > 0.005) {
+        const r = lerpL(22, 112, p);
+        logoCtx.save();
+        logoCtx.translate(photoCenterX, photoCenterY);
+        logoCtx.scale(scene1Scale * lerpL(0.32, 1.0, p), scene1Scale * lerpL(0.32, 1.0, p));
+        logoCtx.globalAlpha = clampL(p * 1.8) * itemOpacity;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.fillStyle = '#1e1b4b';
+        logoCtx.fill();
 
-      logoCtx.save();
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-      logoCtx.clip();
-      logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
-      logoCtx.restore();
+        logoCtx.save();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.clip();
+        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+        logoCtx.restore();
 
-      logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
-      logoCtx.lineWidth = 6;
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-      logoCtx.stroke();
-      logoCtx.restore();
+        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+        logoCtx.lineWidth = 6.5;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.stroke();
+        logoCtx.restore();
+      }
 
-      // Facebook & Twitter logos/badges progressively smaller
-      const fbHalfH = 22 * fbBadgeScale;
-      const twHalfH = 22 * twBadgeScale;
-      const fbCenterY = photoCenterY + photoRadiusPx + badgeGapPx + fbHalfH;
+      const badgeHalfHeightPx = 23 * badgeScale;
+      const fbCenterY = photoCenterY + photoRadiusPx + badgeGapPx + badgeHalfHeightPx;
 
-      drawCenteredSocialBannerBadge({
-        centerX: cx,
-        centerY: fbCenterY,
-        scale: fbBadgeScale,
-        alpha: 1.0,
-        zoomProgress: 1.0,
-        moveProgress: 1.0,
-        barScaleProgress: 1.0,
-        iconType: 'facebook'
-      });
+      if (elapsedSec >= LOGO_FB_START_SEC) {
+        if (!fbPop3Played) {
+          fbPop3Played = true;
+          playBadgePop3Sound(0.44);
+        }
+        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
+        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
+        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
 
-      const twCenterY = fbCenterY + fbHalfH + badgeGapPx + twHalfH;
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: fbCenterY,
+          scale: badgeScale,
+          alpha: clampL(fbZoomT * 3.5) * itemOpacity,
+          zoomProgress: fbZoomT,
+          moveProgress: fbMoveT,
+          barScaleProgress: fbBarScaleT,
+          iconType: 'facebook'
+        });
+      }
 
-      drawCenteredSocialBannerBadge({
-        centerX: cx,
-        centerY: twCenterY,
-        scale: twBadgeScale,
-        alpha: 1.0,
-        zoomProgress: 1.0,
-        moveProgress: 1.0,
-        barScaleProgress: 1.0,
-        iconType: 'twitter'
-      });
-      const badgeHalfHeightPx = twHalfH;
+      const twCenterY = fbCenterY + badgeHalfHeightPx + badgeGapPx + badgeHalfHeightPx;
 
-      // Role Cards progressively smaller with mid gap, descending & floating checkmarks with small sounds
+      if (elapsedSec >= LOGO_TW_START_SEC) {
+        if (!twPop3Played) {
+          twPop3Played = true;
+          playBadgePop3Sound(0.62);
+        }
+        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
+        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
+        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
+
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: twCenterY,
+          scale: badgeScale,
+          alpha: clampL(twZoomT * 3.5) * itemOpacity,
+          zoomProgress: twZoomT,
+          moveProgress: twMoveT,
+          barScaleProgress: twBarScaleT,
+          iconType: 'twitter'
+        });
+      }
+
       const baseCardW = Math.min(286, w * 0.76);
-      const cardH = 40;
-      const cardSpacing = 15;
-      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 20 + cardH / 2;
+      const cardH = 44;
+      const cardSpacing = 10;
+      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 18 + cardH / 2;
 
       ROLE_CARDS_DATA.forEach((cardItem, idx) => {
         if (elapsedSec >= cardItem.startSec) {
           if (!cardPopFlags[idx]) {
             cardPopFlags[idx] = true;
-            playBadgePop3Sound(0.26 + idx * 0.05);
+            playBadgePop3Sound(0.35 + idx * 0.08);
           }
           const animT = elapsedSec - cardItem.startSec;
-          if (animT >= 0.14 && !cardCheckSoundFlags[idx]) {
-            cardCheckSoundFlags[idx] = true;
-            playClickKlingSound();
-          }
           const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
           drawAnimatedRoleCard({
             centerX: cx,
@@ -2717,11 +2479,60 @@
             accentColor: cardItem.accent,
             widthFactor: cardItem.widthFactor,
             animT,
-            itemAlpha: 1.0,
-            pulsePhase: idx * 1.15
+            itemAlpha,
+            pulsePhase: elapsedSec * 3.2 + idx * 1.1
           });
         }
       });
+
+      const lastCardBottomY = firstCardCenterY + (ROLE_CARDS_DATA.length - 1) * (cardH + cardSpacing) + cardH / 2;
+      const followBtnW = 166;
+      const followBtnH = 46;
+      const followBtnX = cx;
+      const followBtnY = Math.min(h - 92, lastCardBottomY + 34);
+
+      const followShowP = clampL((elapsedSec - LOGO_FOLLOW_SHOW_SEC) / 0.18, 0, 1);
+      const followClickP = elapsedSec >= LOGO_FOLLOW_CLICK_SEC
+        ? clampL((elapsedSec - LOGO_FOLLOW_CLICK_SEC) / 0.35, 0, 1)
+        : 0;
+
+      if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickSoundPlayed) {
+        followClickSoundPlayed = true;
+        playClickKlingSound();
+      }
+
+      drawFollowButtonWithCornerTick(followBtnX, followBtnY, followBtnW, followBtnH, followShowP, followClickP);
+
+      if (elapsedSec >= LOGO_SCAN_START_SEC && elapsedSec < LOGO_BOUNCE_RETURN_SEC - 0.08) {
+        let cursorX = cx;
+        let cursorY = photoCenterY - photoRadiusPx - 8;
+        let cursorAlpha = 1.0;
+        let isClicking = false;
+
+        if (elapsedSec < LOGO_SCAN_END_SEC) {
+          const scanT = clampL((elapsedSec - LOGO_SCAN_START_SEC) / (LOGO_SCAN_END_SEC - LOGO_SCAN_START_SEC), 0, 1);
+          const topY = photoCenterY - photoRadiusPx - 8;
+          const botY = photoCenterY + photoRadiusPx + 8;
+          cursorY = lerpL(topY, botY, easeOutFastL(scanT));
+          cursorX = cx + Math.sin(scanT * Math.PI * 3) * (photoRadiusPx * 0.58);
+        } else if (elapsedSec < LOGO_FOLLOW_CLICK_SEC) {
+          const moveT = easeOutFastL(
+            clampL((elapsedSec - LOGO_SCAN_END_SEC) / Math.max(0.05, LOGO_FOLLOW_CLICK_SEC - LOGO_SCAN_END_SEC), 0, 1)
+          );
+          const startScanX = cx + Math.sin(Math.PI * 3) * (photoRadiusPx * 0.58);
+          const endScanY = photoCenterY + photoRadiusPx + 8;
+          cursorX = lerpL(startScanX, followBtnX + 10, moveT);
+          cursorY = lerpL(endScanY, followBtnY + 6, moveT);
+        } else {
+          cursorX = followBtnX + 10;
+          cursorY = followBtnY + 6;
+          isClicking = elapsedSec < LOGO_FOLLOW_CLICK_SEC + 0.24;
+          const fadeAfterClick = clampL((elapsedSec - (LOGO_FOLLOW_CLICK_SEC + 0.75)) / 0.45, 0, 1);
+          cursorAlpha = 1 - fadeAfterClick;
+        }
+
+        drawGradientMouseCursor(cursorX, cursorY, baseScale * 1.15, cursorAlpha, isClicking);
+      }
     }
 
     // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
@@ -2825,11 +2636,7 @@
       if (screenGraphSvg) screenGraphSvg.classList.toggle('active', is3D);
       if (svgGearOverlay) svgGearOverlay.classList.toggle('active', is3D);
       if (droneOrbitHud) droneOrbitHud.classList.toggle('active', is3D);
-      if (logoCanvas) {
-        logoCanvas.classList.toggle('active', isLogo || isMapGeo);
-        logoCanvas.style.pointerEvents = isLogo ? 'auto' : 'none';
-      }
-      if (!is3D) { updateSvg3dIconsPosition(false); }
+      if (logoCanvas) logoCanvas.classList.toggle('active', isLogo);
 
       if (isMapGeo) {
         resetTrackingSoundFlags();
@@ -2852,7 +2659,7 @@
           if (controls) controls.target.copy(desiredTarget);
         }
         if (pointCloud) {
-          pointCloud.visible = true;
+          pointCloud.visible = sc.partKey === 'pointcloud';
         }
       } else {
         calloutEl.classList.remove('visible');
@@ -2949,19 +2756,6 @@
             uavGroup.position.z = Math.sin(globalTime * 0.75) * 1.05;
             uavGroup.position.y = 2.25 + Math.sin(globalTime * 2.1) * 0.08;
             uavGroup.rotation.y = -globalTime * 0.75;
-            if (scanCone) {
-              for (let i = 0; i < 5; i++) {
-                const rMesh = scanCone.getObjectByName(`thinLaserRay_${i}`);
-                const sMesh = scanCone.getObjectByName(`thinLaserSpot_${i}`);
-                const wave = 0.65 + (Math.sin(globalTime * 5.0 + i * 2.1) * 0.5 + 0.5) * 0.35;
-                if (rMesh && rMesh.material) rMesh.material.opacity = 0.55 + wave * 0.4;
-                if (sMesh) {
-                  const sScale = 0.75 + wave * 0.65;
-                  sMesh.scale.set(sScale, sScale, 1);
-                  if (sMesh.material) sMesh.material.opacity = 0.55 + wave * 0.45;
-                }
-              }
-            }
           }
 
           if (scannerHead) {
