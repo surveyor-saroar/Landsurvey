@@ -594,26 +594,23 @@
         </linearGradient>
       </defs>
 
-      <!-- ড্রোন ক্যামেরা SVG ইউনিট (ছবির ক্যামেরা ডিজাইন + উপরে ছোট ৪টি ফ্যান) -->
-     <g id="svg-drone-camera-unit" transform="translate(96, 132)">
-        <!-- উপরের ক্যামেরা মাউন্ট/ফ্ল্যাশ ট্যাব -->
-        <rect x="20" y="13" width="14" height="6" rx="2" fill="#0d2942" stroke="#22d3ee" stroke-width="2" />
-
-        <!-- ক্যামেরা বডি -->
-        <rect x="7" y="19" width="52" height="34" rx="8" fill="#07111e" stroke="url(#svgCamGrad)" stroke-width="2.8" />
-
-        <!-- মাঝের লেন্স রিং ও কোর -->
-        <circle cx="33" cy="36" r="10.5" fill="none" stroke="#5ce5be" stroke-width="2.6" />
-        <circle cx="33" cy="36" r="4.5" fill="#22d3ee" />
-
-        <!-- ডান-উপরের ইন্ডিকেটর ডট -->
-        <circle class="drone-rec-dot" cx="50" cy="26" r="2.8" fill="#5ce5be" />
+      <!-- ড্রোন ক্যামেরা SVG ইউনিট -->
+      <g id="svg-drone-camera-unit" transform="translate(96, 132)">
+        <rect x="20" y="12" width="14" height="6" rx="2" fill="#0d2942" stroke="#22d3ee" stroke-width="2" />
+        <rect x="7" y="18" width="52" height="35" rx="8" fill="#07111e" stroke="url(#svgCamGrad)" stroke-width="2.8" />
+        <circle cx="33" cy="35.5" r="10.5" fill="#09182b" stroke="#5ce5be" stroke-width="2.6" />
+        <circle cx="33" cy="35.5" r="4.5" fill="#22d3ee" />
+        <line x1="13" y1="25" x2="19" y2="25" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+        <circle class="drone-rec-dot" cx="50" cy="25" r="2.8" fill="#5ce5be" />
       </g>
 
+      <!-- ৩ডি লেজার স্ক্যানার SVG ইউনিট -->
       <g id="svg-scanner-unit" transform="translate(1035, 145)">
-        <rect x="8" y="8" width="48" height="38" rx="6" fill="rgba(11,19,36,0.85)" stroke="url(#svgScanGrad)" stroke-width="2.4" />
-        <line x1="14" y1="27" x2="50" y2="27" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M 14 16 L 14 13 L 18 13 M 46 13 L 50 13 L 50 16 M 14 38 L 14 41 L 18 41 M 46 41 L 50 41 L 50 38" fill="none" stroke="#5ce5be" stroke-width="1.8" />
+        <rect x="8" y="8" width="48" height="38" rx="6" fill="rgba(11,19,36,0.9)" stroke="url(#svgScanGrad)" stroke-width="2.5" />
+        <line x1="12" y1="27" x2="52" y2="27" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="32" y1="12" x2="32" y2="42" stroke="#5ce5be" stroke-width="1.4" stroke-dasharray="3 3" />
+        <circle cx="32" cy="27" r="4" fill="#5ce5be" />
+        <path d="M 14 16 L 14 13 L 18 13 M 46 13 L 50 13 L 50 16 M 14 38 L 14 41 L 18 41 M 46 41 L 50 41 L 50 38" fill="none" stroke="#22d3ee" stroke-width="2" />
       </g>
     </svg>
 
@@ -1524,9 +1521,9 @@
       const fanGroup = new THREE.Group();
       const hubMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.5, roughness: 0.25 });
       const bladeMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
+        color: 0x5ce5be,
         emissive: 0x0e7490,
-        metalness: 0.3,
+        metalness: 0.35,
         roughness: 0.35
       });
 
@@ -1668,9 +1665,31 @@
       uavGroup = new THREE.Group();
       const droneBody = new THREE.Mesh(
         new THREE.BoxGeometry(0.62, 0.14, 0.42),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.3 })
+        new THREE.MeshStandardMaterial({ color: 0x07111e, emissive: 0x0a2538, metalness: 0.55, roughness: 0.25 })
       );
       uavGroup.add(droneBody);
+
+      const droneTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.64, 0.025, 0.44),
+        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, metalness: 0.4, roughness: 0.3 })
+      );
+      uavGroup.add(droneTrim);
+
+      const droneLensRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.085, 0.02, 12, 24),
+        new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x10b981, metalness: 0.4, roughness: 0.25 })
+      );
+      droneLensRing.rotation.x = Math.PI / 2;
+      droneLensRing.position.set(0, -0.065, 0.04);
+      uavGroup.add(droneLensRing);
+
+      const droneLensCore = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.04, 0.03, 16),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      droneLensCore.position.set(0, -0.068, 0.04);
+      uavGroup.add(droneLensCore);
+
       const armMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 });
       [[-0.45, -0.35], [0.45, -0.35], [-0.45, 0.35], [0.45, 0.35]].forEach(([ax, az], idx) => {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.05), armMat);
@@ -1702,7 +1721,7 @@
       threeScene.add(uavGroup);
 
       scannerGroup = new THREE.Group();
-      const tripodMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 });
+      const tripodMat = new THREE.MeshStandardMaterial({ color: 0x0d2942, emissive: 0x081826, metalness: 0.6, roughness: 0.28 });
       for (let i = 0; i < 3; i++) {
         const ang = (i * Math.PI * 2) / 3;
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.95, 8), tripodMat);
@@ -1715,9 +1734,15 @@
 
       scannerHead = new THREE.Group();
       scannerHead.position.y = 0.22;
+      const headShell = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.18, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x07111e, emissive: 0x0a2538, metalness: 0.55, roughness: 0.22 })
+      );
+      scannerHead.add(headShell);
+
       const headCore = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.12, 0.22, 20),
-        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, metalness: 0.5, roughness: 0.2 })
+        new THREE.CylinderGeometry(0.075, 0.075, 0.21, 20),
+        new THREE.MeshStandardMaterial({ color: 0x5ce5be, emissive: 0x0e7490, metalness: 0.5, roughness: 0.2 })
       );
       scannerHead.add(headCore);
 
@@ -2067,14 +2092,18 @@
       logoCtx.restore();
     }
 
-    function drawRoleLeftIcon(iconType, cx, cy, size, accentColor) {
+    function drawRoleLeftIcon(iconType, cx, cy, size, accentColor, pulsePhase = 0) {
       logoCtx.save();
+      const animScale = 1 + Math.sin(pulsePhase * 2.4) * 0.07;
+      const animRot = Math.sin(pulsePhase * 1.8) * 0.08;
       logoCtx.translate(cx, cy);
+      logoCtx.rotate(animRot);
+      logoCtx.scale(animScale, animScale);
       const s = size / 24;
       logoCtx.scale(s, s);
       logoCtx.strokeStyle = accentColor;
       logoCtx.fillStyle = accentColor;
-      logoCtx.lineWidth = 2.1;
+      logoCtx.lineWidth = 2.2;
       logoCtx.lineCap = 'round';
       logoCtx.lineJoin = 'round';
 
@@ -2088,7 +2117,7 @@
         logoCtx.closePath();
         logoCtx.stroke();
         logoCtx.beginPath();
-        logoCtx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        logoCtx.arc(0, 0, 2.3, 0, Math.PI * 2);
         logoCtx.fill();
       } else if (iconType === 'web') {
         logoCtx.beginPath();
@@ -2140,9 +2169,12 @@
       const alpha = clampL(animT / 0.22, 0, 1) * itemAlpha;
       const hoverFloat = Math.sin(pulsePhase) * 1.2;
 
+      // টুইটার ব্যাজ থেকে নিচে ক্রমান্বয়ে সাইজ ছোট হওয়ার অনুপাত
+      const stepScale = lerpL(0.92, 0.72, clampL((1.0 - widthFactor) / 0.25, 0, 1));
+
       logoCtx.save();
       logoCtx.translate(centerX, centerY + slideY + hoverFloat);
-      logoCtx.scale(popEase, popEase);
+      logoCtx.scale(popEase * stepScale, popEase * stepScale);
       logoCtx.globalAlpha = alpha;
 
       const radius = 12;
@@ -2169,9 +2201,9 @@
       logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
       logoCtx.stroke();
 
-      drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 18, accentColor);
+      drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 18, accentColor, pulsePhase);
 
-      const fontSize = widthFactor <= 0.55 ? 12.2 : (widthFactor <= 0.65 ? 13.0 : 15.5);
+      const fontSize = widthFactor <= 0.80 ? 13.0 : (widthFactor <= 0.90 ? 14.2 : 15.5);
       logoCtx.fillStyle = '#f8fafc';
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       logoCtx.textAlign = 'left';
