@@ -1861,9 +1861,9 @@
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
 
     const ROLE_CARDS_DATA = [
-      { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: LOGO_CARD1_START_SEC },
-      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: LOGO_CARD2_START_SEC },
-      { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: LOGO_CARD3_START_SEC }
+      { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: 0.35 },
+      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.82, startSec: 0.95 },
+      { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.66, startSec: 1.55 }
     ];
 
     const logoFallbackCanvas = document.createElement('canvas');
@@ -1926,6 +1926,7 @@
     let fbPop3Played = false;
     let twPop3Played = false;
     let cardPopFlags = [false, false, false];
+    let cardCheckSoundFlags = [false, false, false];
     let followClickSoundPlayed = false;
 
     function resetLogoSceneAudioFlags() {
@@ -1933,6 +1934,7 @@
       fbPop3Played = false;
       twPop3Played = false;
       cardPopFlags = [false, false, false];
+      cardCheckSoundFlags = [false, false, false];
       followClickSoundPlayed = false;
     }
 
@@ -2175,13 +2177,12 @@
 
       if (animT <= 0.01 || itemAlpha <= 0.01) return;
 
-      const popEase = easeOutBackL(clampL(animT / 0.45, 0, 1));
-      const slideY = lerpL(12, 0, easeOutFastL(animT / 0.42));
-      const alpha = clampL(animT / 0.22, 0, 1) * itemAlpha;
-      const hoverFloat = 0;
+      const popEase = easeOutBackL(clampL(animT / 0.36, 0, 1));
+      const slideY = lerpL(14, 0, easeOutFastL(animT / 0.34));
+      const alpha = clampL(animT / 0.18, 0, 1) * itemAlpha;
 
       logoCtx.save();
-      logoCtx.translate(centerX, centerY + slideY + hoverFloat);
+      logoCtx.translate(centerX, centerY + slideY);
       logoCtx.scale(popEase, popEase);
       logoCtx.globalAlpha = alpha;
 
@@ -2211,42 +2212,59 @@
 
       drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 18, accentColor);
 
-      const fontSize = widthFactor <= 0.55 ? 12.2 : (widthFactor <= 0.65 ? 13.0 : 15.5);
+      const fontSize = widthFactor <= 0.68 ? 12.2 : (widthFactor <= 0.84 ? 13.4 : 15.2);
       logoCtx.fillStyle = '#f8fafc';
       logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
       logoCtx.textAlign = 'left';
       logoCtx.textBaseline = 'middle';
       logoCtx.fillText(title, iconBoxX + iconBoxSize + 7, 0.5);
 
+      // Right checkmark descending and floating in with tick
       const checkR = 10;
       const checkCx = left + cardW - 10 - checkR;
-      const checkCy = 0;
-      const checkPop = easeOutBackL(clampL((animT - 0.12) / 0.35, 0, 1));
+      const checkDelay = 0.14;
+      const checkAnimT = Math.max(0, animT - checkDelay);
+      if (checkAnimT > 0.005) {
+        const checkPop = easeOutBackL(clampL(checkAnimT / 0.28, 0, 1));
+        const checkDescendY = lerpL(-18, 0, easeOutFastL(checkAnimT / 0.26));
+        const checkFloatY = Math.sin(animT * 3.6 + (pulsePhase || 0)) * 2.2;
+        const checkAlpha = clampL(checkAnimT / 0.14, 0, 1);
 
-      logoCtx.save();
-      logoCtx.translate(checkCx, checkCy);
-      logoCtx.scale(checkPop, checkPop);
+        logoCtx.save();
+        logoCtx.translate(checkCx, checkDescendY + checkFloatY);
+        logoCtx.scale(checkPop, checkPop);
+        logoCtx.globalAlpha = checkAlpha;
 
-      logoCtx.beginPath();
-      logoCtx.arc(0, 0, checkR, 0, Math.PI * 2);
-      logoCtx.fillStyle = '#1877F2';
-      logoCtx.fill();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, checkR, 0, Math.PI * 2);
+        logoCtx.fillStyle = '#1877F2';
+        logoCtx.fill();
 
-      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-      logoCtx.lineWidth = 1.3;
-      logoCtx.stroke();
+        logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        logoCtx.lineWidth = 1.3;
+        logoCtx.stroke();
 
-      logoCtx.beginPath();
-      logoCtx.moveTo(-4.2, 0.2);
-      logoCtx.lineTo(-1.1, 3.4);
-      logoCtx.lineTo(4.5, -3.1);
-      logoCtx.strokeStyle = '#ffffff';
-      logoCtx.lineWidth = 2.0;
-      logoCtx.lineCap = 'round';
-      logoCtx.lineJoin = 'round';
-      logoCtx.stroke();
+        // Draw tick inside right checkmark
+        const tickProg = clampL((checkAnimT - 0.06) / 0.18, 0, 1);
+        logoCtx.beginPath();
+        logoCtx.moveTo(-4.2, 0.2);
+        if (tickProg < 0.5) {
+          const p1 = tickProg / 0.5;
+          logoCtx.lineTo(lerpL(-4.2, -1.1, p1), lerpL(0.2, 3.4, p1));
+        } else {
+          const p2 = (tickProg - 0.5) / 0.5;
+          logoCtx.lineTo(-1.1, 3.4);
+          logoCtx.lineTo(lerpL(-1.1, 4.5, p2), lerpL(3.4, -3.1, p2));
+        }
+        logoCtx.strokeStyle = '#ffffff';
+        logoCtx.lineWidth = 2.0;
+        logoCtx.lineCap = 'round';
+        logoCtx.lineJoin = 'round';
+        logoCtx.stroke();
 
-      logoCtx.restore();
+        logoCtx.restore();
+      }
+
       logoCtx.restore();
     }
 
@@ -2484,42 +2502,39 @@
         iconType: 'twitter'
       });
 
-      // Static Role Cards (Graphics Designer, Web developer, Land Surveyor)
-      const baseCardW = Math.min(290, w * 0.78);
-      const cardH = 42;
-      const cardSpacing = 9;
-      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 16 + cardH / 2;
+      // Role Cards progressively smaller with mid gap, descending & floating checkmarks with small sounds
+      const baseCardW = Math.min(286, w * 0.76);
+      const cardH = 40;
+      const cardSpacing = 15;
+      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 20 + cardH / 2;
 
       ROLE_CARDS_DATA.forEach((cardItem, idx) => {
-        const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
-        drawAnimatedRoleCard({
-          centerX: cx,
-          centerY: cardY,
-          cardW: baseCardW * cardItem.widthFactor,
-          cardH,
-          title: cardItem.title,
-          iconType: cardItem.iconType,
-          accentColor: cardItem.accent,
-          widthFactor: cardItem.widthFactor,
-          animT: 1.0,
-          itemAlpha: 1.0,
-          pulsePhase: 0
-        });
+        if (elapsedSec >= cardItem.startSec) {
+          if (!cardPopFlags[idx]) {
+            cardPopFlags[idx] = true;
+            playBadgePop3Sound(0.26 + idx * 0.05);
+          }
+          const animT = elapsedSec - cardItem.startSec;
+          if (animT >= 0.14 && !cardCheckSoundFlags[idx]) {
+            cardCheckSoundFlags[idx] = true;
+            playClickKlingSound();
+          }
+          const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
+          drawAnimatedRoleCard({
+            centerX: cx,
+            centerY: cardY,
+            cardW: baseCardW * cardItem.widthFactor,
+            cardH,
+            title: cardItem.title,
+            iconType: cardItem.iconType,
+            accentColor: cardItem.accent,
+            widthFactor: cardItem.widthFactor,
+            animT,
+            itemAlpha: 1.0,
+            pulsePhase: idx * 1.15
+          });
+        }
       });
-
-      const lastCardBottomY = firstCardCenterY + (ROLE_CARDS_DATA.length - 1) * (cardH + cardSpacing) + cardH / 2;
-      const followBtnW = 164;
-      const followBtnH = 44;
-      const followBtnX = cx;
-      const followBtnY = Math.min(h - 86, lastCardBottomY + 26);
-
-      const isFollowedNow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
-      if (isFollowedNow && !followClickSoundPlayed) {
-        followClickSoundPlayed = true;
-        playClickKlingSound();
-      }
-
-      drawFollowButtonWithCornerTick(followBtnX, followBtnY, followBtnW, followBtnH, 1.0, isFollowedNow ? 1.0 : 0);
     }
 
     // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
