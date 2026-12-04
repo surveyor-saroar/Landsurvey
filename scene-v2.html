@@ -262,6 +262,43 @@
       display: block;
     }
 
+    #full-screen-text-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .fs-marquee-line {
+      font-size: clamp(32px, 5.2vw, 76px);
+      font-weight: 700;
+      white-space: nowrap;
+      color: rgba(248, 250, 252, 0.14);
+      letter-spacing: 2px;
+      will-change: transform;
+      animation: fullScreenMarqueeLeft 18s linear infinite;
+    }
+
+    .fs-marquee-line.reverse {
+      color: rgba(34, 211, 238, 0.16);
+      animation: fullScreenMarqueeRight 22s linear infinite;
+    }
+
+    @keyframes fullScreenMarqueeLeft {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes fullScreenMarqueeRight {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
     #scene-title-wrap {
       position: absolute;
       top: 1in;
@@ -543,7 +580,8 @@
     body.is-paused .vo-word-right::before,
     body.is-paused .anchor-square::after,
     body.is-paused .callout-box::before,
-    body.is-paused .callout-box::after {
+    body.is-paused .callout-box::after,
+    body.is-paused .fs-marquee-line {
       animation-play-state: paused !important;
     }
   </style>
@@ -596,7 +634,6 @@
 
       <!-- ড্রোন ক্যামেরা SVG ইউনিট -->
       <g id="svg-drone-camera-unit" transform="translate(96, 132)">
-        <rect x="20" y="12" width="14" height="6" rx="2" fill="#0d2942" stroke="#22d3ee" stroke-width="2" />
         <rect x="7" y="18" width="52" height="35" rx="8" fill="#07111e" stroke="url(#svgCamGrad)" stroke-width="2.8" />
         <circle cx="33" cy="35.5" r="10.5" fill="#09182b" stroke="#5ce5be" stroke-width="2.6" />
         <circle cx="33" cy="35.5" r="4.5" fill="#22d3ee" />
@@ -622,6 +659,10 @@
     <canvas id="logo-outro-canvas"></canvas>
 
     <div id="callout-layer"></div>
+    <div id="full-screen-text-layer">
+      <div class="fs-marquee-line">চান্দিনা স্যাটেলাইট ম্যাপ • ড্রোন সার্ভে • কাদুটি মৌজা</div>
+      <div class="fs-marquee-line reverse">Saroar Alam Saboj • Graphics Designer • Web Developer • Land Surveyor</div>
+    </div>
     <div id="voiceover-caption-wrap"></div>
   </div>
 
@@ -916,8 +957,8 @@
     const LOGO_SCAN_START_SEC = 2.45;
     const LOGO_SCAN_END_SEC = 2.95;
     const LOGO_DIM_STAY_START_SEC = 2.95;
-    const LOGO_FOLLOW_SHOW_SEC = 3.15;
-    const LOGO_FOLLOW_CLICK_SEC = 2.50;
+    const LOGO_FOLLOW_SHOW_SEC = 2.65;
+    const LOGO_FOLLOW_CLICK_SEC = 3.05;
     const LOGO_BOUNCE_RETURN_SEC = 7.50;
 
     const SCENES = [
@@ -1839,7 +1880,7 @@
       coral: '#ec5337',
       ink: '#ffffff'
     };
-    const BADGE_USERNAME = '@ Saroar Alam Saboj';
+    const BADGE_USERNAME = 'Saroar Alam Saboj';
 
     const ROLE_CARDS_DATA = [
       { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: LOGO_CARD1_START_SEC },
@@ -2375,7 +2416,7 @@
     }
 
     function drawLogoOutroScene(cx, cy, w, h, elapsedSec) {
-      if (elapsedSec < 0.04) {
+      if (elapsedSec < 0.05) {
         resetLogoSceneAudioFlags();
       }
 
@@ -2681,223 +2722,3 @@
         smoothZoomLevel = null;
         mapPngScene.classList.add('active');
         container.classList.add('hidden-scene');
-        if (screenGraphSvg) screenGraphSvg.classList.remove('active');
-        if (svgGearOverlay) svgGearOverlay.classList.remove('active');
-        if (logoCanvas) logoCanvas.classList.remove('active');
-        if (droneOrbitHud) droneOrbitHud.classList.remove('active');
-        calloutEl.classList.remove('visible');
-        fullBgEl.style.background = '#07111d';
-        setGeoSingleCalloutMode('chandina', true);
-      } else if (scene.type === 'logo') {
-        resetLogoSceneAudioFlags();
-        mapPngScene.classList.remove('active');
-        container.classList.add('hidden-scene');
-        if (screenGraphSvg) screenGraphSvg.classList.remove('active');
-        if (svgGearOverlay) svgGearOverlay.classList.remove('active');
-        if (logoCanvas) logoCanvas.classList.add('active');
-        if (droneOrbitHud) droneOrbitHud.classList.remove('active');
-        calloutEl.classList.remove('visible');
-        setGeoSingleCalloutMode('');
-        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #10263e 0%, #060a12 78%)';
-      } else {
-        mapPngScene.classList.remove('active');
-        if (logoCanvas) logoCanvas.classList.remove('active');
-        container.classList.remove('hidden-scene');
-        if (screenGraphSvg) screenGraphSvg.classList.add('active');
-        if (svgGearOverlay) svgGearOverlay.classList.add('active');
-        if (droneOrbitHud) droneOrbitHud.classList.add('active');
-        setGeoSingleCalloutMode('');
-        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, var(--bg-radial-center) 0%, var(--bg-dark) 78%)';
-
-        resetDroneOrbitCamera(scene);
-        desiredTarget.copy(orbitTargetPos);
-        if (plotGroup) plotGroup.visible = true;
-        if (uavGroup) uavGroup.visible = true;
-        if (scannerGroup) scannerGroup.visible = true;
-        if (mouzaGroup) {
-          mouzaGroup.visible =
-            scene.partKey === 'mouza' ||
-            scene.partKey === 'mouza_zoom' ||
-            scene.partKey === 'pointcloud';
-        }
-        if (pointCloud) pointCloud.visible = scene.partKey === 'pointcloud';
-      }
-
-      renderSceneHeadline(scene.headlineText);
-      setVoiceoverChunks(scene.voiceoverSentence);
-
-      stage.classList.remove('bounce-switch');
-      void stage.offsetWidth;
-      stage.classList.add('bounce-switch');
-
-      if (withSound) {
-        playBoostedWhooshTransition(currentSceneIdx);
-        playBadgePop3Sound(0.38);
-      }
-    }
-
-    function resizeAll() {
-      const { width: w, height: h } = getStageSize();
-      const safeW = Math.max(320, w);
-      const safeH = Math.max(240, h);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      if (webglReady && camera && renderer) {
-        camera.aspect = safeW / safeH;
-        camera.updateProjectionMatrix();
-        renderer.setSize(safeW, safeH);
-        renderer.setPixelRatio(dpr);
-      }
-
-      if (geoMapCanvas) {
-        geoMapCanvas.width = Math.floor(safeW * dpr);
-        geoMapCanvas.height = Math.floor(safeH * dpr);
-      }
-
-      if (logoCanvas) {
-        logoCanvas.width = Math.floor(safeW * dpr);
-        logoCanvas.height = Math.floor(safeH * dpr);
-      }
-    }
-
-    window.addEventListener('resize', resizeAll);
-    resizeAll();
-    applyScene(0, false);
-
-    function animate(nowMs) {
-      requestAnimationFrame(animate);
-
-      const currentMs = typeof nowMs === 'number' ? nowMs : performance.now();
-      const rawDelta = (currentMs - lastFrameTimeMs) / 1000;
-      lastFrameTimeMs = currentMs;
-      const delta = isPaused ? 0 : Math.min(Math.max(rawDelta, 0.001), 0.08);
-
-      if (!isPaused) {
-        globalTime += delta;
-        sceneTimer += delta;
-
-        if (voChunks.length > 1) {
-          chunkTimer += delta;
-          if (chunkTimer >= CHUNK_DURATION) {
-            chunkTimer -= CHUNK_DURATION;
-            const nextChunk = (currentChunkIdx + 1) % voChunks.length;
-            if (nextChunk !== currentChunkIdx) {
-              currentChunkIdx = nextChunk;
-              showVoiceoverChunk(voChunks[currentChunkIdx]);
-            }
-          }
-        }
-
-        if (currentSceneIdx === 6 && sceneTimer >= LOGO_BOUNCE_RETURN_SEC) {
-          applyScene(0, true);
-        } else if (sceneTimer >= currentSceneDuration) {
-          const nextIdx = SCENES[currentSceneIdx].nextSceneIdx;
-          applyScene(nextIdx, true);
-        }
-      }
-
-      updateHudTimeText();
-      const scene = SCENES[currentSceneIdx];
-      const { width: w, height: h } = getStageSize();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      if (scene.type === 'map_geo') {
-        if (geoMapCanvas) {
-          const gCtx = geoMapCanvas.getContext('2d');
-          if (gCtx) {
-            gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawChandinaGeoMapScene(gCtx, w, h, sceneTimer, currentSceneDuration, globalTime, delta);
-          }
-        }
-      } else if (scene.type === 'logo') {
-        if (logoCtx) {
-          logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          drawLogoOutroScene(w * 0.5, h * 0.5, w, h, sceneTimer);
-        }
-      } else {
-        if (!isPaused) {
-          updateScreenGraphLines(globalTime);
-        }
-        if (webglReady && renderer && threeScene && camera) {
-          if (!isPaused) {
-            if (nanoPulseMesh) {
-              nanoPulseMesh.visible = false;
-            }
-
-            if (isOrbiting) {
-              orbitAngle += orbitSpeed;
-            }
-            if (orbitKeys['w']) orbitTargetPos.z -= 0.04;
-            if (orbitKeys['a']) orbitTargetPos.x -= 0.04;
-            if (orbitKeys['d']) orbitTargetPos.x += 0.04;
-            if (orbitKeys['arrowup']) orbitHeight += 0.04;
-            if (orbitKeys['arrowdown']) orbitHeight -= 0.04;
-            if (orbitKeys['arrowleft']) orbitRadius -= 0.04;
-            if (orbitKeys['arrowright']) orbitRadius += 0.04;
-
-            orbitHeight = Math.max(1.2, Math.min(16.0, orbitHeight));
-            orbitRadius = Math.max(1.8, Math.min(16.0, orbitRadius));
-            syncDroneOrbitHud();
-
-            const camX = orbitTargetPos.x + Math.cos(orbitAngle) * orbitRadius;
-            const camZ = orbitTargetPos.z + Math.sin(orbitAngle) * orbitRadius;
-            const camY = orbitTargetPos.y + orbitHeight;
-            const orbitCamGoal = new THREE.Vector3(camX, camY, camZ);
-
-            camera.position.lerp(orbitCamGoal, scene.lerpSpeed || 0.08);
-            desiredTarget.copy(orbitTargetPos);
-            if (controls) {
-              controls.target.lerp(desiredTarget, scene.lerpSpeed || 0.08);
-            }
-
-            if (scene.partKey === 'mouza' || scene.partKey === 'mouza_zoom') {
-              mouzaMeshes.forEach((mesh) => {
-                mesh.material.opacity += (1.0 - mesh.material.opacity) * 0.08;
-              });
-            } else {
-              mouzaMeshes.forEach((mesh) => {
-                mesh.material.opacity += (0.65 - mesh.material.opacity) * 0.06;
-              });
-            }
-
-            if (scannerHead) {
-              scannerHead.rotation.y += delta * 2.8;
-            }
-            if (scannerBeam) {
-              const pulse = 0.85 + Math.sin(globalTime * 7.0) * 0.25;
-              scannerBeam.scale.set(pulse, 1.0, pulse);
-              scannerBeam.material.opacity = 0.45 + Math.abs(Math.sin(globalTime * 5.0)) * 0.35;
-            }
-
-            if (uavGroup && uavGroup.visible) {
-              uavGroup.position.x = 1.2 + Math.cos(globalTime * 1.1) * 1.1;
-              uavGroup.position.z = -0.8 + Math.sin(globalTime * 1.1) * 0.85;
-              uavGroup.position.y = 2.25 + Math.sin(globalTime * 2.5) * 0.14;
-              uavGroup.rotation.y = -globalTime * 1.1;
-              propellerAssemblies.forEach((fan) => {
-                const dir = fan.userData.spinDir || 1;
-                fan.rotation.y += delta * 28.0 * dir;
-              });
-              if (scanCone) {
-                scanCone.material.opacity = 0.1 + Math.abs(Math.sin(globalTime * 3.4)) * 0.12;
-              }
-            }
-            if (mouzaGroup && mouzaGroup.visible) {
-              mouzaGroup.position.y = Math.sin(globalTime * 2.0) * 0.02;
-            }
-            if (pointCloud && pointCloud.visible) {
-              pointCloud.rotation.y = globalTime * 0.35;
-            }
-          }
-          if (controls) controls.update();
-          renderer.render(threeScene, camera);
-          updateCalloutScreenPosition();
-        }
-      }
-    }
-
-    lastFrameTimeMs = performance.now();
-    requestAnimationFrame(animate);
-  </script>
-</body>
-</html>
