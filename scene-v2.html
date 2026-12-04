@@ -629,6 +629,16 @@
         <line x1="14" y1="27" x2="50" y2="27" stroke="#5ce5be" stroke-width="2.4" stroke-linecap="round" />
         <path d="M 14 16 L 14 13 L 18 13 M 46 13 L 50 13 L 50 16 M 14 38 L 14 41 L 18 41 M 46 41 L 50 41 L 50 38" fill="none" stroke="#22d3ee" stroke-width="1.8" />
       </g>
+
+      <!-- ৩টি স্ক্যানার থেকে গ্রাউন্ডে চিকন কালার রশ্মি -->
+      <g id="svg-scanner-ground-rays" opacity="0.88">
+        <line id="svg-ray-left" x1="292" y1="221" x2="220" y2="795" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="6 4" />
+        <line id="svg-ray-center" x1="592" y1="201" x2="600" y2="795" stroke="#f7af72" stroke-width="1.8" stroke-dasharray="6 4" />
+        <line id="svg-ray-right" x1="912" y1="221" x2="980" y2="795" stroke="#5ce5be" stroke-width="1.8" stroke-dasharray="6 4" />
+        <circle id="svg-spot-left" cx="220" cy="792" r="4.5" fill="#22d3ee" />
+        <circle id="svg-spot-center" cx="600" cy="792" r="4.5" fill="#f7af72" />
+        <circle id="svg-spot-right" cx="980" cy="792" r="4.5" fill="#5ce5be" />
+      </g>
     </svg>
 
     <div id="map-png-scene">
@@ -1232,11 +1242,31 @@
         svgScannerUnit.setAttribute('transform', `translate(${rightX.toFixed(1)}, ${scanBobY.toFixed(1)})`);
       }
       const leftScannerEl = document.getElementById('svg-scanner-unit-left');
+      let leftX = 260, leftBobY = 175, rightX = 880, scanBobY = 175;
       if (leftScannerEl) {
-        const leftX = camX - (camX - 110) * (1 - closerFactor * 0.45);
-        const leftBobY = camY + 12 + Math.sin(tNow * 2.4) * 8;
+        leftX = camX - (camX - 110) * (1 - closerFactor * 0.45);
+        leftBobY = camY + 12 + Math.sin(tNow * 2.4) * 8;
         leftScannerEl.setAttribute('transform', `translate(${leftX.toFixed(1)}, ${leftBobY.toFixed(1)})`);
       }
+      if (svgScannerUnit) {
+        rightX = camX + (1035 - camX) * (1 - closerFactor * 0.45);
+        scanBobY = camY + 12 + Math.cos(tNow * 2.4) * 8;
+      }
+      const rayL = document.getElementById('svg-ray-left');
+      const rayC = document.getElementById('svg-ray-center');
+      const rayR = document.getElementById('svg-ray-right');
+      const spotL = document.getElementById('svg-spot-left');
+      const spotC = document.getElementById('svg-spot-center');
+      const spotR = document.getElementById('svg-spot-right');
+      const gxL = 220 + Math.sin(tNow * 1.9) * 35;
+      const gxC = 600 + Math.cos(tNow * 2.1) * 45;
+      const gxR = 980 + Math.sin(tNow * 1.7) * 35;
+      if (rayL) { rayL.setAttribute('x1', (leftX + 32).toFixed(1)); rayL.setAttribute('y1', (leftBobY + 46).toFixed(1)); rayL.setAttribute('x2', gxL.toFixed(1)); rayL.setAttribute('y2', '795'); }
+      if (rayC) { rayC.setAttribute('x1', (camX + 32).toFixed(1)); rayC.setAttribute('y1', (camY + 44).toFixed(1)); rayC.setAttribute('x2', gxC.toFixed(1)); rayC.setAttribute('y2', '795'); }
+      if (rayR) { rayR.setAttribute('x1', (rightX + 32).toFixed(1)); rayR.setAttribute('y1', (scanBobY + 46).toFixed(1)); rayR.setAttribute('x2', gxR.toFixed(1)); rayR.setAttribute('y2', '795'); }
+      if (spotL) spotL.setAttribute('cx', gxL.toFixed(1));
+      if (spotC) spotC.setAttribute('cx', gxC.toFixed(1));
+      if (spotR) spotR.setAttribute('cx', gxR.toFixed(1));
     }
 
     function getStageSize() {
@@ -1509,12 +1539,12 @@
           else ctx.lineTo(p.x, p.y);
         });
         ctx.closePath();
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.06)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
         ctx.fill();
         ctx.setLineDash([7, 5]);
         ctx.lineDashOffset = -(tNow * 32) % 12;
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = 'rgba(247, 175, 114, 0.92)';
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
         ctx.stroke();
         ctx.restore();
       }
@@ -1533,8 +1563,8 @@
         overlayCtx.scale(dpr, dpr);
         overlayCtx.clearRect(0, 0, vpW, vpH);
 
-        // Line trim from Chandina to Kaduti over 3s (5s -> 8s)
-        if (trimProgress > 0.005) {
+        // Tracking line from Chandina to Kaduti over 3s (5s -> 8s); once finished at 8s, tracking line is gone
+        if (sceneElapsed >= tTrackStart && sceneElapsed < tTrackEnd && trimProgress > 0.005) {
           const curTipX = chandinaPt.x + (targetPt.x - chandinaPt.x) * trimProgress;
           const curTipY = chandinaPt.y + (targetPt.y - chandinaPt.y) * trimProgress;
 
@@ -1543,31 +1573,32 @@
           overlayCtx.lineTo(curTipX, curTipY);
           overlayCtx.setLineDash([8, 6]);
           overlayCtx.lineDashOffset = -(tNow * 44) % 14;
-          overlayCtx.strokeStyle = 'rgba(34, 211, 238, 0.95)';
+          overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
           overlayCtx.lineWidth = 2.0;
           overlayCtx.stroke();
 
           overlayCtx.setLineDash([]);
           overlayCtx.beginPath();
-          overlayCtx.arc(curTipX, curTipY, 4.2, 0, Math.PI * 2);
-          overlayCtx.fillStyle = '#5ce5be';
+          overlayCtx.arc(curTipX, curTipY, 4.4, 0, Math.PI * 2);
+          overlayCtx.fillStyle = '#ffffff';
           overlayCtx.fill();
         }
 
+        // White wave rings on Kaduti when tracking ends at tTrackEnd (8.0s)
         if (sceneElapsed >= tTrackEnd) {
           for (let r = 0; r < 3; r++) {
             const wave = (tNow * 0.8 + r * 0.33) % 1;
             overlayCtx.beginPath();
-            overlayCtx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
-            overlayCtx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.85})`;
-            overlayCtx.lineWidth = 1.8;
+            overlayCtx.arc(targetPt.x, targetPt.y, 10 + wave * 54, 0, Math.PI * 2);
+            overlayCtx.strokeStyle = `rgba(255, 255, 255, ${(1 - wave) * 0.92})`;
+            overlayCtx.lineWidth = 1.9;
             overlayCtx.stroke();
           }
         }
         overlayCtx.restore();
       }
 
-      // At the exact moment tracking ends (tTrackEnd = 8.0s), callout snaps onto Kaduti and locks there
+      // At the exact moment tracking ends (tTrackEnd = 8.0s), callout lands on Kaduti wave and locks there
       if (sceneElapsed < tTrackEnd) {
         setGeoSingleCalloutMode('chandina');
         positionGeoCalloutExact(geoSingleCallout, chandinaPt);
@@ -1688,48 +1719,57 @@
       plotGroup = new THREE.Group();
       threeScene.add(plotGroup);
 
-      const landMat = new THREE.MeshStandardMaterial({ color: 0x162438, roughness: 0.85, metalness: 0.1 });
-      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 5.2), landMat);
-      groundMesh.position.y = -0.08;
+      // 2:2 aspect ratio full-screen survey ground box (16 x 16 units)
+      const boxSize = 16.0;
+      const landMat = new THREE.MeshStandardMaterial({
+        color: 0x0f1f33,
+        roughness: 0.78,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0.52
+      });
+      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(boxSize, 0.14, boxSize), landMat);
+      groundMesh.position.y = -0.07;
       groundMesh.receiveShadow = true;
       plotGroup.add(groundMesh);
 
-      const gridHelper = new THREE.GridHelper(6.8, 16, 0x22d3ee, 0x1e3a5f);
+      const gridHelper = new THREE.GridHelper(boxSize, 32, 0x22d3ee, 0x1e3a5f);
       gridHelper.position.y = 0.01;
       plotGroup.add(gridHelper);
 
-      const w = 6.0, d = 4.4, hWall = 0.16;
+      const w = boxSize - 0.8, d = boxSize - 0.8;
 
       const dividerLine = new THREE.Mesh(
-        new THREE.BoxGeometry(0.025, 0.015, d - 0.1),
+        new THREE.BoxGeometry(0.03, 0.015, d),
         new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.42 })
       );
       dividerLine.position.set(0, 0.015, 0);
       plotGroup.add(dividerLine);
 
       mouzaGroup = new THREE.Group();
-      const cols = 6;
-      const rows = 4;
-      const startPlotNo = 120;
-      const cellW = (w - 0.5) / cols;
-      const cellD = (d - 0.5) / rows;
+      const cols = 12;
+      const rows = 12;
+      const startPlotNo = 220;
+      const plotStep = 6; // 220 up to 1000+ in sequence
+      const cellW = w / cols;
+      const cellD = d / rows;
       const palette = [0x1e3a5f, 0x164e63, 0x1e293b, 0x134e4a];
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          const plotNo = startPlotNo + idx;
+          const plotNo = Math.min(1000, startPlotNo + idx * plotStep);
           const px = -((cols - 1) * cellW) / 2 + c * cellW;
           const pz = -((rows - 1) * cellD) / 2 + r * cellD;
 
           const plotMat = new THREE.MeshStandardMaterial({
             color: palette[idx % palette.length],
             transparent: true,
-            opacity: 0.65,
+            opacity: 0.58,
             roughness: 0.55
           });
           const plotTile = new THREE.Mesh(
-            new THREE.BoxGeometry(cellW - 0.06, 0.03, cellD - 0.06),
+            new THREE.BoxGeometry(cellW - 0.08, 0.03, cellD - 0.08),
             plotMat
           );
           plotTile.position.set(px, 0.02, pz);
@@ -1738,7 +1778,7 @@
           mouzaMeshes.push(plotTile);
 
           const numPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(cellW * 0.74, cellD * 0.74),
+            new THREE.PlaneGeometry(cellW * 0.78, cellD * 0.78),
             new THREE.MeshBasicMaterial({
               map: createPlotNumberTexture(plotNo),
               transparent: true,
@@ -1752,7 +1792,7 @@
       }
 
       const watermarkPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.3, 1.35),
+        new THREE.PlaneGeometry(8.5, 2.2),
         new THREE.MeshBasicMaterial({
           map: createMouzaWatermarkTexture(),
           transparent: true,
@@ -1772,24 +1812,24 @@
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
 
-      // Thin laser rays from laser source down to ground in scenes 2-5
+      // Thin colored laser rays from the 3 scanners down to the ground
       const scanBeamGroup = new THREE.Group();
       scanBeamGroup.name = 'thinLaserRaysGroup';
       const thinRayOffsets = [
-        { x: -0.32, z: -0.18, color: 0x22d3ee, dotColor: 0x22d3ee },
-        { x: 0.0,   z: 0.22,  color: 0x5ce5be, dotColor: 0x5ce5be },
-        { x: 0.34,  z: -0.14, color: 0x38bdf8, dotColor: 0xf7af72 }
+        { x: -0.45, z: -0.25, color: 0x22d3ee, dotColor: 0x22d3ee },
+        { x: 0.0,   z: 0.30,  color: 0xf7af72, dotColor: 0xf7af72 },
+        { x: 0.48,  z: -0.20, color: 0x5ce5be, dotColor: 0x5ce5be }
       ];
       thinRayOffsets.forEach((rayCfg, idx) => {
         const dx = rayCfg.x;
         const dy = -2.23;
         const dz = rayCfg.z;
         const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        const rayGeo = new THREE.CylinderGeometry(0.008, 0.008, len, 8);
+        const rayGeo = new THREE.CylinderGeometry(0.007, 0.007, len, 8);
         const rayMat = new THREE.MeshBasicMaterial({
           color: rayCfg.color,
           transparent: true,
-          opacity: 0.85
+          opacity: 0.9
         });
         const rayMesh = new THREE.Mesh(rayGeo, rayMat);
         rayMesh.position.set(dx * 0.5, dy * 0.5, dz * 0.5);
@@ -1799,11 +1839,11 @@
         scanBeamGroup.add(rayMesh);
 
         const spotMesh = new THREE.Mesh(
-          new THREE.CircleGeometry(0.055, 16),
+          new THREE.CircleGeometry(0.06, 16),
           new THREE.MeshBasicMaterial({
             color: rayCfg.dotColor,
             transparent: true,
-            opacity: 0.9,
+            opacity: 0.92,
             side: THREE.DoubleSide
           })
         );
