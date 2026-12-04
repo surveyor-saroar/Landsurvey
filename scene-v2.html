@@ -1817,8 +1817,8 @@
       drawLogoBg(vpW, vpH, sceneElapsed);
 
       const cx = vpW * 0.5;
-      const photoRadius = Math.min(vpW, vpH) * 0.095;
-      const fbCenterY = vpH * 0.23 + photoRadius + 38;
+      const photoRadius = Math.min(vpW, vpH) * 0.095 * 0.5;
+      const fbCenterY = vpH * 0.23 + (Math.min(vpW, vpH) * 0.095) + 38;
       const fbCircleR = 18;
       const fbTopEdgeY = fbCenterY - fbCircleR;
       const lockedPhotoCy = fbTopEdgeY - 24 - photoRadius;
