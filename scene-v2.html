@@ -932,11 +932,11 @@
 
     const LOGO_SCENE_DURATION_SEC = 10.0;
     const LOGO_PHOTO_START_SEC = 0.18;
-    const LOGO_FB_START_SEC = 0.90;
-    const LOGO_TW_START_SEC = 1.48;
-    const LOGO_CARD1_START_SEC = 2.08;
-    const LOGO_CARD2_START_SEC = 2.48;
-    const LOGO_CARD3_START_SEC = 2.88;
+    const LOGO_FB_START_SEC = 0.72;
+    const LOGO_TW_START_SEC = 1.22;
+    const LOGO_CARD1_START_SEC = 1.65;
+    const LOGO_CARD2_START_SEC = 1.95;
+    const LOGO_CARD3_START_SEC = 2.25;
     const LOGO_SCAN_START_SEC = 2.45;
     const LOGO_SCAN_END_SEC = 2.95;
     const LOGO_DIM_STAY_START_SEC = 2.95;
@@ -1306,11 +1306,27 @@
     let smoothFocusLat = null;
     let smoothZoomLevel = null;
 
+    function mapCanvasPtToViewport(pt) {
+      if (!geoMapCanvas) return pt;
+      const rect = geoMapCanvas.getBoundingClientRect();
+      const logicalW = geoMapCanvas.width / Math.min(window.devicePixelRatio || 1, 2) || 1;
+      const logicalH = geoMapCanvas.height / Math.min(window.devicePixelRatio || 1, 2) || 1;
+      const sx = rect.width / logicalW;
+      const sy = rect.height / logicalH;
+      return {
+        x: rect.left + pt.x * sx,
+        y: rect.top + pt.y * sy
+      };
+    }
+
     function drawChandinaGeoMapScene(ctx, width, height, sceneElapsed, sceneDuration, tNow, delta) {
       ctx.clearRect(0, 0, width, height);
 
-      const chandinaLon = CHANDINA_GEOJSON_FEATURE.properties.lon;
-      const chandinaLat = CHANDINA_GEOJSON_FEATURE.properties.lat;
+      const _poly0 = CHANDINA_GEOJSON_FEATURE.geometry.coordinates[0] || [];
+      let _sumLon = 0, _sumLat = 0;
+      _poly0.forEach(([lo, la]) => { _sumLon += lo; _sumLat += la; });
+      const chandinaLon = _poly0.length ? (_sumLon / _poly0.length) : CHANDINA_GEOJSON_FEATURE.properties.lon;
+      const chandinaLat = _poly0.length ? (_sumLat / _poly0.length) : CHANDINA_GEOJSON_FEATURE.properties.lat;
       const targetLon = KADUTI_BAZAR_TARGET.lon;
       const targetLat = KADUTI_BAZAR_TARGET.lat;
 
@@ -1450,29 +1466,36 @@
 
       const chandinaCenterLon = (chandinaLon + polyAvgLon) * 0.5;
       const chandinaCenterLat = (chandinaLat + polyAvgLat) * 0.5;
-      const chandinaPt = projectLonLat(chandinaCenterLon, chandinaCenterLat);
-      const targetPt = projectLonLat(targetLon, targetLat);
+      const chandinaPt = mapCanvasPtToViewport(projectLonLat(chandinaCenterLon, chandinaCenterLat));
+      const targetPt = mapCanvasPtToViewport(projectLonLat(targetLon, targetLat));
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(chandinaPt.x, chandinaPt.y);
-      ctx.lineTo(targetPt.x, targetPt.y);
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -(tNow * 44) % 14;
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.92)';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-      ctx.restore();
+      const overlayCtx = logoCtx;
+      if (overlayCtx && logoCanvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vpW = logoCanvas.width / dpr;
+        const vpH = logoCanvas.height / dpr;
+        overlayCtx.save();
+        overlayCtx.scale(dpr, dpr);
+        overlayCtx.clearRect(0, 0, vpW, vpH);
 
-      for (let r = 0; r < 3; r++) {
-        const wave = (tNow * 0.8 + r * 0.33) % 1;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.85})`;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.restore();
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(chandinaPt.x, chandinaPt.y);
+        overlayCtx.lineTo(targetPt.x, targetPt.y);
+        overlayCtx.setLineDash([8, 6]);
+        overlayCtx.lineDashOffset = -(tNow * 44) % 14;
+        overlayCtx.strokeStyle = 'rgba(34, 211, 238, 0.92)';
+        overlayCtx.lineWidth = 1.8;
+        overlayCtx.stroke();
+
+        for (let r = 0; r < 3; r++) {
+          const wave = (tNow * 0.8 + r * 0.33) % 1;
+          overlayCtx.beginPath();
+          overlayCtx.arc(targetPt.x, targetPt.y, 10 + wave * 52, 0, Math.PI * 2);
+          overlayCtx.strokeStyle = `rgba(34, 211, 238, ${(1 - wave) * 0.85})`;
+          overlayCtx.lineWidth = 1.8;
+          overlayCtx.stroke();
+        }
+        overlayCtx.restore();
       }
 
       if (sceneElapsed < tTrackStart) {
@@ -1686,6 +1709,36 @@
       uavGroup.position.set(1.2, 2.3, -0.8);
       threeScene.add(uavGroup);
 
+      // Smooth scanning beam from drone camera down to ground
+      const scanBeamGroup = new THREE.Group();
+      const beamConeGeo = new THREE.ConeGeometry(1.15, 2.25, 36, 1, true);
+      const beamConeMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      scanCone = new THREE.Mesh(beamConeGeo, beamConeMat);
+      scanCone.position.set(0, -1.125, 0);
+      scanBeamGroup.add(scanCone);
+
+      const scanRingGeo = new THREE.RingGeometry(0.12, 1.15, 36);
+      scanRingGeo.rotateX(-Math.PI / 2);
+      const scanRingMat = new THREE.MeshBasicMaterial({
+        color: 0x5ce5be,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const groundScanRing = new THREE.Mesh(scanRingGeo, scanRingMat);
+      groundScanRing.position.set(0, -2.23, 0);
+      groundScanRing.name = 'groundScanRing';
+      scanBeamGroup.add(groundScanRing);
+
+      uavGroup.add(scanBeamGroup);
+
       scannerGroup = new THREE.Group();
       scannerHead = new THREE.Group();
       scannerHead.position.y = 1.02;
@@ -1809,7 +1862,7 @@
 
     const ROLE_CARDS_DATA = [
       { title: 'Graphics Designer', iconType: 'graphics', accent: '#f7af72', widthFactor: 1.0, startSec: LOGO_CARD1_START_SEC },
-      { title: 'Web Developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: LOGO_CARD2_START_SEC },
+      { title: 'Web developer', iconType: 'web', accent: '#22d3ee', widthFactor: 0.88, startSec: LOGO_CARD2_START_SEC },
       { title: 'Land Surveyor', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.77, startSec: LOGO_CARD3_START_SEC }
     ];
 
@@ -2340,220 +2393,133 @@
 
       const norm = clampL(elapsedSec / LOGO_SCENE_DURATION_SEC, 0, 1);
       const frame916Width = Math.min(w, h * (9 / 16));
-      const baseScale = Math.min(frame916Width / 420, h / 746) * 0.96;
+      const baseScale = Math.max(0.8, Math.min(frame916Width / 380, h / 740));
 
       drawLogoBg(w, h, norm);
 
-      const itemOpacity = 1.0;
-      const stayDownY = 0;
-
-      const photoZoomT = clampL((elapsedSec - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
-      if (elapsedSec >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
-        photoPop3Played = true;
-        playBadgePop3Sound(0.22);
-      }
-
-      const scene1Scale = baseScale * 0.50 * 0.8;
-      const badgeScale = baseScale * 0.84;
-      const p = easeOutFastL(photoZoomT);
+      const scene1Scale = baseScale * 0.56;
+      const badgeScale = baseScale * 0.92;
 
       const titleRect = sceneTitleWrap.getBoundingClientRect();
-      const titleBottomY = titleRect.height > 0 ? titleRect.bottom : 136;
-      const topGapPx = 34;
-      const badgeGapPx = 12;
+      const titleBottomY = titleRect.height > 0 ? Math.min(titleRect.bottom, h * 0.21) : Math.max(106, h * 0.15);
+      const topGapPx = Math.max(18, h * 0.026);
+      const badgeGapPx = Math.max(10, h * 0.014);
 
-      const photoRadiusPx = 112 * scene1Scale;
+      const photoRadiusPx = 104 * scene1Scale;
       const photoCenterX = cx;
-      const photoCenterY = titleBottomY + topGapPx + photoRadiusPx + stayDownY;
+      const photoCenterY = titleBottomY + topGapPx + photoRadiusPx;
 
+      // Stationary decorative rings around profile photo
       logoCtx.save();
       logoCtx.translate(photoCenterX, photoCenterY);
       logoCtx.scale(scene1Scale, scene1Scale);
-      logoCtx.globalAlpha = itemOpacity;
 
-      const mintSpin = elapsedSec * Math.PI * 3.2;
       logoCtx.strokeStyle = LOGO_COLORS.mint;
-      logoCtx.lineWidth = 14;
+      logoCtx.lineWidth = 12;
       logoCtx.lineCap = 'round';
       logoCtx.beginPath();
-      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
+      logoCtx.arc(0, 0, 122, -1.1, 0.55);
       logoCtx.stroke();
 
       logoCtx.beginPath();
-      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
+      logoCtx.arc(0, 0, 122, Math.PI - 0.55, Math.PI + 1.1);
       logoCtx.stroke();
 
-      const peachSpin = elapsedSec * Math.PI * 2.6;
       logoCtx.strokeStyle = LOGO_COLORS.peach;
-      logoCtx.lineWidth = 16;
+      logoCtx.lineWidth = 13;
       logoCtx.beginPath();
-      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
-      logoCtx.stroke();
-
-      const coralWave = 0;
-      const coralSwing = 0;
-      logoCtx.strokeStyle = LOGO_COLORS.coral;
-      logoCtx.lineWidth = 10;
-      logoCtx.beginPath();
-      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
-      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
+      logoCtx.arc(0, 0, 134, 0.25, 1.45);
       logoCtx.stroke();
       logoCtx.restore();
 
-      if (photoZoomT > 0.005) {
-        const r = lerpL(22, 112, p);
-        logoCtx.save();
-        logoCtx.translate(photoCenterX, photoCenterY);
-        logoCtx.scale(scene1Scale * lerpL(0.32, 1.0, p), scene1Scale * lerpL(0.32, 1.0, p));
-        logoCtx.globalAlpha = clampL(p * 1.8) * itemOpacity;
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.fillStyle = '#1e1b4b';
-        logoCtx.fill();
+      // Static Profile Photo Circle
+      const r = 104;
+      logoCtx.save();
+      logoCtx.translate(photoCenterX, photoCenterY);
+      logoCtx.scale(scene1Scale, scene1Scale);
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+      logoCtx.fillStyle = '#1e1b4b';
+      logoCtx.fill();
 
-        logoCtx.save();
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.clip();
-        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
-        logoCtx.restore();
+      logoCtx.save();
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+      logoCtx.clip();
+      logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+      logoCtx.restore();
 
-        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
-        logoCtx.lineWidth = 6.5;
-        logoCtx.beginPath();
-        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
-        logoCtx.stroke();
-        logoCtx.restore();
-      }
+      logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+      logoCtx.lineWidth = 6;
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+      logoCtx.stroke();
+      logoCtx.restore();
 
-      const badgeHalfHeightPx = 23 * badgeScale;
+      // Static Social Logo Banners (@ Saroar Alam Saboj)
+      const badgeHalfHeightPx = 22 * badgeScale;
       const fbCenterY = photoCenterY + photoRadiusPx + badgeGapPx + badgeHalfHeightPx;
 
-      if (elapsedSec >= LOGO_FB_START_SEC) {
-        if (!fbPop3Played) {
-          fbPop3Played = true;
-          playBadgePop3Sound(0.44);
-        }
-        const fbZoomT = clampL((elapsedSec - LOGO_FB_START_SEC) / 0.14, 0, 1);
-        const fbMoveT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.08)) / 0.14, 0, 1);
-        const fbBarScaleT = clampL((elapsedSec - (LOGO_FB_START_SEC + 0.10)) / 0.16, 0, 1);
-
-        const fbDropT = easeOutBackL(clampL((elapsedSec - LOGO_FB_START_SEC) / 0.42, 0, 1));
-        const fbAnimatedY = lerpL(fbCenterY - 62 * badgeScale, fbCenterY, fbDropT);
-        drawCenteredSocialBannerBadge({
-          centerX: cx,
-          centerY: fbAnimatedY,
-          scale: badgeScale,
-          alpha: clampL(fbZoomT * 3.5) * itemOpacity,
-          zoomProgress: fbZoomT,
-          moveProgress: fbMoveT,
-          barScaleProgress: fbBarScaleT,
-          iconType: 'facebook'
-        });
-      }
+      drawCenteredSocialBannerBadge({
+        centerX: cx,
+        centerY: fbCenterY,
+        scale: badgeScale,
+        alpha: 1.0,
+        zoomProgress: 1.0,
+        moveProgress: 1.0,
+        barScaleProgress: 1.0,
+        iconType: 'facebook'
+      });
 
       const twCenterY = fbCenterY + badgeHalfHeightPx + badgeGapPx + badgeHalfHeightPx;
 
-      if (elapsedSec >= LOGO_TW_START_SEC) {
-        if (!twPop3Played) {
-          twPop3Played = true;
-          playBadgePop3Sound(0.62);
-        }
-        const twZoomT = clampL((elapsedSec - LOGO_TW_START_SEC) / 0.14, 0, 1);
-        const twMoveT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.08)) / 0.14, 0, 1);
-        const twBarScaleT = clampL((elapsedSec - (LOGO_TW_START_SEC + 0.10)) / 0.16, 0, 1);
+      drawCenteredSocialBannerBadge({
+        centerX: cx,
+        centerY: twCenterY,
+        scale: badgeScale,
+        alpha: 1.0,
+        zoomProgress: 1.0,
+        moveProgress: 1.0,
+        barScaleProgress: 1.0,
+        iconType: 'twitter'
+      });
 
-        const twDropT = easeOutBackL(clampL((elapsedSec - LOGO_TW_START_SEC) / 0.42, 0, 1));
-        const twAnimatedY = lerpL(twCenterY - 62 * badgeScale, twCenterY, twDropT);
-        drawCenteredSocialBannerBadge({
-          centerX: cx,
-          centerY: twAnimatedY,
-          scale: badgeScale,
-          alpha: clampL(twZoomT * 3.5) * itemOpacity,
-          zoomProgress: twZoomT,
-          moveProgress: twMoveT,
-          barScaleProgress: twBarScaleT,
-          iconType: 'twitter'
-        });
-      }
-
-      const baseCardW = Math.min(286, w * 0.76);
-      const cardH = 44;
-      const cardSpacing = 10;
-      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 18 + cardH / 2;
+      // Static Role Cards (Graphics Designer, Web developer, Land Surveyor)
+      const baseCardW = Math.min(290, w * 0.78);
+      const cardH = 42;
+      const cardSpacing = 9;
+      const firstCardCenterY = twCenterY + badgeHalfHeightPx + 16 + cardH / 2;
 
       ROLE_CARDS_DATA.forEach((cardItem, idx) => {
-        if (elapsedSec >= cardItem.startSec) {
-          if (!cardPopFlags[idx]) {
-            cardPopFlags[idx] = true;
-            playBadgePop3Sound(0.35 + idx * 0.08);
-          }
-          const animT = elapsedSec - cardItem.startSec;
-          const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
-          drawAnimatedRoleCard({
-            centerX: cx,
-            centerY: cardY,
-            cardW: baseCardW * cardItem.widthFactor,
-            cardH,
-            title: cardItem.title,
-            iconType: cardItem.iconType,
-            accentColor: cardItem.accent,
-            widthFactor: cardItem.widthFactor,
-            animT,
-            itemAlpha,
-            pulsePhase: elapsedSec * 3.2 + idx * 1.1
-          });
-        }
+        const cardY = firstCardCenterY + idx * (cardH + cardSpacing);
+        drawAnimatedRoleCard({
+          centerX: cx,
+          centerY: cardY,
+          cardW: baseCardW * cardItem.widthFactor,
+          cardH,
+          title: cardItem.title,
+          iconType: cardItem.iconType,
+          accentColor: cardItem.accent,
+          widthFactor: cardItem.widthFactor,
+          animT: 1.0,
+          itemAlpha: 1.0,
+          pulsePhase: 0
+        });
       });
 
       const lastCardBottomY = firstCardCenterY + (ROLE_CARDS_DATA.length - 1) * (cardH + cardSpacing) + cardH / 2;
-      const followBtnW = 166;
-      const followBtnH = 46;
+      const followBtnW = 164;
+      const followBtnH = 44;
       const followBtnX = cx;
-      const followBtnY = Math.min(h - 92, lastCardBottomY + 34);
+      const followBtnY = Math.min(h - 86, lastCardBottomY + 26);
 
-      const followShowP = clampL((elapsedSec - LOGO_FOLLOW_SHOW_SEC) / 0.18, 0, 1);
-      const followClickP = elapsedSec >= LOGO_FOLLOW_CLICK_SEC
-        ? clampL((elapsedSec - LOGO_FOLLOW_CLICK_SEC) / 0.35, 0, 1)
-        : 0;
-
-      if (elapsedSec >= LOGO_FOLLOW_CLICK_SEC && !followClickSoundPlayed) {
+      const isFollowedNow = elapsedSec >= LOGO_FOLLOW_CLICK_SEC;
+      if (isFollowedNow && !followClickSoundPlayed) {
         followClickSoundPlayed = true;
         playClickKlingSound();
       }
 
-      drawFollowButtonWithCornerTick(followBtnX, followBtnY, followBtnW, followBtnH, followShowP, followClickP);
-
-      if (elapsedSec >= LOGO_SCAN_START_SEC && elapsedSec < LOGO_BOUNCE_RETURN_SEC - 0.08) {
-        let cursorX = cx;
-        let cursorY = photoCenterY - photoRadiusPx - 8;
-        let cursorAlpha = 1.0;
-        let isClicking = false;
-
-        if (elapsedSec < LOGO_SCAN_END_SEC) {
-          const scanT = clampL((elapsedSec - LOGO_SCAN_START_SEC) / (LOGO_SCAN_END_SEC - LOGO_SCAN_START_SEC), 0, 1);
-          const topY = photoCenterY - photoRadiusPx - 8;
-          const botY = photoCenterY + photoRadiusPx + 8;
-          cursorY = lerpL(topY, botY, easeOutFastL(scanT));
-          cursorX = cx + Math.sin(scanT * Math.PI * 3) * (photoRadiusPx * 0.58);
-        } else if (elapsedSec < LOGO_FOLLOW_CLICK_SEC) {
-          const moveT = easeOutFastL(
-            clampL((elapsedSec - LOGO_SCAN_END_SEC) / Math.max(0.05, LOGO_FOLLOW_CLICK_SEC - LOGO_SCAN_END_SEC), 0, 1)
-          );
-          const startScanX = cx + Math.sin(Math.PI * 3) * (photoRadiusPx * 0.58);
-          const endScanY = photoCenterY + photoRadiusPx + 8;
-          cursorX = lerpL(startScanX, followBtnX + 10, moveT);
-          cursorY = lerpL(endScanY, followBtnY + 6, moveT);
-        } else {
-          cursorX = followBtnX + 10;
-          cursorY = followBtnY + 6;
-          isClicking = elapsedSec < LOGO_FOLLOW_CLICK_SEC + 0.24;
-          const fadeAfterClick = clampL((elapsedSec - (LOGO_FOLLOW_CLICK_SEC + 0.75)) / 0.45, 0, 1);
-          cursorAlpha = 1 - fadeAfterClick;
-        }
-
-        drawGradientMouseCursor(cursorX, cursorY, baseScale * 1.15, cursorAlpha, isClicking);
-      }
+      drawFollowButtonWithCornerTick(followBtnX, followBtnY, followBtnW, followBtnH, 1.0, isFollowedNow ? 1.0 : 0);
     }
 
     // ==================== টাইটেল, ক্যাপশন ও সিন কন্ট্রোল ====================
@@ -2657,7 +2623,10 @@
       if (screenGraphSvg) screenGraphSvg.classList.toggle('active', is3D);
       if (svgGearOverlay) svgGearOverlay.classList.toggle('active', is3D);
       if (droneOrbitHud) droneOrbitHud.classList.toggle('active', is3D);
-      if (logoCanvas) logoCanvas.classList.toggle('active', isLogo);
+      if (logoCanvas) {
+        logoCanvas.classList.toggle('active', isLogo || isMapGeo);
+        logoCanvas.style.pointerEvents = isLogo ? 'auto' : 'none';
+      }
       if (!is3D) { updateSvg3dIconsPosition(false); }
 
       if (isMapGeo) {
@@ -2778,6 +2747,17 @@
             uavGroup.position.z = Math.sin(globalTime * 0.75) * 1.05;
             uavGroup.position.y = 2.25 + Math.sin(globalTime * 2.1) * 0.08;
             uavGroup.rotation.y = -globalTime * 0.75;
+            if (scanCone) {
+              const pulse = 0.85 + Math.sin(globalTime * 4.2) * 0.15;
+              scanCone.scale.set(pulse, 1, pulse);
+              scanCone.material.opacity = 0.13 + (Math.sin(globalTime * 4.2) * 0.5 + 0.5) * 0.1;
+              const ringObj = scanCone.parent && scanCone.parent.getObjectByName('groundScanRing');
+              if (ringObj) {
+                const rScale = 0.75 + ((globalTime * 1.4) % 0.55);
+                ringObj.scale.set(rScale, 1, rScale);
+                ringObj.material.opacity = Math.max(0.08, 0.55 - ((rScale - 0.75) * 0.85));
+              }
+            }
           }
 
           if (scannerHead) {
