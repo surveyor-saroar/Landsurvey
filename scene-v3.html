@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (Combined v2)</title>
+  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (Combined v3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -1264,10 +1264,10 @@
         ctx.closePath();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
         ctx.fill();
-        ctx.setLineDash([5, 3.5]);
-        ctx.lineDashOffset = -(tNow * 32) % 8.5;
-        ctx.lineWidth = 0.52;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.setLineDash([8, 5]);
+        ctx.lineDashOffset = -(tNow * 32) % 13;
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.stroke();
         ctx.restore();
       }
@@ -1296,10 +1296,10 @@
           overlayCtx.beginPath();
           overlayCtx.moveTo(chandinaPt.x, chandinaPt.y);
           overlayCtx.lineTo(curTipX, curTipY);
-          overlayCtx.setLineDash([7, 5]);
-          overlayCtx.lineDashOffset = -(tNow * 44) % 12;
-          overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-          overlayCtx.lineWidth = 1.6;
+          overlayCtx.setLineDash([10, 6]);
+          overlayCtx.lineDashOffset = -(tNow * 44) % 16;
+          overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.98)';
+          overlayCtx.lineWidth = 3.2;
           overlayCtx.stroke();
 
           overlayCtx.setLineDash([]);
