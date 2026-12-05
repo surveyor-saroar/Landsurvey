@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -40,9 +42,17 @@
     #geo-google-map-canvas {
       width: 100%; height: 100%; display: block;
     }
+    #canvas-container {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; display: none;
+    }
     #logo-outro-canvas {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       pointer-events: none; z-index: 5;
+    }
+    #custom-drone-overlay-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 6; opacity: 0;
+      transition: opacity 0.28s ease;
     }
     #callout-layer {
       position: fixed; inset: 0; pointer-events: none; z-index: 7;
@@ -84,6 +94,12 @@
     }
     #hud-scene-label { font-weight: 700; color: #5ce5be; }
     #hud-time-label { color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    #drone-orbit-hud {
+      position: fixed; top: 14px; right: 16px; z-index: 12;
+      background: rgba(8, 15, 29, 0.76); border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 10px; padding: 6px 12px; font-size: 12px; color: #cbd5e1;
+      display: none; backdrop-filter: blur(6px);
+    }
     #scene-title-wrap {
       position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
       z-index: 11; background: rgba(9, 17, 32, 0.78);
@@ -111,15 +127,21 @@
         <canvas id="geo-google-map-canvas"></canvas>
       </div>
     </div>
+    <div id="canvas-container"></div>
   </div>
 
   <canvas id="logo-outro-canvas"></canvas>
+  <canvas id="custom-drone-overlay-canvas"></canvas>
   <div id="callout-layer"></div>
 
   <div id="scene-hud">
     <span id="hud-scene-label">দৃশ্য ১ • Saroar Alam Saboj</span>
     <span>•</span>
     <span id="hud-time-label">10.0s</span>
+  </div>
+
+  <div id="drone-orbit-hud">
+    Orbit: <strong id="orbit-status-text" style="color:#5ce5be;">ON (Surveying)</strong> | Alt: <strong id="orbit-alt-text">6.2m</strong>
   </div>
 
   <div id="scene-title-wrap">ডিজিটাল প্রোফাইল: Saroar Alam Saboj</div>
@@ -183,15 +205,15 @@
 
         const osc1 = audioCtx.createOscillator();
         osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(130.81, now); // C3
+        osc1.frequency.setValueAtTime(130.81, now);
 
         const osc2 = audioCtx.createOscillator();
         osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(196.00, now); // G3
+        osc2.frequency.setValueAtTime(196.00, now);
 
         const osc3 = audioCtx.createOscillator();
         osc3.type = 'sine';
-        osc3.frequency.setValueAtTime(261.63, now); // C4
+        osc3.frequency.setValueAtTime(261.63, now);
 
         const padGain1 = audioCtx.createGain();
         padGain1.gain.setValueAtTime(0.45, now);
@@ -965,7 +987,7 @@
     const SECOND_SCENE_UNZOOM1_START_SEC = 13.0;
     const SECOND_SCENE_UNZOOM2_START_SEC = 16.0;
 
-    // ==================== SCENES (দৃশ্য ১ ও দৃশ্য ২ একত্রে) ====================
+    // ==================== কম্বাইন্ড SCENES (দৃশ্য ১ -> দৃশ্য ২ -> দৃশ্য ৩ এর ৪টি ধাপ) ====================
     const SCENES = [
       {
         sceneNumber: 1,
@@ -982,19 +1004,83 @@
         id: 'map_geo_scene',
         shortName: 'দৃশ্য ২ • চান্দিনা স্যাটেলাইট ম্যাপ',
         duration: SECOND_SCENE_DURATION_SEC,
-        nextSceneIdx: 0,
+        nextSceneIdx: 2,
         type: 'map_geo',
         headlineText: 'স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি',
         voiceoverSentence: 'চান্দিনা থেকে কাদুটি বাজার'
+      },
+      {
+        sceneNumber: 3,
+        id: 'aerial_imagery',
+        shortName: 'দৃশ্য ৩ (১/৪) • ডুয়াল-ক্যাম UAV ড্রোন অরবিট',
+        duration: 6.5,
+        nextSceneIdx: 3,
+        type: '3d',
+        partKey: 'uav',
+        camPos: [4.9, 3.8, 4.9],
+        target: [0, 0.4, 0],
+        lerpSpeed: 0.08,
+        calloutLabel: 'ডুয়াল-ক্যামেরা ও অবস্ট্যাকল সেন্সর ড্রোন',
+        headlineText: 'UAV ড্রোন ও গ্রাউন্ড ডিজিটাল লেজার স্ক্যানার',
+        voiceoverSentence: 'আধুনিক অপটিক্যাল সেন্সর ও ৩-অ্যাক্সিস জিম্বাল ড্রোনে নির্ভুল জরিপ'
+      },
+      {
+        sceneNumber: 3,
+        id: 'orthomosaics',
+        shortName: 'দৃশ্য ৩ (২/৪) • Orthomosaics',
+        duration: 4.5,
+        nextSceneIdx: 4,
+        type: '3d',
+        partKey: 'mouza',
+        camPos: [4.2, 4.4, 4.2],
+        target: [0, 0.05, 0],
+        lerpSpeed: 0.08,
+        calloutLabel: 'Orthomosaics ম্যাপ',
+        headlineText: 'নিখুঁত ম্যাপ তৈরিতে Orthomosaics',
+        voiceoverSentence: 'কাদুটি মৌজার প্লট ও সীমানা'
+      },
+      {
+        sceneNumber: 3,
+        id: 'scanner_3d',
+        shortName: 'দৃশ্য ৩ (৩/৪) • 3D Scanners',
+        duration: 4.5,
+        nextSceneIdx: 5,
+        type: '3d',
+        partKey: 'scanner',
+        camPos: [-3.4, 3.3, 3.8],
+        target: [-1.45, 0.65, -1.1],
+        lerpSpeed: 0.08,
+        calloutLabel: '3D লেজার স্ক্যানার',
+        headlineText: 'লেজার স্ক্যানিংয়ে 3D Scanners',
+        voiceoverSentence: 'নিখুঁত স্থলভাগ 3D ডেটা'
+      },
+      {
+        sceneNumber: 3,
+        id: 'site_data_3d',
+        shortName: 'দৃশ্য ৩ (৪/৪) • 3D Site Data',
+        duration: 4.5,
+        nextSceneIdx: 0,
+        type: '3d',
+        partKey: 'pointcloud',
+        camPos: [6.5, 5.6, 6.5],
+        target: [0, 0.35, 0],
+        lerpSpeed: 0.08,
+        calloutLabel: '3D পয়েন্ট ক্লাউড ডেটা',
+        headlineText: 'সম্পূর্ণ বিশ্লেষণে 3D Site Data',
+        voiceoverSentence: 'পয়েন্ট ক্লাউড সার্ভে'
       }
     ];
 
     const hudSceneLabel = document.getElementById('hud-scene-label');
     const hudTimeLabel = document.getElementById('hud-time-label');
+    const droneOrbitHud = document.getElementById('drone-orbit-hud');
+    const orbitStatusText = document.getElementById('orbit-status-text');
+    const orbitAltText = document.getElementById('orbit-alt-text');
     const sceneTitleWrap = document.getElementById('scene-title-wrap');
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
     const calloutLayer = document.getElementById('callout-layer');
     const stage = document.getElementById('reel-stage');
+    const container = document.getElementById('canvas-container');
     const mapPngScene = document.getElementById('map-png-scene');
     const mapPngZStage = document.getElementById('map-png-z-stage');
     const geoMapCanvas = document.getElementById('geo-google-map-canvas');
@@ -1009,11 +1095,92 @@
     let lastFrameTimeMs = performance.now();
     let globalTime = 0;
 
+    // ==================== ড্রোন অরবিট ক্যামেরা স্টেট (দৃশ্য ৩ এর জন্য) ====================
+    let isOrbiting = true;
+    let orbitAngle = 0.785;
+    let orbitRadius = 8.2;
+    let orbitHeight = 6.2;
+    const orbitSpeed = 0.35;
+    const orbitTargetPos = new THREE.Vector3(0, 0.35, 0);
+    let isOrbitDragging = false;
+    let orbitLastX = 0;
+    let orbitLastY = 0;
+
+    function syncDroneOrbitHud() {
+      if (orbitStatusText) {
+        orbitStatusText.textContent = isOrbiting ? 'ON (Surveying)' : 'OFF';
+        orbitStatusText.style.color = isOrbiting ? '#5ce5be' : '#f87171';
+      }
+      if (orbitAltText) {
+        orbitAltText.textContent = `${orbitHeight.toFixed(1)}m`;
+      }
+    }
+
+    function resetDroneOrbitCamera(sceneConfig = null) {
+      orbitAngle = 0.785;
+      if (sceneConfig && sceneConfig.partKey === 'mouza_zoom') {
+        orbitRadius = 2.65;
+        orbitHeight = 2.05;
+        orbitTargetPos.set(0, 0.04, 0);
+      } else if (sceneConfig && sceneConfig.partKey === 'scanner') {
+        orbitRadius = 3.8;
+        orbitHeight = 2.8;
+        orbitTargetPos.set(-1.45, 0.65, -1.1);
+      } else if (sceneConfig && sceneConfig.partKey === 'pointcloud') {
+        orbitRadius = 9.5;
+        orbitHeight = 6.8;
+        orbitTargetPos.set(0, 0.35, 0);
+      } else {
+        orbitRadius = 8.2;
+        orbitHeight = 6.2;
+        orbitTargetPos.set(0, 0.35, 0);
+      }
+      syncDroneOrbitHud();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === '3d') {
+        if (k === 's') {
+          isOrbiting = !isOrbiting;
+          syncDroneOrbitHud();
+        }
+        if (k === 'r') {
+          resetDroneOrbitCamera(SCENES[currentSceneIdx]);
+        }
+      }
+    });
+
+    container.addEventListener('mousedown', (e) => {
+      if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === '3d') {
+        isOrbitDragging = true;
+        orbitLastX = e.clientX;
+        orbitLastY = e.clientY;
+      }
+    });
+
+    window.addEventListener('mouseup', () => { isOrbitDragging = false; });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isOrbitDragging && SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === '3d') {
+        orbitAngle -= (e.clientX - orbitLastX) * 0.006;
+        orbitHeight += (e.clientY - orbitLastY) * 0.025;
+        orbitHeight = Math.max(1.2, Math.min(16.0, orbitHeight));
+        orbitLastX = e.clientX;
+        orbitLastY = e.clientY;
+        syncDroneOrbitHud();
+      }
+    });
+
     stage.addEventListener('wheel', (e) => {
       if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === 'map_geo') {
         e.preventDefault();
         const step = e.deltaY > 0 ? -0.14 : 0.14;
         userGeoLayerZoomDelta = Math.max(-0.85, Math.min(1.6, userGeoLayerZoomDelta + step));
+      } else if (SCENES[currentSceneIdx] && SCENES[currentSceneIdx].type === '3d') {
+        e.preventDefault();
+        orbitRadius += e.deltaY * 0.006;
+        orbitRadius = Math.max(1.8, Math.min(16.0, orbitRadius));
       }
     }, { passive: false });
 
@@ -1044,6 +1211,20 @@
     }
 
     stage.addEventListener('click', togglePlayPauseOnClick);
+
+    const calloutEl = document.createElement('div');
+    calloutEl.className = 'callout-item';
+    calloutEl.innerHTML = `
+      <div class="anchor-square"></div>
+      <svg class="leader-svg" viewBox="0 0 68 52">
+        <polyline class="leader-line" points="0,52 38,10 60,10" />
+      </svg>
+      <div class="callout-box">
+        <div class="callout-title" id="callout-title-text"></div>
+      </div>
+    `;
+    calloutLayer.appendChild(calloutEl);
+    const calloutTitleText = document.getElementById('callout-title-text');
 
     const geoSingleCallout = document.createElement('div');
     geoSingleCallout.className = 'callout-item';
@@ -1358,6 +1539,1259 @@
       }
     }
 
+    // ==================== দৃশ্য ৩: ৩ডি গ্রাউন্ড, কাদুটি মৌজা, কাস্টম ড্রোন, স্ক্যানার ও পয়েন্ট ক্লাউড ====================
+    let threeScene = null;
+    let camera = null;
+    let renderer = null;
+    let controls = null;
+    let plotGroup = null;
+    let mouzaGroup = null;
+    let mouzaMeshes = [];
+    let uavGroup = null;
+    let scanCone = null;
+    let scannerGroup = null;
+    let scannerHead = null;
+    let pointCloud = null;
+    let webglReady = false;
+
+    const desiredTarget = new THREE.Vector3(0, 0.35, 0);
+
+    function createPlotNumberTexture(plotNumber) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.font = '700 94px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(plotNumber), 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createMouzaWatermarkTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1600;
+      c.height = 380;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.font = '700 156px "Hind Siliguri", sans-serif';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.24)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('মৌজা : কাদুটি', c.width / 2, c.height / 2);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    try {
+      threeScene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 160);
+      camera.position.set(5.8, 6.2, 5.8);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      if (THREE.OrbitControls) {
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.target.set(0, 0.35, 0);
+      }
+
+      threeScene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      dirLight.position.set(7, 11, 6);
+      dirLight.castShadow = true;
+      threeScene.add(dirLight);
+      const rimLight = new THREE.PointLight(0x22d3ee, 1.5, 28);
+      rimLight.position.set(-4, 4, -4);
+      threeScene.add(rimLight);
+
+      plotGroup = new THREE.Group();
+      threeScene.add(plotGroup);
+
+      const boxSize = 64.0;
+      const landMat = new THREE.MeshStandardMaterial({
+        color: 0x0f1f33,
+        roughness: 0.78,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0.54
+      });
+      const groundMesh = new THREE.Mesh(new THREE.BoxGeometry(boxSize, 0.14, boxSize), landMat);
+      groundMesh.position.y = -0.07;
+      groundMesh.receiveShadow = true;
+      plotGroup.add(groundMesh);
+
+      const gridHelper = new THREE.GridHelper(boxSize, 96, 0x22d3ee, 0x1e3a5f);
+      gridHelper.position.y = 0.01;
+      plotGroup.add(gridHelper);
+
+      const underGridSize = 80.0;
+      const underGridHelper = new THREE.GridHelper(underGridSize, 120, 0x22d3ee, 0x164e63);
+      underGridHelper.position.y = -0.15;
+      if (underGridHelper.material) {
+        underGridHelper.material.transparent = true;
+        underGridHelper.material.opacity = 0.45;
+      }
+      plotGroup.add(underGridHelper);
+
+      const w = boxSize - 0.8, d = boxSize - 0.8;
+
+      const dividerLine = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 0.015, d),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.42 })
+      );
+      dividerLine.position.set(0, 0.015, 0);
+      plotGroup.add(dividerLine);
+
+      mouzaGroup = new THREE.Group();
+      const cols = 34;
+      const rows = 34;
+      const startPlotNo = 120;
+      const cellW = w / cols;
+      const cellD = d / rows;
+      const palette = [0x1e3a5f, 0x164e63, 0x1e293b, 0x134e4a];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const plotNo = startPlotNo + idx;
+          const px = -((cols - 1) * cellW) / 2 + c * cellW;
+          const pz = -((rows - 1) * cellD) / 2 + r * cellD;
+
+          const plotMat = new THREE.MeshStandardMaterial({
+            color: palette[idx % palette.length],
+            transparent: true,
+            opacity: 0.56,
+            roughness: 0.55
+          });
+          const plotTile = new THREE.Mesh(
+            new THREE.BoxGeometry(cellW - 0.08, 0.03, cellD - 0.08),
+            plotMat
+          );
+          plotTile.position.set(px, 0.02, pz);
+          plotTile.receiveShadow = true;
+          mouzaGroup.add(plotTile);
+          mouzaMeshes.push(plotTile);
+
+          const numPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(cellW * 0.82, cellD * 0.82),
+            new THREE.MeshBasicMaterial({
+              map: createPlotNumberTexture(plotNo),
+              transparent: true,
+              depthWrite: false
+            })
+          );
+          numPlane.rotation.x = -Math.PI / 2;
+          numPlane.position.set(px, 0.038, pz);
+          mouzaGroup.add(numPlane);
+        }
+      }
+
+      const watermarkPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.2, 2.4),
+        new THREE.MeshBasicMaterial({
+          map: createMouzaWatermarkTexture(),
+          transparent: true,
+          depthWrite: false
+        })
+      );
+      watermarkPlane.rotation.x = -Math.PI / 2;
+      watermarkPlane.position.set(0, 0.045, 0);
+      mouzaGroup.add(watermarkPlane);
+
+      plotGroup.add(mouzaGroup);
+
+      uavGroup = new THREE.Group();
+      uavGroup.scale.set(1.25, 1.25, 1.25);
+      uavGroup.position.set(1.2, 2.3, -0.8);
+      threeScene.add(uavGroup);
+
+      const scanBeamGroup = new THREE.Group();
+      scanBeamGroup.name = 'thinLaserRaysGroup';
+      const thinRayOffsets = [
+        { x: -0.55, z: -0.35, color: 0x22d3ee, dotColor: 0x22d3ee },
+        { x: -0.20, z: 0.35,  color: 0xf43f5e, dotColor: 0xf43f5e },
+        { x: 0.0,   z: -0.10, color: 0xfacc15, dotColor: 0xfacc15 },
+        { x: 0.25,  z: 0.32,  color: 0xa855f7, dotColor: 0xa855f7 },
+        { x: 0.55,  z: -0.30, color: 0x5ce5be, dotColor: 0x5ce5be }
+      ];
+      thinRayOffsets.forEach((rayCfg, idx) => {
+        const dx = rayCfg.x;
+        const dy = -2.23;
+        const dz = rayCfg.z;
+        const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const rayGeo = new THREE.CylinderGeometry(0.0032, 0.0032, len, 8);
+        const rayMat = new THREE.MeshBasicMaterial({
+          color: rayCfg.color,
+          transparent: true,
+          opacity: 0.94
+        });
+        const rayMesh = new THREE.Mesh(rayGeo, rayMat);
+        rayMesh.position.set(dx * 0.5, dy * 0.5, dz * 0.5);
+        const dirVec = new THREE.Vector3(dx, dy, dz).normalize();
+        rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec);
+        rayMesh.name = `thinLaserRay_${idx}`;
+        scanBeamGroup.add(rayMesh);
+
+        const spotMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(0.042, 16),
+          new THREE.MeshBasicMaterial({
+            color: rayCfg.dotColor,
+            transparent: true,
+            opacity: 0.95,
+            side: THREE.DoubleSide
+          })
+        );
+        spotMesh.rotation.x = -Math.PI / 2;
+        spotMesh.position.set(dx, -2.22, dz);
+        spotMesh.name = `thinLaserSpot_${idx}`;
+        scanBeamGroup.add(spotMesh);
+      });
+      scanCone = scanBeamGroup;
+      uavGroup.add(scanBeamGroup);
+
+      scannerGroup = new THREE.Group();
+      scannerGroup.position.set(-1.45, 0.02, -1.1);
+      const scannerPad = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.42, 32),
+        new THREE.MeshBasicMaterial({
+          color: 0x22d3ee,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide
+        })
+      );
+      scannerPad.rotation.x = -Math.PI / 2;
+      scannerPad.position.y = 0.015;
+      scannerGroup.add(scannerPad);
+      threeScene.add(scannerGroup);
+
+      const pointCount = 5600;
+      const positions = new Float32Array(pointCount * 3);
+      const basePositions = new Float32Array(pointCount * 3);
+      const speeds = new Float32Array(pointCount);
+      const colors = new Float32Array(pointCount * 3);
+      const cMint = new THREE.Color(0x22d3ee);
+      const cPeach = new THREE.Color(0x5ce5be);
+      const cCoral = new THREE.Color(0xf7af72);
+      const cViolet = new THREE.Color(0xa855f7);
+      for (let i = 0; i < pointCount; i++) {
+        const px = (Math.random() - 0.5) * 60.0;
+        const pz = (Math.random() - 0.5) * 60.0;
+        const py = 0.07 + Math.max(0, Math.sin(px * 0.45) * Math.cos(pz * 0.45) * 0.34 + Math.random() * 0.18);
+        positions[i * 3] = px;
+        positions[i * 3 + 1] = py;
+        positions[i * 3 + 2] = pz;
+        basePositions[i * 3] = px;
+        basePositions[i * 3 + 1] = py;
+        basePositions[i * 3 + 2] = pz;
+        speeds[i] = 0.65 + (i % 7) * 0.18;
+        const mixC = py > 0.40
+          ? cCoral.clone()
+          : (py > 0.24 ? cViolet.clone() : cMint.clone().lerp(cPeach, Math.min(1, py * 2.2)));
+        colors[i * 3] = mixC.r;
+        colors[i * 3 + 1] = mixC.g;
+        colors[i * 3 + 2] = mixC.b;
+      }
+      const pointGeo = new THREE.BufferGeometry();
+      pointGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      pointGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      pointCloud = new THREE.Points(
+        pointGeo,
+        new THREE.PointsMaterial({ size: 0.068, vertexColors: true, transparent: true, opacity: 0.92 })
+      );
+      pointCloud.userData.basePositions = basePositions;
+      pointCloud.userData.speeds = speeds;
+      pointCloud.visible = true;
+      threeScene.add(pointCloud);
+
+      webglReady = true;
+    } catch (err) {
+      webglReady = false;
+    }
+
+    function animatePointCloudMovement(tNow) {
+      if (!pointCloud || !pointCloud.geometry || !pointCloud.userData.basePositions) return;
+      const posAttr = pointCloud.geometry.getAttribute('position');
+      const basePos = pointCloud.userData.basePositions;
+      const speeds = pointCloud.userData.speeds;
+      const arr = posAttr.array;
+      const span = 60.0;
+      const halfSpan = span * 0.5;
+
+      for (let i = 0; i < speeds.length; i++) {
+        const idx = i * 3;
+        const spd = speeds[i];
+        let nx = basePos[idx] + tNow * spd * 1.15;
+        nx = (((nx + halfSpan) % span) + span) % span - halfSpan;
+        let nz = basePos[idx + 2] + Math.sin(tNow * 0.8 + i * 0.13) * 0.45 + tNow * spd * 0.35;
+        nz = (((nz + halfSpan) % span) + span) % span - halfSpan;
+        const ny = basePos[idx + 1] + Math.sin(tNow * 2.6 + i * 0.37) * 0.045;
+
+        arr[idx] = nx;
+        arr[idx + 1] = Math.max(0.05, ny);
+        arr[idx + 2] = nz;
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    function getAnchorWorldPosition(partKey) {
+      if (partKey === 'uav' && uavGroup) return uavGroup.position.clone();
+      if (partKey === 'mouza_zoom') return new THREE.Vector3(0, 0.08, 0);
+      if (partKey === 'mouza') return new THREE.Vector3(0.6, 0.15, 0.5);
+      if (partKey === 'scanner') return new THREE.Vector3(-1.45, 1.25, -1.1);
+      if (partKey === 'pointcloud') return new THREE.Vector3(0, 0.55, 0);
+      return new THREE.Vector3(0, 0.3, 0);
+    }
+
+    // ==================== কাস্টম ডুয়াল-ক্যামেরা ড্রোন ও গ্রাউন্ড লেজার স্ক্যানার রেন্ডারার ====================
+    const customDroneCanvas = document.getElementById('custom-drone-overlay-canvas');
+    const customDroneCtx = customDroneCanvas ? customDroneCanvas.getContext('2d') : null;
+
+    function drawStylizedPropeller(ctx, px, py, radius, angle, scaleYFactor) {
+      ctx.save();
+      ctx.translate(px, py);
+
+      const blurGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, radius);
+      blurGrad.addColorStop(0, 'rgba(203, 213, 225, 0.24)');
+      blurGrad.addColorStop(0.75, 'rgba(148, 163, 184, 0.11)');
+      blurGrad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius, radius * 0.30 * scaleYFactor, 0, 0, Math.PI * 2);
+      ctx.fillStyle = blurGrad;
+      ctx.fill();
+
+      for (let b = 0; b < 2; b++) {
+        const theta = angle + b * Math.PI;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta) * 0.34 * scaleYFactor;
+        const rotAngle = Math.atan2(sinT, cosT);
+        const projLen = Math.hypot(cosT, sinT) * radius;
+
+        ctx.save();
+        ctx.rotate(rotAngle);
+
+        const bladeGrad = ctx.createLinearGradient(0, -8, projLen, 8);
+        bladeGrad.addColorStop(0, '#cbd5e1');
+        bladeGrad.addColorStop(0.5, '#94a3b8');
+        bladeGrad.addColorStop(1, '#64748b');
+
+        ctx.beginPath();
+        ctx.moveTo(4, -2.5);
+        ctx.bezierCurveTo(projLen * 0.35, -11, projLen * 0.82, -9, projLen, -1.5);
+        ctx.bezierCurveTo(projLen * 0.85, 7, projLen * 0.35, 8, 4, 2.5);
+        ctx.closePath();
+        ctx.fillStyle = bladeGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.55)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawExactReferenceDroneAt(ctx, cx, cy, s, t, showScanBeam = true) {
+      const tiltRad = Math.sin(t * 0.9) * 0.045;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tiltRad);
+      ctx.scale(s, s);
+
+      if (showScanBeam) {
+        const scanShift = Math.sin(t * 3.2) * 38;
+        const beamGrad = ctx.createLinearGradient(0, 58, 0, 210);
+        beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+        beamGrad.addColorStop(0.65, 'rgba(251, 146, 60, 0.12)');
+        beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.beginPath();
+        ctx.moveTo(-16, 62);
+        ctx.lineTo(16, 62);
+        ctx.lineTo(95 + scanShift, 205);
+        ctx.lineTo(-95 + scanShift, 205);
+        ctx.closePath();
+        ctx.fillStyle = beamGrad;
+        ctx.fill();
+      }
+
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.scale(dir, 1);
+
+        const armGrad = ctx.createLinearGradient(28, -54, 152, -74);
+        armGrad.addColorStop(0, '#333b48');
+        armGrad.addColorStop(0.5, '#4b5563');
+        armGrad.addColorStop(1, '#262d38');
+
+        ctx.beginPath();
+        ctx.moveTo(28, -60);
+        ctx.lineTo(152, -78);
+        ctx.lineTo(154, -66);
+        ctx.lineTo(32, -44);
+        ctx.closePath();
+        ctx.fillStyle = armGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        const mx = 154, my = -74;
+        ctx.beginPath();
+        ctx.roundRect(mx - 10, my - 2, 20, 14, [2, 2, 7, 7]);
+        ctx.fillStyle = '#1e242e';
+        ctx.fill();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(mx - 10, my - 7, 20, 5);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(mx + 2, my - 7, 8, 5);
+
+        ctx.beginPath();
+        ctx.ellipse(mx, my - 8, 10, 3.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(mx, my - 11, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fill();
+
+        drawStylizedPropeller(ctx, mx, my - 10, 74, t * 24 * dir + (dir > 0 ? 0.5 : 2.1), 0.78);
+        ctx.restore();
+      });
+
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.scale(dir, 1);
+
+        const frontArmGrad = ctx.createLinearGradient(42, -26, 205, -2);
+        frontArmGrad.addColorStop(0, '#475569');
+        frontArmGrad.addColorStop(0.55, '#64748b');
+        frontArmGrad.addColorStop(1, '#334155');
+
+        ctx.beginPath();
+        ctx.moveTo(42, -32);
+        ctx.lineTo(206, -8);
+        ctx.lineTo(206, 9);
+        ctx.lineTo(44, -10);
+        ctx.closePath();
+        ctx.fillStyle = frontArmGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(43, -30);
+        ctx.lineTo(205, -6);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(62, -29, 10, 5);
+
+        const mx = 206, my = -2;
+        const legGrad = ctx.createLinearGradient(mx - 12, my + 8, mx + 12, my + 74);
+        legGrad.addColorStop(0, '#334155');
+        legGrad.addColorStop(0.6, '#1e293b');
+        legGrad.addColorStop(1, '#0f172a');
+
+        ctx.beginPath();
+        ctx.moveTo(mx - 13, my + 12);
+        ctx.lineTo(mx + 12, my + 10);
+        ctx.lineTo(mx + 4, my + 74);
+        ctx.lineTo(mx - 5, my + 74);
+        ctx.closePath();
+        ctx.fillStyle = legGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(mx - 13, my + 2, 26, 11, [0, 0, 5, 5]);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+
+        const silverGrad = ctx.createLinearGradient(mx - 13, 0, mx + 13, 0);
+        silverGrad.addColorStop(0, '#94a3b8');
+        silverGrad.addColorStop(0.45, '#f8fafc');
+        silverGrad.addColorStop(1, '#64748b');
+        ctx.fillStyle = silverGrad;
+        ctx.fillRect(mx - 13, my - 5, 26, 7);
+
+        ctx.beginPath();
+        ctx.ellipse(mx, my - 6, 13, 4.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(mx, my - 10, 4.5, 2.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+
+        drawStylizedPropeller(ctx, mx, my - 10, 96, t * 26 * (-dir) + (dir > 0 ? 0.9 : 2.3), 1.0);
+        ctx.restore();
+      });
+
+      ctx.save();
+      ctx.translate(0, 38);
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-26, -16, 52, 16);
+
+      ctx.beginPath();
+      ctx.roundRect(-34, -6, 12, 20, 4);
+      ctx.fillStyle = '#334155';
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(22, -4, 9, 16, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      const camGrad = ctx.createLinearGradient(-22, -4, 22, 26);
+      camGrad.addColorStop(0, '#475569');
+      camGrad.addColorStop(0.5, '#1e293b');
+      camGrad.addColorStop(1, '#0f172a');
+
+      ctx.beginPath();
+      ctx.roundRect(-21, -4, 42, 27, 5);
+      ctx.fillStyle = camGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-7, 11, 10.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-7, 11, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#064e3b';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-9, 9, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(10, 4, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(11, 13, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(15, 1, 4, 2.5);
+      ctx.restore();
+
+      const tailGrad = ctx.createLinearGradient(-34, -84, 34, -40);
+      tailGrad.addColorStop(0, '#94a3b8');
+      tailGrad.addColorStop(0.5, '#64748b');
+      tailGrad.addColorStop(1, '#334155');
+
+      ctx.beginPath();
+      ctx.moveTo(-22, -84);
+      ctx.lineTo(22, -84);
+      ctx.lineTo(36, -50);
+      ctx.lineTo(-36, -50);
+      ctx.closePath();
+      ctx.fillStyle = tailGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -83);
+      ctx.lineTo(2.5, -83);
+      ctx.lineTo(3.5, -60);
+      ctx.lineTo(-3.5, -60);
+      ctx.closePath();
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+
+      const bodyGrad = ctx.createLinearGradient(-64, -52, 64, 34);
+      bodyGrad.addColorStop(0, '#334155');
+      bodyGrad.addColorStop(0.32, '#94a3b8');
+      bodyGrad.addColorStop(0.5, '#cbd5e1');
+      bodyGrad.addColorStop(0.68, '#64748b');
+      bodyGrad.addColorStop(1, '#1e293b');
+
+      ctx.beginPath();
+      ctx.moveTo(-36, -52);
+      ctx.lineTo(36, -52);
+      ctx.bezierCurveTo(58, -46, 66, -24, 62, 4);
+      ctx.bezierCurveTo(58, 22, 42, 30, 0, 31);
+      ctx.bezierCurveTo(-42, 30, -58, 22, -62, 4);
+      ctx.bezierCurveTo(-66, -24, -58, -46, -36, -52);
+      ctx.closePath();
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-48, 12);
+      ctx.bezierCurveTo(-36, 29, 36, 29, 48, 12);
+      ctx.bezierCurveTo(32, 22, -32, 22, -48, 12);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      const ledPulse = 0.85 + Math.sin(t * 6) * 0.15;
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.scale(dir, 1);
+
+        const glow = ctx.createRadialGradient(44, -14, 2, 44, -14, 26);
+        glow.addColorStop(0, `rgba(56, 189, 248, ${0.85 * ledPulse})`);
+        glow.addColorStop(0.5, `rgba(2, 132, 199, ${0.42 * ledPulse})`);
+        glow.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(44, -14, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(35, -26);
+        ctx.lineTo(52, -16);
+        ctx.lineTo(50, 3);
+        ctx.lineTo(36, -4);
+        ctx.closePath();
+        ctx.fillStyle = '#0284c7';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(38, -22);
+        ctx.lineTo(49, -14);
+        ctx.lineTo(47, -1);
+        ctx.lineTo(39, -6);
+        ctx.closePath();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fill();
+
+        ctx.restore();
+      });
+
+      const podGrad = ctx.createLinearGradient(-20, -64, 20, -14);
+      podGrad.addColorStop(0, '#64748b');
+      podGrad.addColorStop(0.5, '#334155');
+      podGrad.addColorStop(1, '#1e293b');
+
+      ctx.beginPath();
+      ctx.roundRect(-21, -62, 42, 46, [7, 7, 9, 9]);
+      ctx.fillStyle = podGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-2.2, -14);
+      ctx.lineTo(2.2, -14);
+      ctx.lineTo(1.6, 18);
+      ctx.lineTo(-1.6, 18);
+      ctx.closePath();
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(-17, -44, 34, 22, 5);
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(-13.5, -40.5, 27, 15, 7.5);
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-6.5, -33, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-7.5, -34, 1.3, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(5.5, -33, 6.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      const lensGlow = ctx.createRadialGradient(4.5, -34, 1, 5.5, -33, 6);
+      lensGlow.addColorStop(0, '#cbd5e1');
+      lensGlow.addColorStop(0.5, '#334155');
+      lensGlow.addColorStop(1, '#020617');
+      ctx.fillStyle = lensGlow;
+      ctx.beginPath();
+      ctx.arc(5.5, -33, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(-15, -19, 30, 6, 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function formatScannerTimer(secTotal) {
+      const s = Math.floor(secTotal) % 3600;
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function drawLandDigitalScannerOnGround(ctx, footX, footY, scale, t) {
+      ctx.save();
+      ctx.translate(footX, footY);
+      ctx.scale(scale, scale);
+      ctx.translate(0, -270);
+
+      const legConfigs = [
+        { x1: -44, y1: 175, x2: -98, y2: 268, w1: 16, w2: 11 },
+        { x1: 42,  y1: 175, x2: 96,  y2: 268, w1: 16, w2: 11 },
+        { x1: 2,   y1: 178, x2: 6,   y2: 272, w1: 14, w2: 10 }
+      ];
+      legConfigs.forEach(leg => {
+        const lg = ctx.createLinearGradient(leg.x1, leg.y1, leg.x2, leg.y2);
+        lg.addColorStop(0, '#1e293b');
+        lg.addColorStop(0.5, '#334155');
+        lg.addColorStop(1, '#0f172a');
+        ctx.beginPath();
+        ctx.moveTo(leg.x1 - leg.w1 * 0.5, leg.y1);
+        ctx.lineTo(leg.x1 + leg.w1 * 0.5, leg.y1);
+        ctx.lineTo(leg.x2 + leg.w2 * 0.5, leg.y2);
+        ctx.lineTo(leg.x2 - leg.w2 * 0.5, leg.y2);
+        ctx.closePath();
+        ctx.fillStyle = lg;
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      ctx.ellipse(-6, 174, 68, 16, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(-66, 160, 120, 16, 6);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      const collarGrad = ctx.createLinearGradient(-48, 0, 40, 0);
+      collarGrad.addColorStop(0, '#94a3b8');
+      collarGrad.addColorStop(0.45, '#f8fafc');
+      collarGrad.addColorStop(0.8, '#cbd5e1');
+      collarGrad.addColorStop(1, '#64748b');
+
+      ctx.beginPath();
+      ctx.roundRect(-46, 144, 84, 18, 4);
+      ctx.fillStyle = collarGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-46, 144, 84, 3.5);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(4, 149, 26, 10);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 6.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LASER', 17, 154);
+
+      ctx.beginPath();
+      ctx.roundRect(14, -158, 46, 22, [6, 6, 2, 2]);
+      ctx.fillStyle = '#6b7280';
+      ctx.fill();
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      const lugGrad = ctx.createLinearGradient(-64, -172, -14, -144);
+      lugGrad.addColorStop(0, '#9ca3af');
+      lugGrad.addColorStop(0.5, '#787f8a');
+      lugGrad.addColorStop(1, '#4b5563');
+      ctx.beginPath();
+      ctx.roundRect(-64, -172, 48, 26, [7, 7, 2, 2]);
+      ctx.fillStyle = lugGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      const rightPillarGrad = ctx.createLinearGradient(58, -142, 118, 138);
+      rightPillarGrad.addColorStop(0, '#e5e7eb');
+      rightPillarGrad.addColorStop(0.5, '#cbd5e1');
+      rightPillarGrad.addColorStop(1, '#94a3b8');
+
+      ctx.beginPath();
+      ctx.moveTo(45, -140);
+      ctx.lineTo(96, -132);
+      ctx.bezierCurveTo(114, -128, 120, -112, 120, -90);
+      ctx.lineTo(120, 102);
+      ctx.bezierCurveTo(120, 122, 110, 134, 92, 136);
+      ctx.lineTo(42, 142);
+      ctx.closePath();
+      ctx.fillStyle = rightPillarGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 12; i++) {
+        const sy = -76 + i * 11;
+        ctx.beginPath();
+        ctx.moveTo(106, sy);
+        ctx.lineTo(116, sy - 1);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(92, -55);
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(7, 6);
+      ctx.lineTo(-7, 6);
+      ctx.closePath();
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', 0, 4);
+      ctx.restore();
+
+      const midDarkGrad = ctx.createLinearGradient(8, -144, 86, 144);
+      midDarkGrad.addColorStop(0, '#6b7280');
+      midDarkGrad.addColorStop(0.45, '#4b5563');
+      midDarkGrad.addColorStop(1, '#1f2937');
+
+      ctx.beginPath();
+      ctx.moveTo(4, -145);
+      ctx.lineTo(72, -136);
+      ctx.bezierCurveTo(86, -134, 92, -120, 92, -100);
+      ctx.lineTo(92, 108);
+      ctx.bezierCurveTo(92, 126, 84, 138, 68, 140);
+      ctx.lineTo(4, 145);
+      ctx.closePath();
+      ctx.fillStyle = midDarkGrad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(54, -36, 22, 48, -0.06, 0, Math.PI * 2);
+      ctx.fillStyle = '#05080f';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const lensOffsetY = Math.sin(t * 6.5) * 24;
+      const mirrorGlow = ctx.createRadialGradient(54, -36 + lensOffsetY, 2, 54, -36 + lensOffsetY, 22);
+      mirrorGlow.addColorStop(0, 'rgba(56, 189, 248, 0.9)');
+      mirrorGlow.addColorStop(0.5, 'rgba(34, 211, 238, 0.28)');
+      mirrorGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = mirrorGlow;
+      ctx.beginPath();
+      ctx.arc(54, -36 + lensOffsetY, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.roundRect(42, -98, 14, 24, 4);
+      ctx.fillStyle = '#9ca3af';
+      ctx.fill();
+      ctx.strokeStyle = '#374151';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(38, -22);
+      ctx.lineTo(56, -24);
+      ctx.lineTo(60, 46);
+      ctx.lineTo(36, 42);
+      ctx.closePath();
+      ctx.fillStyle = '#1f2937';
+      ctx.fill();
+
+      const sideBevelGrad = ctx.createLinearGradient(-15, -148, 45, 148);
+      sideBevelGrad.addColorStop(0, '#9ca3af');
+      sideBevelGrad.addColorStop(0.5, '#7c8594');
+      sideBevelGrad.addColorStop(1, '#4b5563');
+
+      ctx.beginPath();
+      ctx.moveTo(-18, -149);
+      ctx.lineTo(26, -143);
+      ctx.bezierCurveTo(44, -140, 50, -124, 50, -104);
+      ctx.lineTo(50, 114);
+      ctx.bezierCurveTo(50, 134, 42, 146, 22, 148);
+      ctx.lineTo(-18, 151);
+      ctx.closePath();
+      ctx.fillStyle = sideBevelGrad;
+      ctx.fill();
+
+      const frontBodyGrad = ctx.createLinearGradient(-128, -148, 16, 148);
+      frontBodyGrad.addColorStop(0, '#f8fafc');
+      frontBodyGrad.addColorStop(0.45, '#e2e8f0');
+      frontBodyGrad.addColorStop(0.85, '#cbd5e1');
+      frontBodyGrad.addColorStop(1, '#94a3b8');
+
+      ctx.beginPath();
+      ctx.moveTo(-106, -148);
+      ctx.lineTo(-14, -151);
+      ctx.bezierCurveTo(6, -151, 14, -136, 14, -114);
+      ctx.lineTo(14, 120);
+      ctx.bezierCurveTo(14, 140, 4, 151, -16, 151);
+      ctx.lineTo(-106, 146);
+      ctx.bezierCurveTo(-124, 145, -130, 130, -130, 110);
+      ctx.lineTo(-130, -114);
+      ctx.bezierCurveTo(-130, -134, -122, -147, -106, -148);
+      ctx.closePath();
+      ctx.fillStyle = frontBodyGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-74, -149);
+      ctx.lineTo(-62, -149);
+      ctx.lineTo(-65, -136);
+      ctx.lineTo(-77, -136);
+      ctx.closePath();
+      ctx.fillStyle = '#64748b';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(22, -82, 13, 0, Math.PI * 2);
+      ctx.fillStyle = '#374151';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(23, -82, 9.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(20, -85, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+      ctx.fill();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.0;
+      for (let i = 0; i < 12; i++) {
+        const vy = -44 + i * 10.5;
+        ctx.beginPath();
+        ctx.moveTo(18, vy);
+        ctx.lineTo(34, vy - 1.5);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.roundRect(-114, -124, 96, 174, 10);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-109, -118, 86, 162, 7);
+      ctx.clip();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-109, -118, 86, 162);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-109, -118, 86, 14);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-52, -113, 6, 4);
+      ctx.fillRect(-43, -113, 6, 4);
+      ctx.beginPath();
+      ctx.arc(-60, -111, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-109, -104, 86, 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Job 001', -66, -96);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      for (let m = 0; m < 3; m++) {
+        ctx.beginPath();
+        ctx.moveTo(-103, -99 + m * 3);
+        ctx.lineTo(-96, -99 + m * 3);
+        ctx.stroke();
+      }
+
+      const timerStr = formatScannerTimer(111.0 + t);
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '500 22px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(timerStr, -66, -68);
+
+      const btnCx = -66;
+      const btnCy = -22;
+      const btnR = 23;
+      const pulseR = btnR + 3 + Math.sin(t * 5) * 2;
+      ctx.beginPath();
+      ctx.arc(btnCx, btnCy, pulseR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(btnCx, btnCy, btnR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4002b';
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(btnCx - 5, btnCy - 8);
+      ctx.lineTo(btnCx + 9, btnCy);
+      ctx.lineTo(btnCx - 5, btnCy + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      const toolY = 17;
+      const toolXs = [-95, -76, -57, -38];
+      toolXs.forEach((tx, idx) => {
+        ctx.beginPath();
+        ctx.arc(tx, toolY, 7.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        if (idx === 0) {
+          ctx.fillRect(tx - 2.5, toolY - 2.5, 2, 2);
+          ctx.fillRect(tx + 0.5, toolY - 2.5, 2, 2);
+          ctx.fillRect(tx - 2.5, toolY + 0.5, 2, 2);
+          ctx.fillRect(tx + 0.5, toolY + 0.5, 2, 2);
+        } else if (idx === 1) {
+          ctx.fillRect(tx - 3.5, toolY - 2, 7, 4.5);
+        } else if (idx === 2) {
+          ctx.fillRect(tx - 2.5, toolY - 2.5, 5, 5);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(tx - 4, toolY + 4);
+          ctx.lineTo(tx + 4, toolY - 4);
+          ctx.stroke();
+        } else {
+          ctx.fillRect(tx - 2, toolY - 3, 1.5, 6);
+          ctx.fillRect(tx + 1, toolY - 3, 1.5, 6);
+        }
+      });
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-109, 31, 86, 13);
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 7.2px sans-serif';
+      ctx.fillText('0 Setups', -66, 37.5);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(-104, 72, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(-104, 72, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(-104, 72, 2.0, 0, Math.PI * 2);
+      ctx.strokeStyle = '#052e16';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.0;
+      for (let g = 0; g < 11; g++) {
+        const gy = 78 + g * 5.2;
+        ctx.beginPath();
+        ctx.moveTo(-88, gy);
+        ctx.lineTo(-28, gy + 1.2);
+        ctx.stroke();
+      }
+
+      const beamAngle = t * 3.8;
+      const beamDir = Math.cos(beamAngle);
+      const beamSpread = 165;
+      const targetX = 54 + beamDir * beamSpread;
+      const targetY = -36 + Math.sin(beamAngle * 1.3) * 85;
+
+      const laserGrad = ctx.createLinearGradient(54, -36, targetX, targetY);
+      laserGrad.addColorStop(0, 'rgba(34, 211, 238, 0.85)');
+      laserGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+      laserGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(54, -36);
+      ctx.lineTo(targetX, targetY - 18);
+      ctx.lineTo(targetX, targetY + 18);
+      ctx.closePath();
+      ctx.fillStyle = laserGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(54, -36);
+      ctx.lineTo(targetX, targetY);
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function updateSvg3dIconsPosition(is3DActive) {
+      if (!customDroneCanvas || !customDroneCtx) return;
+      if (!is3DActive || !webglReady || !camera || !uavGroup) {
+        customDroneCanvas.style.opacity = '0';
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        customDroneCtx.clearRect(0, 0, customDroneCanvas.width, customDroneCanvas.height);
+        return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (customDroneCanvas.width !== Math.floor(w * dpr) || customDroneCanvas.height !== Math.floor(h * dpr)) {
+        customDroneCanvas.width = Math.floor(w * dpr);
+        customDroneCanvas.height = Math.floor(h * dpr);
+      }
+
+      customDroneCtx.save();
+      customDroneCtx.scale(dpr, dpr);
+      customDroneCtx.clearRect(0, 0, w, h);
+
+      let anyVisible = false;
+
+      if (scannerGroup) {
+        const groundFootPos = scannerGroup.position.clone();
+        const projScanner = groundFootPos.clone().project(camera);
+        if (projScanner.z < 1) {
+          const sx = (projScanner.x * 0.5 + 0.5) * w;
+          const sy = (-projScanner.y * 0.5 + 0.5) * h;
+          const sDist = camera.position.distanceTo(groundFootPos);
+          const scannerScale = Math.max(0.12, Math.min(0.44, (Math.min(w, h) * 0.00058) * (8.5 / Math.max(sDist, 2.8)))) * 0.5;
+          drawLandDigitalScannerOnGround(customDroneCtx, sx, sy, scannerScale, globalTime);
+          anyVisible = true;
+        }
+      }
+
+      const camPos = uavGroup.position.clone().add(new THREE.Vector3(0, -0.05, 0));
+      const projC = camPos.clone().project(camera);
+      const cxPt = (projC.x * 0.5 + 0.5) * w;
+      const cyPt = (-projC.y * 0.5 + 0.5) * h;
+      const dist = camera.position.distanceTo(camPos);
+
+      const currentSc = SCENES[currentSceneIdx];
+      const isDroneFocusScene = Boolean(currentSc && currentSc.partKey === 'uav');
+      const baseScale = (isDroneFocusScene
+        ? Math.max(0.55, Math.min(1.25, (Math.min(w, h) * 0.00145) * (8.5 / Math.max(dist, 3.5))))
+        : Math.max(0.32, Math.min(0.85, (Math.min(w, h) * 0.00095) * (8.5 / Math.max(dist, 3.5))))) * 0.5;
+
+      if (projC.z < 1) {
+        drawExactReferenceDroneAt(customDroneCtx, cxPt, cyPt, baseScale, globalTime, true);
+        anyVisible = true;
+      }
+
+      customDroneCanvas.style.opacity = anyVisible ? '1' : '0';
+      customDroneCtx.restore();
+    }
+
+    function updateCalloutScreenPosition() {
+      const scene = SCENES[currentSceneIdx];
+      const is3DActive = Boolean(scene && scene.type === '3d' && webglReady && camera);
+      updateSvg3dIconsPosition(is3DActive);
+      if (!is3DActive || !scene.partKey || scene.partKey === 'uav') {
+        calloutEl.classList.remove('visible');
+        return;
+      }
+      const worldPos = getAnchorWorldPosition(scene.partKey);
+      const projected = worldPos.clone().project(camera);
+      const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+      calloutEl.style.left = `${x.toFixed(1)}px`;
+      calloutEl.style.top = `${y.toFixed(1)}px`;
+      calloutTitleText.textContent = scene.calloutLabel;
+      calloutEl.classList.add('visible');
+    }
+
     // ==================== সিন সুইচিং ও মেইন অ্যানিমেশন লুপ ====================
     function resizeAllCanvases() {
       const w = window.innerWidth;
@@ -1375,10 +2809,28 @@
         logoCanvas.width = Math.floor(w * dpr);
         logoCanvas.height = Math.floor(h * dpr);
       }
+      if (customDroneCanvas) {
+        customDroneCanvas.width = Math.floor(w * dpr);
+        customDroneCanvas.height = Math.floor(h * dpr);
+      }
+      if (renderer && camera) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
     }
 
     window.addEventListener('resize', resizeAllCanvases);
     resizeAllCanvases();
+
+    function clearOverlayCanvas() {
+      if (logoCtx && logoCanvas) {
+        logoCtx.save();
+        logoCtx.setTransform(1, 0, 0, 1, 0, 0);
+        logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
+        logoCtx.restore();
+      }
+    }
 
     function activateScene(idx) {
       currentSceneIdx = idx % SCENES.length;
@@ -1393,7 +2845,11 @@
       if (sc.type === 'profile_intro') {
         resetLogoSceneAudioFlags();
         mapPngScene.style.display = 'none';
+        container.style.display = 'none';
+        droneOrbitHud.style.display = 'none';
         geoSingleCallout.classList.remove('visible');
+        calloutEl.classList.remove('visible');
+        updateSvg3dIconsPosition(false);
         lastGeoCalloutMode = '';
       } else if (sc.type === 'map_geo') {
         playCheckmarkTickSound(1.0);
@@ -1402,13 +2858,27 @@
         smoothFocusLat = null;
         smoothZoomLevel = null;
         mapPngScene.style.display = 'flex';
+        container.style.display = 'none';
+        droneOrbitHud.style.display = 'none';
+        calloutEl.classList.remove('visible');
+        updateSvg3dIconsPosition(false);
+        clearOverlayCanvas();
         setGeoSingleCalloutMode('chandina', true);
+      } else if (sc.type === '3d') {
+        mapPngScene.style.display = 'none';
+        container.style.display = 'block';
+        droneOrbitHud.style.display = 'block';
+        geoSingleCallout.classList.remove('visible');
+        lastGeoCalloutMode = '';
+        clearOverlayCanvas();
+        resetDroneOrbitCamera(sc);
+        playSpeedRulling1Sec(currentSceneIdx);
       }
 
       updateHudTimeText();
     }
 
-    // প্রথম সিন থেকে শুরু হয়ে ১০ সেকেন্ড পর স্বয়ংক্রিয়ভাবে দ্বিতীয় সিনে যাবে
+    // দৃশ্য ১ -> দৃশ্য ২ -> দৃশ্য ৩ (৪টি ধাপ) একটার পর একটা চলবে
     activateScene(0);
 
     function mainAnimateLoop(nowMs) {
@@ -1430,8 +2900,10 @@
       updateHudTimeText();
 
       if (sc.type === 'profile_intro') {
+        updateSvg3dIconsPosition(false);
         drawFirstScene(window.innerWidth, window.innerHeight, sceneTimer);
       } else if (sc.type === 'map_geo' && geoMapCtx && geoMapCanvas) {
+        updateSvg3dIconsPosition(false);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cw = geoMapCanvas.width / dpr;
         const ch = geoMapCanvas.height / dpr;
@@ -1439,6 +2911,28 @@
         geoMapCtx.scale(dpr, dpr);
         drawChandinaGeoMapScene(geoMapCtx, cw, ch, sceneTimer, currentSceneDuration, globalTime, delta);
         geoMapCtx.restore();
+      } else if (sc.type === '3d' && webglReady && renderer && threeScene && camera) {
+        animatePointCloudMovement(globalTime);
+
+        if (uavGroup) {
+          uavGroup.position.x = Math.cos(globalTime * 0.75) * 1.45;
+          uavGroup.position.z = Math.sin(globalTime * 0.75) * 1.45;
+          uavGroup.position.y = 2.25 + Math.sin(globalTime * 2.2) * 0.12;
+        }
+        if (scannerHead) {
+          scannerHead.rotation.y = globalTime * 1.8;
+        }
+        if (isOrbiting && !isOrbitDragging) {
+          orbitAngle += orbitSpeed * delta;
+        }
+        const targetCamX = orbitTargetPos.x + Math.cos(orbitAngle) * orbitRadius;
+        const targetCamZ = orbitTargetPos.z + Math.sin(orbitAngle) * orbitRadius;
+        camera.position.lerp(new THREE.Vector3(targetCamX, orbitHeight, targetCamZ), sc.lerpSpeed || 0.08);
+        desiredTarget.lerp(orbitTargetPos, 0.1);
+        camera.lookAt(desiredTarget);
+
+        renderer.render(threeScene, camera);
+        updateCalloutScreenPosition();
       }
     }
 
