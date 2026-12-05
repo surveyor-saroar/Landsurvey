@@ -260,9 +260,9 @@
     const BADGE_USERNAME = '@ Saroar Alam Saboj';
 
     const ROLE_CARDS_DATA = [
-      { title: 'গ্রাফিক্স ডিজাইন', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.72, sizeScale: 1.0, startSec: LOGO_CARD1_START_SEC },
-      { title: 'ওয়েব ডেভেলপার', iconType: 'web', accent: '#22d3ee', widthFactor: 0.72, sizeScale: 0.75, startSec: LOGO_CARD2_START_SEC },
-      { title: 'ল্যান্ড সার্ভেয়ার', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.72, sizeScale: 0.60, startSec: LOGO_CARD3_START_SEC }
+      { title: 'গ্রাফিক্স ডিজাইন', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.72, sizeScale: 1.0, heightScale: 1.0, centerText: false, startSec: LOGO_CARD1_START_SEC },
+      { title: 'ওয়েব ডেভেলপার', iconType: 'web', accent: '#22d3ee', widthFactor: 0.72, sizeScale: 0.75, heightScale: 1.0, centerText: false, startSec: LOGO_CARD2_START_SEC },
+      { title: 'ল্যান্ড সার্ভেয়ার', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.72, sizeScale: 0.60, heightScale: 1.32, centerText: true, startSec: LOGO_CARD3_START_SEC }
     ];
 
     const logoFallbackCanvas = document.createElement('canvas');
@@ -682,6 +682,7 @@
         centerX, centerY, cardW, cardH,
         title, iconType, accentColor,
         sizeScale = 1.0,
+        centerText = false,
         animT, itemAlpha
       } = opts;
 
@@ -726,9 +727,14 @@
       const fontSize = 12.2;
       logoCtx.font = `700 ${fontSize}px "Hind Siliguri", sans-serif`;
       logoCtx.fillStyle = '#f8fafc';
-      logoCtx.textAlign = 'left';
       logoCtx.textBaseline = 'middle';
-      logoCtx.fillText(title, iconBoxX + iconBoxSize + 8, 0.5);
+      if (centerText) {
+        logoCtx.textAlign = 'center';
+        logoCtx.fillText(title, 0, 0.5);
+      } else {
+        logoCtx.textAlign = 'left';
+        logoCtx.fillText(title, iconBoxX + iconBoxSize + 8, 0.5);
+      }
 
       drawStaticCornerBlueCheckBadge(left + cardW - 3, top + 3);
 
@@ -808,16 +814,19 @@
           cardPopFlags[idx] = true;
           playCheckmarkTickSound(1.0 + idx * 0.1);
         }
+        const effectiveCardH = cardH * (card.heightScale || 1.0);
+        const extraY = (effectiveCardH - cardH) * 0.5;
         drawAnimatedRoleCard({
           centerX: cx,
-          centerY: cardsStartY + idx * cardGap,
+          centerY: cardsStartY + idx * cardGap + extraY,
           cardW: baseCardW * card.widthFactor,
-          cardH,
+          cardH: effectiveCardH,
           title: card.title,
           iconType: card.iconType,
           accentColor: card.accent,
           widthFactor: card.widthFactor,
           sizeScale: card.sizeScale || 1.0,
+          centerText: Boolean(card.centerText),
           animT: cAnimT,
           itemAlpha: 1.0
         });
