@@ -3,25 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>শেষ সিন - Saroar Alam Saboj</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>চান্দিনা স্যাটেলাইট ম্যাপ ও ডিজিটাল ল্যান্ড সার্ভে রিল - Saroar Alam Saboj</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #060d18; font-family: 'Hind Siliguri', sans-serif; color: #f8fafc;
+      background: #050a14; font-family: 'Hind Siliguri', sans-serif; color: #f8fafc;
       user-select: none;
+    }
+    #full-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(circle at 50% 42%, #0e223d 0%, #050a14 100%);
+      pointer-events: none;
+    }
+    #map-png-scene {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 1; overflow: hidden; pointer-events: none;
+    }
+    #map-png-z-stage {
+      position: absolute; inset: 0; width: 100vw; height: 100vh;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+    #geo-google-map-canvas {
+      display: block; width: 100vw; height: 100vh;
     }
     #logo-outro-canvas {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
-      display: block; cursor: pointer;
+      z-index: 2; display: block; cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <div id="full-bg"></div>
+  <div id="map-png-scene">
+    <div id="map-png-z-stage">
+      <canvas id="geo-google-map-canvas"></canvas>
+    </div>
+  </div>
   <canvas id="logo-outro-canvas"></canvas>
 
   <script>
+    // ==================== সিন টাইমিং কনফিগারেশন (মোট ৬টি সিন: সিন ১-৫ + সিন ৬ শেষ সিন) ====================
+    const SCENES = [
+      { id: 1, name: 'map_geo_scene', duration: 21.0, caption: '' },
+      { id: 2, name: 'mouza_trace_scene', duration: 6.0, caption: 'পুরনো সিএস ও বিএস মৌজা ম্যাপ এখন ডিজিটাল প্রযুক্তিতে নির্ভুলভাবে ট্রেসিং' },
+      { id: 3, name: 'drone_3d_scene', duration: 6.5, caption: 'আধুনিক ড্রোন ও থ্রিডি লেজার স্ক্যানিংয়ে কাদুটি মৌজার প্রতিটি দাগের সীমানা নির্ধারণ' },
+      { id: 4, name: 'autocad_area_scene', duration: 6.0, caption: 'অটোক্যাডে নিখুঁত ক্যালকুলেশন — শতাংশ, কাঠা ও বর্গফুটের শতভাগ সঠিক হিসাব' },
+      { id: 5, name: 'farayez_khatian_scene', duration: 6.0, caption: 'ফারায়েজ বণ্টননামা, ই-খতিয়ান ও দাখিলা যাচাইয়ের নির্ভরযোগ্য ডিজিটাল সমাধান' },
+      { id: 6, name: 'logo_outro_scene', duration: 10.0, caption: '' } // শেষ সিন (আপনার দেওয়া কোড হুবহু বহাল)
+    ];
+
+    const TOTAL_DURATION_SEC = SCENES.reduce((acc, s) => acc + s.duration, 0);
+
+    // শেষ সিনের টাইমিং ধ্রুবক (হুবহু বহাল)
     const LOGO_SCENE_DURATION_SEC = 10.0;
     const LOGO_PHOTO_START_SEC = 0.18;
     const LOGO_FB_START_SEC = 0.72;
@@ -30,9 +66,15 @@
     const LOGO_CARD2_START_SEC = 1.95;
     const LOGO_CARD3_START_SEC = 2.25;
 
+    const mapSceneEl = document.getElementById('map-png-scene');
+    const mapZStageEl = document.getElementById('map-png-z-stage');
+    const geoCanvas = document.getElementById('geo-google-map-canvas');
+    const geoCtx = geoCanvas ? geoCanvas.getContext('2d') : null;
+
     const logoCanvas = document.getElementById('logo-outro-canvas');
     const logoCtx = logoCanvas ? logoCanvas.getContext('2d') : null;
 
+    // ==================== অডিও সিস্টেম ====================
     let audioCtx = null;
     let isPaused = false;
     let bgMusicNodes = null;
@@ -155,7 +197,852 @@
       } catch (e) {}
     }
 
-// ==================== ৩. শেষ সিন: ভায়োলেট-টিল গ্রেডিয়েন্ট ফ্লো, ১ ইঞ্চি (96px) আপলিফট ও ছবির মুভমেন্ট ====================
+    function playWhooshSound() {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx || isPaused) return;
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.65);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(980, now + 0.32);
+        filter.frequency.exponentialRampToValueAtTime(280, now + 0.65);
+        filter.Q.value = 2.4;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+        noise.stop(now + 0.66);
+      } catch (e) {}
+    }
+
+    // ==================== ইউটিলিটি ম্যাথ ====================
+    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerpL = (a, b, t) => a + (b - a) * t;
+    const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBackL = (t) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      const x = clampL(t, 0, 1);
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    // ==================== সিন ১: চান্দিনা স্যাটেলাইট ম্যাপ (map_geo_scene — 21.0s) ====================
+    // ভৌগোলিক স্থানাঙ্ক: চান্দিনা উপজেলা ও কাদুটি (CX48+C4X)
+    const CHANDINA_COORD = { lat: 23.4865, lon: 91.0055 };
+    const KADUTI_COORD = { lat: 23.4561, lon: 90.9653 };
+
+    // চান্দিনা উপজেলার ড্যাশড বাউন্ডারি পলিগন (বাস্তবসম্মত জিও-পলিগন)
+    const CHANDINA_BOUNDARY_COORDS = [
+      { lat: 23.545, lon: 90.955 },
+      { lat: 23.552, lon: 90.995 },
+      { lat: 23.538, lon: 91.045 },
+      { lat: 23.505, lon: 91.068 },
+      { lat: 23.472, lon: 91.062 },
+      { lat: 23.438, lon: 91.042 },
+      { lat: 23.418, lon: 91.008 },
+      { lat: 23.422, lon: 90.968 },
+      { lat: 23.442, lon: 90.938 },
+      { lat: 23.478, lon: 90.932 },
+      { lat: 23.515, lon: 90.942 }
+    ];
+
+    // ১৬০টি রঙিন পিক্সেল পার্টিকেল (2.3px × 2.3px, সায়ান, মিন্ট, পিচ ও ভায়োলেট)
+    const PARTICLE_COLORS = ['#22d3ee', '#5ce5be', '#f7af72', '#8b2cf5'];
+    const OVERLAY_PARTICLES = Array.from({ length: 160 }, (_, idx) => ({
+      nx: ((idx * 73.19) % 100) / 100,
+      ny: ((idx * 41.87) % 100) / 100,
+      vx: (((idx * 19) % 11) - 5) * 0.0045,
+      vy: (((idx * 23) % 11) - 5) * 0.0045,
+      phase: idx * 0.37,
+      color: PARTICLE_COLORS[idx % PARTICLE_COLORS.length]
+    }));
+
+    // স্যাটেলাইট টাইল ক্যাশ ও হুইল জুম ডেল্টা (-0.85 থেকে +1.6)
+    const tileCache = new Map();
+    let userZoomDelta = 0.0;
+    let mapWhooshPlayed = false;
+
+    window.addEventListener('wheel', (e) => {
+      const delta = e.deltaY > 0 ? -0.14 : 0.14;
+      userZoomDelta = clampL(userZoomDelta + delta, -0.85, 1.6);
+    }, { passive: true });
+
+    function latLonToTileFloat(lat, lon, zoom) {
+      const n = Math.pow(2, zoom);
+      const x = ((lon + 180) / 360) * n;
+      const latRad = (lat * Math.PI) / 180;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { x, y };
+    }
+
+    function getSatelliteTileImage(z, x, y) {
+      const maxTile = Math.pow(2, z);
+      const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+      if (y < 0 || y >= maxTile) return null;
+      const key = `${z}/${wrappedX}/${y}`;
+      if (tileCache.has(key)) return tileCache.get(key);
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      // Esri World Imagery Satellite Tiles (256px base span)
+      img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
+      const record = { img, loaded: false, error: false };
+      img.onload = () => { record.loaded = true; };
+      img.onerror = () => { record.error = true; };
+      tileCache.set(key, record);
+      return record;
+    }
+
+    // গ্রিড-পার্টিকেল ওভারলে (#logo-outro-canvas এ 10x10 সায়ান গ্রিড ও ১৬০টি পিক্সেল পার্টিকেল)
+    function drawGridAndParticlesOverlay(vpW, vpH, tNow) {
+      logoCtx.save();
+      // 10 × 10 সেলের হালকা সায়ান গ্রিড (rgba(34, 211, 238, 0.14), 1px)
+      const cols = 10;
+      const rows = 10;
+      const cellW = vpW / cols;
+      const cellH = vpH / rows;
+
+      logoCtx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
+      logoCtx.lineWidth = 1;
+      logoCtx.beginPath();
+      for (let c = 1; c < cols; c++) {
+        const x = Math.round(c * cellW) + 0.5;
+        logoCtx.moveTo(x, 0);
+        logoCtx.lineTo(x, vpH);
+      }
+      for (let r = 1; r < rows; r++) {
+        const y = Math.round(r * cellH) + 0.5;
+        logoCtx.moveTo(0, y);
+        logoCtx.lineTo(vpW, y);
+      }
+      logoCtx.stroke();
+
+      // ১৬০টি চলমান রঙিন পিক্সেল পার্টিকেল (2.3px × 2.3px)
+      OVERLAY_PARTICLES.forEach((pt) => {
+        const px = (((pt.nx + pt.vx * tNow) % 1) + 1) % 1 * vpW;
+        const py = (((pt.ny + pt.vy * tNow) % 1) + 1) % 1 * vpH;
+        const alpha = 0.45 + 0.45 * Math.sin(tNow * 2.2 + pt.phase);
+        logoCtx.globalAlpha = clampL(alpha, 0.2, 0.92);
+        logoCtx.fillStyle = pt.color;
+        logoCtx.fillRect(px, py, 2.3, 2.3);
+      });
+      logoCtx.restore();
+    }
+
+    function drawMapGeoScene(vpW, vpH, tNow) {
+      if (!geoCtx || !geoCanvas || !logoCtx) return;
+
+      // টাইমলাইন হিসাব (0.0s – 21.0s)
+      let baseZoom = 12.2;
+      let focusFactor = 0.0; // 0 = চান্দিনা, 1 = কাদুটি
+      let stageScale = 1.0;
+
+      if (tNow < 3.5) {
+        // 0.0s – 3.5s: প্রাথমিক স্টেবিলিটি ও হালকা জুম (zoom ~12.2, scale 0.99 – 1.015)
+        const p = tNow / 3.5;
+        baseZoom = 12.2;
+        focusFactor = 0.0;
+        stageScale = lerpL(0.99, 1.015, easeInOutCubic(p));
+      } else if (tNow < 5.0) {
+        // 3.5s – 5.0s: গ্রো / প্রি-ট্র্যাক জুম (zoom 12.2 -> 12.85, scale 1.015 -> 1.04)
+        const p = easeInOutCubic((tNow - 3.5) / 1.5);
+        baseZoom = lerpL(12.2, 12.85, p);
+        focusFactor = 0.0;
+        stageScale = lerpL(1.015, 1.04, p);
+      } else if (tNow < 8.0) {
+        // 5.0s – 8.0s: কাদুটির দিকে ট্র্যাকিং ও জুম-ইন (zoom 12.85 -> 16.0)
+        if (!mapWhooshPlayed && tNow >= 5.05) {
+          mapWhooshPlayed = true;
+          playWhooshSound();
+        }
+        const p = easeInOutCubic((tNow - 5.0) / 3.0);
+        baseZoom = lerpL(12.85, 16.0, p);
+        focusFactor = p;
+        stageScale = lerpL(1.04, 1.07, p);
+      } else if (tNow < 13.0) {
+        // 8.0s – 13.0s: কাদুটি ফোকাস ও কলআউট সুইচ (zoom 16.0 স্থির)
+        baseZoom = 16.0;
+        focusFactor = 1.0;
+        stageScale = 1.07 - Math.sin(((tNow - 8.0) / 5.0) * Math.PI) * 0.015;
+      } else if (tNow < 16.0) {
+        // 13.0s – 16.0s: প্রথম আনজুম (zoom 16.0 -> 14.3, ফোকাস আংশিকভাবে 45% চান্দিনার দিকে ফিরে আসে -> focusFactor 1.0 -> 0.55)
+        const p = easeInOutCubic((tNow - 13.0) / 3.0);
+        baseZoom = lerpL(16.0, 14.3, p);
+        focusFactor = lerpL(1.0, 0.55, p);
+        stageScale = lerpL(1.07, 1.03, p);
+      } else {
+        // 16.0s – 21.0s: দ্বিতীয় আনজুম ও সমাপ্তি (মূল ধাপ 16.0s – 17.4s: zoom 14.3 -> 12.4, ফোকাস চান্দিনার দিকে)
+        const pMain = easeInOutCubic(clampL((tNow - 16.0) / 1.4, 0, 1));
+        baseZoom = lerpL(14.3, 12.4, pMain);
+        focusFactor = lerpL(0.55, 0.0, pMain);
+        stageScale = lerpL(1.03, 0.995, clampL((tNow - 16.0) / 5.0, 0, 1));
+      }
+
+      const effectiveZoom = clampL(baseZoom + userZoomDelta, 10.5, 18.0);
+      // rotZ অনুযায়ী হালকা দোদুল্যমান ঘূর্ণন (±5° থেকে ±7.5° রেঞ্জ)
+      const rotZ = Math.sin(tNow * 0.42) * 6.2;
+
+      if (mapZStageEl) {
+        mapZStageEl.style.transform = `scale(${stageScale.toFixed(4)}) rotate(${rotZ.toFixed(3)}deg)`;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      geoCtx.save();
+      geoCtx.scale(dpr, dpr);
+      geoCtx.clearRect(0, 0, vpW, vpH);
+
+      // টাইল লোড না হলে ফলব্যাক #07111d ও #0f2035 গাঢ় নীল ব্যাকগ্রাউন্ড
+      const fallbackGrad = geoCtx.createLinearGradient(0, 0, vpW, vpH);
+      fallbackGrad.addColorStop(0, '#07111d');
+      fallbackGrad.addColorStop(1, '#0f2035');
+      geoCtx.fillStyle = fallbackGrad;
+      geoCtx.fillRect(0, 0, vpW, vpH);
+
+      // ফোকাস ল্যাট/লন ইন্টারপোলেশন
+      const centerLat = lerpL(CHANDINA_COORD.lat, KADUTI_COORD.lat, focusFactor);
+      const centerLon = lerpL(CHANDINA_COORD.lon, KADUTI_COORD.lon, focusFactor);
+
+      const tileZoom = Math.floor(effectiveZoom);
+      const zoomScale = Math.pow(2, effectiveZoom - tileZoom);
+      const tileSize = 256 * zoomScale;
+
+      const centerTile = latLonToTileFloat(centerLat, centerLon, tileZoom);
+      const halfCols = Math.ceil((vpW * 0.75) / tileSize) + 1;
+      const halfRows = Math.ceil((vpH * 0.75) / tileSize) + 1;
+
+      const baseTx = Math.floor(centerTile.x);
+      const baseTy = Math.floor(centerTile.y);
+      const offsetX = (centerTile.x - baseTx) * tileSize;
+      const offsetY = (centerTile.y - baseTy) * tileSize;
+
+      for (let dx = -halfCols; dx <= halfCols; dx++) {
+        for (let dy = -halfRows; dy <= halfRows; dy++) {
+          const tx = baseTx + dx;
+          const ty = baseTy + dy;
+          const drawX = vpW * 0.5 - offsetX + dx * tileSize;
+          const drawY = vpH * 0.5 - offsetY + dy * tileSize;
+
+          const tileRec = getSatelliteTileImage(tileZoom, tx, ty);
+          if (tileRec && tileRec.loaded && !tileRec.error) {
+            geoCtx.drawImage(tileRec.img, drawX, drawY, tileSize + 0.6, tileSize + 0.6);
+          } else {
+            // টাইল লোড না হওয়া পর্যন্ত গাঢ় নীল গ্রিড টাইল টেক্সচার
+            geoCtx.fillStyle = (tx + ty) % 2 === 0 ? '#07111d' : '#0f2035';
+            geoCtx.fillRect(drawX, drawY, tileSize, tileSize);
+            geoCtx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+            geoCtx.lineWidth = 1;
+            geoCtx.strokeRect(drawX, drawY, tileSize, tileSize);
+          }
+        }
+      }
+
+      // স্যাটেলাইট ম্যাপের ওপর হালকা সিনেম্যাটিক ভিনিয়েট টিন্ট
+      const mapTint = geoCtx.createRadialGradient(vpW * 0.5, vpH * 0.5, vpW * 0.18, vpW * 0.5, vpH * 0.5, Math.max(vpW, vpH) * 0.75);
+      mapTint.addColorStop(0, 'rgba(5, 10, 20, 0.12)');
+      mapTint.addColorStop(1, 'rgba(5, 10, 20, 0.52)');
+      geoCtx.fillStyle = mapTint;
+      geoCtx.fillRect(0, 0, vpW, vpH);
+
+      // ল্যাট/লন থেকে স্ক্রিন পিক্সেলে রূপান্তর হেল্পার
+      const geoToScreen = (lat, lon) => {
+        const tf = latLonToTileFloat(lat, lon, tileZoom);
+        return {
+          x: vpW * 0.5 + (tf.x - centerTile.x) * tileSize,
+          y: vpH * 0.5 + (tf.y - centerTile.y) * tileSize
+        };
+      };
+
+      // ১) বাউন্ডারি বর্ডার (চান্দিনা উপজেলা পলিগন)
+      geoCtx.save();
+      geoCtx.beginPath();
+      CHANDINA_BOUNDARY_COORDS.forEach((pt, idx) => {
+        const sp = geoToScreen(pt.lat, pt.lon);
+        if (idx === 0) geoCtx.moveTo(sp.x, sp.y);
+        else geoCtx.lineTo(sp.x, sp.y);
+      });
+      geoCtx.closePath();
+      geoCtx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+      geoCtx.fill();
+
+      geoCtx.lineWidth = 0.52;
+      geoCtx.setLineDash([5, 3.5]);
+      geoCtx.lineDashOffset = -(tNow * 32) % 8.5;
+      geoCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      geoCtx.stroke();
+      geoCtx.restore();
+
+      const chandinaPt = geoToScreen(CHANDINA_COORD.lat, CHANDINA_COORD.lon);
+      const kadutiPt = geoToScreen(KADUTI_COORD.lat, KADUTI_COORD.lon);
+
+      // চান্দিনা কেন্দ্র পয়েন্ট
+      geoCtx.save();
+      geoCtx.beginPath();
+      geoCtx.arc(chandinaPt.x, chandinaPt.y, 4.5, 0, Math.PI * 2);
+      geoCtx.fillStyle = '#38bdf8';
+      geoCtx.fill();
+      geoCtx.lineWidth = 1.5;
+      geoCtx.strokeStyle = '#ffffff';
+      geoCtx.stroke();
+      geoCtx.restore();
+
+      // ২) ট্র্যাকিং লাইন (চান্দিনা থেকে কাদুটি সংযোগ রেখা: 5.0s থেকে 8.0s পর্যন্ত অগ্রসর হয়)
+      const trimProgress = tNow < 5.0 ? 0.0 : clampL((tNow - 5.0) / 3.0, 0, 1);
+      if (trimProgress > 0.005) {
+        const headX = lerpL(chandinaPt.x, kadutiPt.x, trimProgress);
+        const headY = lerpL(chandinaPt.y, kadutiPt.y, trimProgress);
+
+        geoCtx.save();
+        geoCtx.beginPath();
+        geoCtx.moveTo(chandinaPt.x, chandinaPt.y);
+        geoCtx.lineTo(headX, headY);
+        geoCtx.lineWidth = 1.6;
+        geoCtx.setLineDash([7, 5]);
+        geoCtx.lineDashOffset = -(tNow * 44) % 12;
+        geoCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        geoCtx.stroke();
+        geoCtx.setLineDash([]);
+
+        // লাইনের সামনের মাথায় 4.0px ব্যাসার্ধের সাদা বৃত্তাকার পয়েন্ট
+        geoCtx.beginPath();
+        geoCtx.arc(headX, headY, 4.0, 0, Math.PI * 2);
+        geoCtx.fillStyle = '#ffffff';
+        geoCtx.fill();
+        geoCtx.restore();
+      }
+
+      // ৩) লকড কাদুটি পয়েন্ট থেকে ওয়েব ঢেউ (পুরো সময়জুড়ে সক্রিয়)
+      geoCtx.save();
+      for (let wIdx = 0; wIdx < 3; wIdx++) {
+        const wavePhase = ((tNow * 0.75 + wIdx * 0.33) % 1);
+        const waveR = 5 + wavePhase * 34;
+        const waveAlpha = (1 - wavePhase) * 0.75;
+        geoCtx.beginPath();
+        geoCtx.arc(kadutiPt.x, kadutiPt.y, waveR, 0, Math.PI * 2);
+        geoCtx.strokeStyle = `rgba(34, 211, 238, ${waveAlpha.toFixed(3)})`;
+        geoCtx.lineWidth = 1.6;
+        geoCtx.stroke();
+      }
+
+      // কাদুটি লকড কোর ডট
+      geoCtx.beginPath();
+      geoCtx.arc(kadutiPt.x, kadutiPt.y, 5.2, 0, Math.PI * 2);
+      geoCtx.fillStyle = '#22d3ee';
+      geoCtx.fill();
+      geoCtx.lineWidth = 1.8;
+      geoCtx.strokeStyle = '#ffffff';
+      geoCtx.stroke();
+      geoCtx.restore();
+
+      geoCtx.restore();
+
+      // ৪) ওভারলে ক্যানভাসে (#logo-outro-canvas) গ্রিড-পার্টিকেল এবং কলআউট ব্যাজ সুইচ
+      logoCtx.save();
+      logoCtx.scale(dpr, dpr);
+      logoCtx.clearRect(0, 0, vpW, vpH);
+
+      drawGridAndParticlesOverlay(vpW, vpH, tNow);
+
+      // কলআউট সুইচ: 0.0s – 8.0s "চান্দিনা উপজেলা", 8.0s – 21.0s "CX48+C4X, কাদুটি"
+      const isKadutiCallout = tNow >= 8.0;
+      const calloutText = isKadutiCallout ? 'CX48+C4X, কাদুটি' : 'চান্দিনা উপজেলা';
+      const calloutSub = isKadutiCallout ? '23.4561° N, 90.9653° E • লকড লোকেশন' : 'কুমিল্লা, বাংলাদেশ • স্যাটেলাইট ভিউ';
+      const anchorPt = isKadutiCallout ? kadutiPt : chandinaPt;
+
+      // স্ক্রিনের ভেতরে কলআউট নিরাপদে রাখা
+      const boxW = 216;
+      const boxH = 50;
+      const calloutX = clampL(anchorPt.x + 18, 16, vpW - boxW - 16);
+      const calloutY = clampL(anchorPt.y - 62, 20, vpH - boxH - 20);
+
+      // অ্যাঙ্কর থেকে কলআউট সংযোগ পিন লাইন
+      logoCtx.beginPath();
+      logoCtx.moveTo(anchorPt.x, anchorPt.y);
+      logoCtx.lineTo(calloutX + 12, calloutY + boxH);
+      logoCtx.strokeStyle = isKadutiCallout ? 'rgba(34, 211, 238, 0.85)' : 'rgba(255, 255, 255, 0.75)';
+      logoCtx.lineWidth = 1.2;
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.roundRect(calloutX, calloutY, boxW, boxH, 10);
+      logoCtx.fillStyle = 'rgba(7, 17, 29, 0.88)';
+      logoCtx.fill();
+      logoCtx.lineWidth = 1.3;
+      logoCtx.strokeStyle = isKadutiCallout ? '#22d3ee' : 'rgba(255, 255, 255, 0.55)';
+      logoCtx.stroke();
+
+      logoCtx.font = '700 14px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = isKadutiCallout ? '#5ce5be' : '#ffffff';
+      logoCtx.textAlign = 'left';
+      logoCtx.textBaseline = 'middle';
+      logoCtx.fillText(calloutText, calloutX + 12, calloutY + 18);
+
+      logoCtx.font = '500 11px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#cbd5e1';
+      logoCtx.fillText(calloutSub, calloutX + 12, calloutY + 36);
+
+      logoCtx.restore();
+    }
+
+    // ==================== সিন ২ – ৫: কমন স্টেজ ও ক্যাপশন বার ====================
+    function getStageRect(vpW, vpH) {
+      const stageH = vpH * 0.92;
+      const stageW = Math.min(vpW * 0.92, stageH * (9 / 16));
+      const stageX = (vpW - stageW) * 0.5;
+      const stageY = (vpH - stageH) * 0.5;
+      return { x: stageX, y: stageY, w: stageW, h: stageH };
+    }
+
+    function drawMidSceneFrame(stage, sceneNum, totalScenes) {
+      logoCtx.save();
+      logoCtx.beginPath();
+      logoCtx.roundRect(stage.x, stage.y, stage.w, stage.h, 20);
+      const sGrad = logoCtx.createLinearGradient(stage.x, stage.y, stage.x, stage.y + stage.h);
+      sGrad.addColorStop(0, 'rgba(11, 21, 40, 0.92)');
+      sGrad.addColorStop(0.5, 'rgba(15, 31, 58, 0.92)');
+      sGrad.addColorStop(1, 'rgba(8, 16, 30, 0.95)');
+      logoCtx.fillStyle = sGrad;
+      logoCtx.fill();
+      logoCtx.lineWidth = 1.4;
+      logoCtx.strokeStyle = 'rgba(34, 211, 238, 0.32)';
+      logoCtx.stroke();
+
+      const padX = 16;
+      const barY = stage.y + 14;
+      const gap = 5;
+      const barW = (stage.w - padX * 2 - gap * (totalScenes - 1)) / totalScenes;
+      for (let i = 0; i < totalScenes; i++) {
+        const bx = stage.x + padX + i * (barW + gap);
+        logoCtx.beginPath();
+        logoCtx.roundRect(bx, barY, barW, 3.2, 2);
+        logoCtx.fillStyle = i < sceneNum ? '#22d3ee' : 'rgba(255,255,255,0.2)';
+        logoCtx.fill();
+      }
+
+      logoCtx.font = '700 11px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#94a3b8';
+      logoCtx.textAlign = 'left';
+      logoCtx.fillText(`SCENE 0${sceneNum} / 0${totalScenes}`, stage.x + padX, barY + 18);
+
+      logoCtx.textAlign = 'right';
+      logoCtx.fillStyle = '#5ce5be';
+      logoCtx.fillText('CX48+C4X • কাদুটি, চান্দিনা', stage.x + stage.w - padX, barY + 18);
+      logoCtx.restore();
+    }
+
+    function drawKaraokeCaptionBar(stage, text, progress) {
+      if (!text) return;
+      logoCtx.save();
+      const boxW = stage.w * 0.90;
+      const boxH = 66;
+      const boxX = stage.x + (stage.w - boxW) * 0.5;
+      const boxY = stage.y + stage.h - boxH - 18;
+
+      logoCtx.beginPath();
+      logoCtx.roundRect(boxX, boxY, boxW, boxH, 14);
+      logoCtx.fillStyle = 'rgba(4, 9, 20, 0.88)';
+      logoCtx.fill();
+      logoCtx.lineWidth = 1.2;
+      logoCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      logoCtx.stroke();
+
+      const words = text.split(' ');
+      const activeIdx = Math.min(words.length - 1, Math.floor(progress * words.length * 1.15));
+
+      logoCtx.font = '700 14.5px "Hind Siliguri", sans-serif';
+      logoCtx.textBaseline = 'middle';
+
+      const mid = Math.ceil(words.length / 2);
+      const line1 = words.slice(0, mid);
+      const line2 = words.slice(mid);
+
+      const renderLine = (lineWords, startWordIdx, lineY) => {
+        const fullStr = lineWords.join(' ');
+        const totalW = logoCtx.measureText(fullStr).width;
+        let curX = stage.x + stage.w * 0.5 - totalW * 0.5;
+
+        lineWords.forEach((w, idx) => {
+          const globalWordIdx = startWordIdx + idx;
+          const wordStr = w + (idx < lineWords.length - 1 ? ' ' : '');
+          const wWidth = logoCtx.measureText(wordStr).width;
+
+          if (globalWordIdx === activeIdx) {
+            logoCtx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+            logoCtx.beginPath();
+            logoCtx.roundRect(curX - 3, lineY - 11, wWidth + 4, 22, 5);
+            logoCtx.fill();
+            logoCtx.fillStyle = '#facc15';
+          } else if (globalWordIdx < activeIdx) {
+            logoCtx.fillStyle = '#fef08a';
+          } else {
+            logoCtx.fillStyle = '#f1f5f9';
+          }
+          logoCtx.textAlign = 'left';
+          logoCtx.fillText(wordStr, curX, lineY);
+          curX += wWidth;
+        });
+      };
+
+      renderLine(line1, 0, boxY + 22);
+      if (line2.length > 0) renderLine(line2, mid, boxY + 45);
+      logoCtx.restore();
+    }
+
+    // সিন ২: সিএস ও বিএস মৌজা ম্যাপ ওভারল্যাপ ট্রেসিং
+    function drawScene2Mouza(stage, t, dur) {
+      const p = clampL(t / dur);
+      const cx = stage.x + stage.w * 0.5;
+      const cy = stage.y + stage.h * 0.43;
+      const mapW = stage.w * 0.82;
+      const mapH = stage.h * 0.44;
+      const left = cx - mapW * 0.5;
+      const top = cy - mapH * 0.5;
+
+      logoCtx.save();
+      logoCtx.beginPath();
+      logoCtx.roundRect(left, top, mapW, mapH, 14);
+      logoCtx.fillStyle = '#1e1b18';
+      logoCtx.fill();
+      logoCtx.strokeStyle = '#d97706';
+      logoCtx.lineWidth = 1.5;
+      logoCtx.stroke();
+
+      const plots = [
+        [[0.12, 0.18], [0.48, 0.15], [0.45, 0.52], [0.15, 0.48]],
+        [[0.48, 0.15], [0.88, 0.20], [0.84, 0.55], [0.45, 0.52]],
+        [[0.15, 0.48], [0.45, 0.52], [0.42, 0.86], [0.10, 0.82]],
+        [[0.45, 0.52], [0.84, 0.55], [0.86, 0.88], [0.42, 0.86]]
+      ];
+
+      plots.forEach((poly, i) => {
+        logoCtx.beginPath();
+        poly.forEach(([nx, ny], k) => {
+          const px = left + nx * mapW;
+          const py = top + ny * mapH;
+          if (k === 0) logoCtx.moveTo(px, py);
+          else logoCtx.lineTo(px, py);
+        });
+        logoCtx.closePath();
+        logoCtx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        logoCtx.lineWidth = 1.5;
+        logoCtx.stroke();
+
+        const avgX = left + (poly.reduce((a, b) => a + b[0], 0) / 4) * mapW;
+        const avgY = top + (poly.reduce((a, b) => a + b[1], 0) / 4) * mapH;
+        logoCtx.font = '600 12px "Hind Siliguri", sans-serif';
+        logoCtx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+        logoCtx.textAlign = 'center';
+        logoCtx.fillText(`দাগ ${120 + i}`, avgX, avgY);
+      });
+
+      const scanX = left + easeInOutCubic(clampL(p * 1.25)) * mapW;
+      logoCtx.save();
+      logoCtx.beginPath();
+      logoCtx.rect(left, top, scanX - left, mapH);
+      logoCtx.clip();
+
+      logoCtx.fillStyle = '#051324';
+      logoCtx.fillRect(left, top, mapW, mapH);
+
+      plots.forEach((poly, i) => {
+        logoCtx.beginPath();
+        poly.forEach(([nx, ny], k) => {
+          const px = left + nx * mapW;
+          const py = top + ny * mapH;
+          if (k === 0) logoCtx.moveTo(px, py);
+          else logoCtx.lineTo(px, py);
+        });
+        logoCtx.closePath();
+        logoCtx.fillStyle = i === 1 ? 'rgba(34, 211, 238, 0.16)' : 'rgba(92, 229, 190, 0.08)';
+        logoCtx.fill();
+        logoCtx.strokeStyle = '#22d3ee';
+        logoCtx.lineWidth = 2.2;
+        logoCtx.stroke();
+
+        const avgX = left + (poly.reduce((a, b) => a + b[0], 0) / 4) * mapW;
+        const avgY = top + (poly.reduce((a, b) => a + b[1], 0) / 4) * mapH;
+        logoCtx.font = '700 13px "Hind Siliguri", sans-serif';
+        logoCtx.fillStyle = '#5ce5be';
+        logoCtx.textAlign = 'center';
+        logoCtx.fillText(`BS-${120 + i}`, avgX, avgY);
+      });
+      logoCtx.restore();
+
+      if (scanX < left + mapW) {
+        logoCtx.beginPath();
+        logoCtx.moveTo(scanX, top);
+        logoCtx.lineTo(scanX, top + mapH);
+        logoCtx.strokeStyle = '#38bdf8';
+        logoCtx.lineWidth = 3;
+        logoCtx.stroke();
+      }
+
+      logoCtx.font = '700 13.5px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#facc15';
+      logoCtx.textAlign = 'center';
+      logoCtx.fillText('CS / RS ম্যাপ  ➔  ডিজিটাল BS ভেক্টর ট্রেসিং', cx, top - 14);
+      logoCtx.restore();
+    }
+
+    // সিন ৩: থ্রিডি আইসোমেট্রিক ড্রোন ও লেজার স্ক্যানিং (কাদুটি মৌজা)
+    function drawScene3Drone(stage, t, dur) {
+      const cx = stage.x + stage.w * 0.5;
+      const cy = stage.y + stage.h * 0.46;
+
+      logoCtx.save();
+      const isoW = stage.w * 0.42;
+      const isoH = isoW * 0.52;
+
+      const toIso = (gx, gy) => ({
+        x: cx + (gx - gy) * isoW,
+        y: cy + 35 + (gx + gy) * isoH
+      });
+
+      const gridPlots = [
+        { gx: -0.9, gy: -0.9, w: 0.85, h: 0.85, label: '১২০', highlight: false },
+        { gx: 0.05, gy: -0.9, w: 0.85, h: 0.85, label: '১২১', highlight: true },
+        { gx: -0.9, gy: 0.05, w: 0.85, h: 0.85, label: '১২২', highlight: false },
+        { gx: 0.05, gy: 0.05, w: 0.85, h: 0.85, label: '১২৩', highlight: false }
+      ];
+
+      gridPlots.forEach((pl) => {
+        const p1 = toIso(pl.gx, pl.gy);
+        const p2 = toIso(pl.gx + pl.w, pl.gy);
+        const p3 = toIso(pl.gx + pl.w, pl.gy + pl.h);
+        const p4 = toIso(pl.gx, pl.gy + pl.h);
+
+        logoCtx.beginPath();
+        logoCtx.moveTo(p1.x, p1.y);
+        logoCtx.lineTo(p2.x, p2.y);
+        logoCtx.lineTo(p3.x, p3.y);
+        logoCtx.lineTo(p4.x, p4.y);
+        logoCtx.closePath();
+
+        logoCtx.fillStyle = pl.highlight ? 'rgba(92, 229, 190, 0.28)' : 'rgba(14, 116, 144, 0.22)';
+        logoCtx.fill();
+        logoCtx.strokeStyle = pl.highlight ? '#5ce5be' : '#38bdf8';
+        logoCtx.lineWidth = pl.highlight ? 2.2 : 1.4;
+        logoCtx.stroke();
+
+        const centerP = toIso(pl.gx + pl.w * 0.5, pl.gy + pl.h * 0.5);
+        logoCtx.font = '700 12px "Hind Siliguri", sans-serif';
+        logoCtx.fillStyle = pl.highlight ? '#fef08a' : '#e2e8f0';
+        logoCtx.textAlign = 'center';
+        logoCtx.fillText(`দাগ ${pl.label}`, centerP.x, centerP.y + 4);
+      });
+
+      logoCtx.font = '700 13.5px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#5ce5be';
+      logoCtx.textAlign = 'center';
+      logoCtx.fillText('মৌজা: কাদুটি, চান্দিনা, কুমিল্লা', cx, cy + 135);
+
+      const droneX = cx + Math.sin(t * 1.8) * (stage.w * 0.22);
+      const droneY = cy - 95 + Math.cos(t * 2.4) * 8;
+      const targetP = toIso(0.45 + Math.sin(t * 1.8) * 0.3, -0.45);
+
+      const beamGrad = logoCtx.createLinearGradient(droneX, droneY + 10, targetP.x, targetP.y);
+      beamGrad.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+      beamGrad.addColorStop(1, 'rgba(92, 229, 190, 0.05)');
+      logoCtx.beginPath();
+      logoCtx.moveTo(droneX, droneY + 10);
+      logoCtx.lineTo(targetP.x - 32, targetP.y + 10);
+      logoCtx.lineTo(targetP.x + 32, targetP.y - 10);
+      logoCtx.closePath();
+      logoCtx.fillStyle = beamGrad;
+      logoCtx.fill();
+
+      logoCtx.save();
+      logoCtx.translate(droneX, droneY);
+      logoCtx.strokeStyle = '#94a3b8';
+      logoCtx.lineWidth = 2.5;
+      logoCtx.beginPath();
+      logoCtx.moveTo(-24, -6); logoCtx.lineTo(24, 6);
+      logoCtx.moveTo(-24, 6); logoCtx.lineTo(24, -6);
+      logoCtx.stroke();
+
+      const bladeW = 12 + Math.sin(t * 35) * 6;
+      [[-24, -6], [24, 6], [-24, 6], [24, -6]].forEach(([rx, ry]) => {
+        logoCtx.beginPath();
+        logoCtx.ellipse(rx, ry - 3, bladeW, 2.2, 0, 0, Math.PI * 2);
+        logoCtx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+        logoCtx.fill();
+      });
+
+      logoCtx.fillStyle = '#1e293b';
+      logoCtx.beginPath();
+      logoCtx.roundRect(-10, -5, 20, 12, 4);
+      logoCtx.fill();
+      logoCtx.fillStyle = Math.sin(t * 10) > 0 ? '#ef4444' : '#38bdf8';
+      logoCtx.beginPath();
+      logoCtx.arc(0, 8, 3.2, 0, Math.PI * 2);
+      logoCtx.fill();
+      logoCtx.restore();
+      logoCtx.restore();
+    }
+
+    // সিন ৪: অটোক্যাড 2D ব্ল্যাক ওয়ার্কস্পেস ও এরিয়া ক্যালকুলেশন
+    function drawScene4AutoCAD(stage, t, dur) {
+      const p = clampL(t / dur);
+      const cx = stage.x + stage.w * 0.5;
+      const cy = stage.y + stage.h * 0.42;
+      const boxW = stage.w * 0.84;
+      const boxH = stage.h * 0.45;
+      const left = cx - boxW * 0.5;
+      const top = cy - boxH * 0.5;
+
+      logoCtx.save();
+      logoCtx.beginPath();
+      logoCtx.roundRect(left, top, boxW, boxH, 12);
+      logoCtx.fillStyle = '#000000';
+      logoCtx.fill();
+      logoCtx.strokeStyle = '#334155';
+      logoCtx.lineWidth = 1.8;
+      logoCtx.stroke();
+
+      logoCtx.fillStyle = '#1e293b';
+      logoCtx.fillRect(left + 1, top + 1, boxW - 2, 24);
+      logoCtx.font = '600 11px monospace';
+      logoCtx.fillStyle = '#38bdf8';
+      logoCtx.textAlign = 'left';
+      logoCtx.fillText('AutoCAD 2007 - [Kaduti_Mouza_Calc.dwg]', left + 10, top + 16);
+
+      const pts = [
+        [left + boxW * 0.22, top + boxH * 0.28],
+        [left + boxW * 0.78, top + boxH * 0.24],
+        [left + boxW * 0.82, top + boxH * 0.68],
+        [left + boxW * 0.18, top + boxH * 0.72]
+      ];
+
+      const drawP = easeOutFastL(clampL(p * 1.6));
+      logoCtx.beginPath();
+      pts.forEach(([px, py], i) => {
+        if (i === 0) logoCtx.moveTo(px, py);
+        else logoCtx.lineTo(px, py);
+      });
+      logoCtx.closePath();
+      logoCtx.fillStyle = `rgba(34, 197, 94, ${0.18 * drawP})`;
+      logoCtx.fill();
+      logoCtx.strokeStyle = '#22c55e';
+      logoCtx.lineWidth = 2.2;
+      logoCtx.stroke();
+
+      const dims = ['১৩২.৫ ফুট', '৯৮.০ ফুট', '১৩৬.২ ফুট', '৯৫.৪ ফুট'];
+      const dimPos = [
+        [cx, top + boxH * 0.20],
+        [left + boxW * 0.86, cy + 5],
+        [cx, top + boxH * 0.78],
+        [left + boxW * 0.12, cy + 5]
+      ];
+      logoCtx.font = '600 10.5px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#facc15';
+      logoCtx.textAlign = 'center';
+      dims.forEach((d, idx) => {
+        if (p > 0.2 + idx * 0.1) logoCtx.fillText(d, dimPos[idx][0], dimPos[idx][1]);
+      });
+
+      const areaVal = (29.45 * easeOutFastL(clampL((p - 0.25) / 0.5))).toFixed(2);
+      const kathaVal = (17.85 * easeOutFastL(clampL((p - 0.25) / 0.5))).toFixed(2);
+
+      logoCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      logoCtx.beginPath();
+      logoCtx.roundRect(cx - boxW * 0.36, cy - 22, boxW * 0.72, 48, 8);
+      logoCtx.fill();
+      logoCtx.strokeStyle = '#5ce5be';
+      logoCtx.lineWidth = 1.2;
+      logoCtx.stroke();
+
+      logoCtx.font = '700 14px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#5ce5be';
+      logoCtx.fillText(`মোট জমি: ${areaVal} শতাংশ`, cx, cy - 4);
+      logoCtx.font = '600 12px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#e2e8f0';
+      logoCtx.fillText(`(${kathaVal} কাঠা | ১২,৮২৮ বর্গফুট)`, cx, cy + 16);
+      logoCtx.restore();
+    }
+
+    // সিন ৫: ফারায়েজ বণ্টননামা ও ই-খতিয়ান রেকর্ড
+    function drawScene5FarayezRecords(stage, t, dur) {
+      const p = clampL(t / dur);
+      const cx = stage.x + stage.w * 0.5;
+      const topY = stage.y + 62;
+
+      logoCtx.save();
+      logoCtx.font = '700 16px "Hind Siliguri", sans-serif';
+      logoCtx.fillStyle = '#facc15';
+      logoCtx.textAlign = 'center';
+      logoCtx.fillText('ফারায়েজ বণ্টন ও ডিজিটাল রেকর্ড', cx, topY);
+
+      const items = [
+        { role: 'স্ত্রী (১/৮ অংশ)', land: '৩.৬৮ শতাংশ', sub: 'ই-খতিয়ান ও দাগ সূচী যাচাইকৃত', color: '#f472b6', pct: 0.28 },
+        { role: 'পুত্র (২ অংশ)', land: '১৭.১৮ শতাংশ', sub: 'নামজারি ও জমাভাগ প্রস্তাবিত', color: '#38bdf8', pct: 0.75 },
+        { role: 'কন্যা (১ অংশ)', land: '৮.৫৯ শতাংশ', sub: 'অনলাইন দাখিলা ও নকশা প্রস্তুত', color: '#5ce5be', pct: 0.48 }
+      ];
+
+      const cardW = stage.w * 0.84;
+      items.forEach((s, idx) => {
+        const sp = easeOutBackL(clampL((p - idx * 0.16) / 0.35));
+        if (sp <= 0.01) return;
+        const y = topY + 28 + idx * 82;
+
+        logoCtx.save();
+        logoCtx.translate(cx, y + 34);
+        logoCtx.scale(sp, sp);
+
+        logoCtx.beginPath();
+        logoCtx.roundRect(-cardW / 2, -34, cardW, 68, 12);
+        logoCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        logoCtx.fill();
+        logoCtx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        logoCtx.lineWidth = 1.2;
+        logoCtx.stroke();
+
+        logoCtx.font = '700 14px "Hind Siliguri", sans-serif';
+        logoCtx.fillStyle = '#f8fafc';
+        logoCtx.textAlign = 'left';
+        logoCtx.fillText(s.role, -cardW / 2 + 14, -12);
+
+        logoCtx.textAlign = 'right';
+        logoCtx.fillStyle = s.color;
+        logoCtx.fillText(s.land, cardW / 2 - 14, -12);
+
+        logoCtx.textAlign = 'left';
+        logoCtx.font = '500 11.5px "Hind Siliguri", sans-serif';
+        logoCtx.fillStyle = '#94a3b8';
+        logoCtx.fillText(s.sub, -cardW / 2 + 14, 6);
+
+        const barBgW = cardW - 28;
+        logoCtx.beginPath();
+        logoCtx.roundRect(-cardW / 2 + 14, 18, barBgW, 7, 4);
+        logoCtx.fillStyle = 'rgba(255,255,255,0.1)';
+        logoCtx.fill();
+
+        logoCtx.beginPath();
+        logoCtx.roundRect(-cardW / 2 + 14, 18, barBgW * s.pct, 7, 4);
+        logoCtx.fillStyle = s.color;
+        logoCtx.fill();
+
+        logoCtx.restore();
+      });
+      logoCtx.restore();
+    }
+
+// ==================== ৬. শেষ সিন (সিন ৬): ভায়োলেট-টিল গ্রেডিয়েন্ট ফ্লো, ১ ইঞ্চি (96px) আপলিফট ও ছবির মুভমেন্ট (হুবহু বহাল) ====================
     const LOGO_COLORS = {
       leftViolet: '#8b2cf5',
       centerViolet: '#8b2cf5',
@@ -225,20 +1112,11 @@
       tryNext();
     })();
 
-    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-    const lerpL = (a, b, t) => a + (b - a) * t;
-    const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
-    const easeOutBackL = (t) => {
-      const c1 = 1.70158;
-      const c3 = c1 + 1;
-      const x = clampL(t, 0, 1);
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-    };
-
     let photoPop3Played = false;
     let fbPop3Played = false;
     let twPop3Played = false;
     let cardPopFlags = [false, false, false];
+    let lastSceneIndex = -1;
 
     function resetLogoSceneAudioFlags() {
       photoPop3Played = false;
@@ -686,18 +1564,88 @@
       logoCtx.restore();
     }
 
-    function resizeLogoCanvas() {
+    // ==================== মাস্টার টাইমলাইন কন্ট্রোলার (মোট ৬টি সিন) ====================
+    function renderMasterTimeline(vpW, vpH, globalT) {
+      let acc = 0;
+      let currentSceneIdx = 0;
+      let localT = 0;
+
+      for (let i = 0; i < SCENES.length; i++) {
+        if (globalT >= acc && globalT < acc + SCENES[i].duration) {
+          currentSceneIdx = i;
+          localT = globalT - acc;
+          break;
+        }
+        acc += SCENES[i].duration;
+      }
+
+      if (currentSceneIdx !== lastSceneIndex) {
+        lastSceneIndex = currentSceneIdx;
+        if (currentSceneIdx === 0) {
+          mapWhooshPlayed = false;
+        } else if (currentSceneIdx < 5) {
+          playTonePop(500 + currentSceneIdx * 45, 0.08, 0.06);
+        } else {
+          resetLogoSceneAudioFlags();
+        }
+      }
+
+      const sceneObj = SCENES[currentSceneIdx];
+
+      // সিন ১: চান্দিনা স্যাটেলাইট ম্যাপ (map_geo_scene — 21.0s)
+      if (sceneObj.id === 1) {
+        if (mapSceneEl) mapSceneEl.style.display = 'block';
+        drawMapGeoScene(vpW, vpH, localT);
+        return;
+      }
+
+      // সিন ৬: শেষ সিন (logo_outro_scene — 10.0s, হুবহু বহাল)
+      if (sceneObj.id === 6) {
+        if (mapSceneEl) mapSceneEl.style.display = 'none';
+        drawLogoOutroScene(vpW, vpH, localT);
+        return;
+      }
+
+      // সিন ২ - ৫: স্যাটেলাইট ব্যাকগ্রাউন্ডের ওপর গ্রিড-পার্টিকেল ওভারলে + ৯:১৬ ডিজিটাল সার্ভে স্টেজ
+      if (mapSceneEl) mapSceneEl.style.display = 'none';
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      logoCtx.save();
+      logoCtx.scale(dpr, dpr);
+      logoCtx.clearRect(0, 0, vpW, vpH);
+
+      drawGridAndParticlesOverlay(vpW, vpH, globalT);
+
+      const stage = getStageRect(vpW, vpH);
+      drawMidSceneFrame(stage, sceneObj.id, SCENES.length);
+
+      switch (sceneObj.id) {
+        case 2: drawScene2Mouza(stage, localT, sceneObj.duration); break;
+        case 3: drawScene3Drone(stage, localT, sceneObj.duration); break;
+        case 4: drawScene4AutoCAD(stage, localT, sceneObj.duration); break;
+        case 5: drawScene5FarayezRecords(stage, localT, sceneObj.duration); break;
+      }
+
+      drawKaraokeCaptionBar(stage, sceneObj.caption, clampL(localT / sceneObj.duration));
+      logoCtx.restore();
+    }
+
+    function resizeCanvases() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (geoCanvas) {
+        geoCanvas.width = Math.floor(w * dpr);
+        geoCanvas.height = Math.floor(h * dpr);
+      }
       if (logoCanvas) {
         logoCanvas.width = Math.floor(w * dpr);
         logoCanvas.height = Math.floor(h * dpr);
       }
     }
 
-    window.addEventListener('resize', resizeLogoCanvas);
-    resizeLogoCanvas();
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
 
     if (logoCanvas) {
       logoCanvas.addEventListener('click', () => {
@@ -713,7 +1661,7 @@
       });
     }
 
-    let sceneElapsed = 0;
+    let globalElapsed = 0;
     let lastFrameMs = performance.now();
 
     function loop(nowMs) {
@@ -722,12 +1670,14 @@
       lastFrameMs = nowMs;
       if (isPaused) return;
 
-      sceneElapsed += dt;
-      if (sceneElapsed >= LOGO_SCENE_DURATION_SEC) {
-        sceneElapsed = 0;
+      globalElapsed += dt;
+      if (globalElapsed >= TOTAL_DURATION_SEC) {
+        globalElapsed = 0;
+        lastSceneIndex = -1;
+        mapWhooshPlayed = false;
         resetLogoSceneAudioFlags();
       }
-      drawLogoOutroScene(window.innerWidth, window.innerHeight, sceneElapsed);
+      renderMasterTimeline(window.innerWidth, window.innerHeight, globalElapsed);
     }
 
     requestAnimationFrame(loop);
