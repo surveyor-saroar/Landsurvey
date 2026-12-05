@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (v3)</title>
+  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (Combined v1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,7 +24,7 @@
       overflow: hidden; z-index: 1; cursor: pointer;
     }
     #map-png-scene {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
       transition: opacity 0.45s ease; z-index: 2;
     }
     #map-png-z-stage {
@@ -108,16 +110,32 @@
   <div id="callout-layer"></div>
 
   <div id="scene-hud">
-    <span id="hud-scene-label">দৃশ্য ২ • চান্দিনা স্যাটেলাইট ম্যাপ</span>
+    <span id="hud-scene-label">দৃশ্য ১ • Saroar Alam Saboj</span>
     <span>•</span>
-    <span id="hud-time-label">21.0s</span>
+    <span id="hud-time-label">10.0s</span>
   </div>
 
-  <div id="scene-title-wrap">স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি</div>
-  <div id="voiceover-caption-wrap">চান্দিনা থেকে কাদুটি বাজার</div>
+  <div id="scene-title-wrap">ডিজিটাল প্রোফাইল: Saroar Alam Saboj</div>
+  <div id="voiceover-caption-wrap">Saroar Alam Saboj</div>
 
   <script>
-    // ==================== অডিও, ব্যাকগ্রাউন্ড মিউজিক ও চেকমার্ক টিক সাউন্ড ====================
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+        const rArr = Array.isArray(radii)
+          ? [radii[0] || 0, radii[1] || 0, radii[2] || 0, radii[3] || 0]
+          : [radii || 0, radii || 0, radii || 0, radii || 0];
+        this.beginPath();
+        this.moveTo(x + rArr[0], y);
+        this.arcTo(x + w, y, x + w, y + h, rArr[1]);
+        this.arcTo(x + w, y + h, x, y + h, rArr[2]);
+        this.arcTo(x, y + h, x, y, rArr[3]);
+        this.arcTo(x, y, x + w, y, rArr[0]);
+        this.closePath();
+        return this;
+      };
+    }
+
+    // ==================== অডিও, ব্যাকগ্রাউন্ড মিউজিক ও সাউন্ড ইফেক্ট ====================
     let audioCtx = null;
     let isPaused = false;
     let trackingStartSpeedSoundPlayed = false;
@@ -247,6 +265,26 @@
       } catch (e) {}
     }
 
+    function playTonePop(freq = 640, duration = 0.09, gainVal = 0.08) {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx || isPaused) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.38, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
     function playSpeedRulling1Sec(sceneIndex = 0) {
       try {
         ensureAudioCtx();
@@ -289,7 +327,571 @@
       } catch (e) {}
     }
 
-    // ==================== স্যাটেলাইট জিওম্যাপ ও স্থির লকড কাদুটি ওয়েব (Scene 2 in scene-v3) ====================
+    // ==================== দৃশ্য ১: ডিজিটাল প্রোফাইল ও সোশ্যাল ব্যাজ ====================
+    const LOGO_SCENE_DURATION_SEC = 10.0;
+    const LOGO_PHOTO_START_SEC = 0.18;
+    const LOGO_FB_START_SEC = 0.72;
+    const LOGO_TW_START_SEC = 1.22;
+    const LOGO_CARD1_START_SEC = 1.65;
+    const LOGO_CARD2_START_SEC = 1.95;
+    const LOGO_CARD3_START_SEC = 2.25;
+
+    const LOGO_COLORS = {
+      leftViolet: '#8b2cf5',
+      centerViolet: '#8b2cf5',
+      deepTeal: '#006b76',
+      frameStroke: '#ffffff',
+      fbBlue: '#1877F2',
+      fbBlueMid: '#125ec7',
+      fbBlueDark: '#0b4394',
+      twBlue: '#1DA1F2',
+      twBlueMid: '#0d8ddb',
+      twBlueDark: '#086ba6',
+      mint: '#5ce5be',
+      peach: '#f7af72',
+      coral: '#ec5337',
+      ink: '#ffffff'
+    };
+    const BADGE_USERNAME = '@ Saroar Alam Saboj';
+
+    const ROLE_CARDS_DATA = [
+      { title: 'গ্রাফিক্স ডিজাইন', iconType: 'graphics', accent: '#f7af72', widthFactor: 0.72, sizeScale: 1.0, heightScale: 1.0, centerText: true, startSec: LOGO_CARD1_START_SEC },
+      { title: 'ওয়েব ডেভেলপার', iconType: 'web', accent: '#22d3ee', widthFactor: 0.72, sizeScale: 0.75, heightScale: 1.0, centerText: true, startSec: LOGO_CARD2_START_SEC },
+      { title: 'ল্যান্ড সার্ভেয়ার', iconType: 'surveyor', accent: '#5ce5be', widthFactor: 0.72, sizeScale: 0.66, heightScale: 1.32, centerText: true, startSec: LOGO_CARD3_START_SEC }
+    ];
+
+    const logoFallbackCanvas = document.createElement('canvas');
+    logoFallbackCanvas.width = 320;
+    logoFallbackCanvas.height = 320;
+    (() => {
+      const fctx = logoFallbackCanvas.getContext('2d');
+      const grad = fctx.createLinearGradient(0, 0, 320, 320);
+      grad.addColorStop(0, '#1d4ed8');
+      grad.addColorStop(0.55, '#6d28d9');
+      grad.addColorStop(1, '#0f766e');
+      fctx.fillStyle = grad;
+      fctx.fillRect(0, 0, 320, 320);
+      fctx.fillStyle = '#f8fafc';
+      fctx.beginPath();
+      fctx.arc(160, 118, 52, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.beginPath();
+      fctx.moveTo(64, 290);
+      fctx.bezierCurveTo(64, 212, 110, 186, 160, 186);
+      fctx.bezierCurveTo(210, 186, 256, 212, 256, 290);
+      fctx.closePath();
+      fctx.fill();
+    })();
+
+    let activeLogoPhoto = logoFallbackCanvas;
+    (() => {
+      try {
+        const saved = localStorage.getItem('saroar_saved_profile_photo');
+        if (saved) {
+          const img = new Image();
+          img.onload = () => { activeLogoPhoto = img; };
+          img.src = saved;
+          return;
+        }
+      } catch (e) {}
+      const files = ['saroar01.png', 'saroar01.jpg', 'saroar01.jpeg', 'saroar01.webp', 'photo.jpg', 'photo.png'];
+      let i = 0;
+      const tryNext = () => {
+        if (i >= files.length) return;
+        const img = new Image();
+        img.onload = () => { activeLogoPhoto = img; };
+        img.onerror = () => { i += 1; tryNext(); };
+        img.src = files[i];
+      };
+      tryNext();
+    })();
+
+    const clampL = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerpL = (a, b, t) => a + (b - a) * t;
+    const easeOutFastL = (t) => 1 - Math.pow(1 - clampL(t, 0, 1), 3);
+    const easeOutBackL = (t) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      const x = clampL(t, 0, 1);
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    let photoPop3Played = false;
+    let fbPop3Played = false;
+    let twPop3Played = false;
+    let cardPopFlags = [false, false, false];
+
+    function resetLogoSceneAudioFlags() {
+      photoPop3Played = false;
+      fbPop3Played = false;
+      twPop3Played = false;
+      cardPopFlags = [false, false, false];
+    }
+
+    function drawLogoBg(w, h, sceneElapsed) {
+      const flowShift = Math.sin(sceneElapsed * 0.9) * 0.16;
+      const x0 = w * clampL(0.15 + flowShift * 0.4, 0, 0.5);
+      const y0 = h * clampL(0.12 - flowShift * 0.3, 0, 0.4);
+      const x1 = w * clampL(0.88 - flowShift * 0.4, 0.5, 1.0);
+      const y1 = h * clampL(0.88 + flowShift * 0.3, 0.6, 1.0);
+
+      const g = logoCtx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, LOGO_COLORS.leftViolet);
+      g.addColorStop(clampL(0.50 + flowShift, 0.2, 0.8), LOGO_COLORS.centerViolet);
+      g.addColorStop(1, LOGO_COLORS.deepTeal);
+      logoCtx.fillStyle = g;
+      logoCtx.fillRect(0, 0, w, h);
+
+      const glowCx = w * (0.78 + Math.cos(sceneElapsed * 0.75) * 0.10);
+      const glowCy = h * (0.48 + Math.sin(sceneElapsed * 0.85) * 0.12);
+      const rg = logoCtx.createRadialGradient(
+        glowCx, glowCy, 12,
+        glowCx, glowCy, Math.max(w, h) * 0.56
+      );
+      rg.addColorStop(0, 'rgba(0, 145, 155, 0.52)');
+      rg.addColorStop(0.55, 'rgba(139, 44, 245, 0.22)');
+      rg.addColorStop(1, 'rgba(0, 107, 118, 0)');
+      logoCtx.fillStyle = rg;
+      logoCtx.fillRect(0, 0, w, h);
+    }
+
+    function drawFacebookIcon(circleR) {
+      const s = circleR / 24;
+      logoCtx.save();
+      logoCtx.scale(s, s);
+      logoCtx.fillStyle = '#ffffff';
+      logoCtx.beginPath();
+      logoCtx.moveTo(4.0, 24);
+      logoCtx.lineTo(4.0, 2.8);
+      logoCtx.lineTo(10.6, 2.8);
+      logoCtx.lineTo(11.6, -4.0);
+      logoCtx.lineTo(4.0, -4.0);
+      logoCtx.lineTo(4.0, -8.2);
+      logoCtx.bezierCurveTo(4.0, -10.3, 4.7, -11.7, 7.6, -11.7);
+      logoCtx.lineTo(11.8, -11.7);
+      logoCtx.lineTo(11.8, -17.8);
+      logoCtx.bezierCurveTo(11.0, -17.9, 8.5, -18.1, 5.6, -18.1);
+      logoCtx.bezierCurveTo(-0.5, -18.1, -4.5, -14.3, -4.5, -7.6);
+      logoCtx.lineTo(-4.5, -4.0);
+      logoCtx.lineTo(-10.6, -4.0);
+      logoCtx.lineTo(-10.6, 2.8);
+      logoCtx.lineTo(-4.5, 2.8);
+      logoCtx.lineTo(-4.5, 24);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+    }
+
+    function drawTwitterIcon(circleR) {
+      const s = circleR / 24;
+      logoCtx.save();
+      logoCtx.scale(s, s);
+      logoCtx.fillStyle = '#ffffff';
+      logoCtx.beginPath();
+      logoCtx.moveTo(19.5, -6.5);
+      logoCtx.bezierCurveTo(18.2, -5.9, 16.8, -5.5, 15.3, -5.3);
+      logoCtx.bezierCurveTo(16.8, -6.2, 18.0, -7.7, 18.5, -9.4);
+      logoCtx.bezierCurveTo(17.1, -8.6, 15.5, -8.0, 13.8, -7.7);
+      logoCtx.bezierCurveTo(12.4, -9.2, 10.5, -10.1, 8.3, -10.1);
+      logoCtx.bezierCurveTo(4.2, -10.1, 0.9, -6.8, 0.9, -2.7);
+      logoCtx.bezierCurveTo(0.9, -2.1, 1.0, -1.6, 1.1, -1.0);
+      logoCtx.bezierCurveTo(-5.0, -1.3, -10.4, -4.2, -14.0, -8.7);
+      logoCtx.bezierCurveTo(-14.6, -7.6, -15.0, -6.4, -15.0, -5.0);
+      logoCtx.bezierCurveTo(-15.0, -2.4, -13.7, -0.2, -11.6, 1.1);
+      logoCtx.bezierCurveTo(-12.8, 1.1, -14.0, 0.7, -15.0, 0.2);
+      logoCtx.lineTo(-15.0, 0.3);
+      logoCtx.bezierCurveTo(-15.0, 3.9, -12.4, 6.9, -9.0, 7.6);
+      logoCtx.bezierCurveTo(-9.6, 7.8, -10.3, 7.9, -11.0, 7.9);
+      logoCtx.bezierCurveTo(-11.5, 7.9, -12.0, 7.8, -12.4, 7.7);
+      logoCtx.bezierCurveTo(-11.5, 10.7, -8.7, 12.8, -5.4, 12.9);
+      logoCtx.bezierCurveTo(-2.8, 15.0, 0.5, 16.2, 4.0, 16.2);
+      logoCtx.bezierCurveTo(15.5, 16.2, 21.8, 6.7, 21.8, -1.5);
+      logoCtx.bezierCurveTo(21.8, -1.8, 21.8, -2.0, 21.8, -2.3);
+      logoCtx.bezierCurveTo(23.0, -3.2, 24.1, -4.3, 24.9, -5.5);
+      logoCtx.bezierCurveTo(23.7, -6.0, 22.5, -6.3, 21.2, -6.5);
+      logoCtx.closePath();
+      logoCtx.fill();
+      logoCtx.restore();
+    }
+
+    function drawCenteredSocialBannerBadge(opts) {
+      const {
+        centerX, centerY, scale, alpha,
+        zoomProgress, moveProgress, barScaleProgress, iconType
+      } = opts;
+
+      if (alpha <= 0.01) return;
+
+      const circleR = 18;
+      const barHeight = 27;
+      const fontSize = 12.5;
+
+      const zEase = easeOutFastL(zoomProgress);
+      const logoZoomScale = lerpL(0.22, 1.0, zEase);
+      const mEase = easeOutFastL(moveProgress);
+      const bEase = easeOutFastL(barScaleProgress);
+
+      logoCtx.save();
+      logoCtx.translate(centerX, centerY);
+      logoCtx.scale(scale, scale);
+      logoCtx.globalAlpha = clampL(alpha, 0, 1);
+
+      logoCtx.font = `700 ${fontSize}px "Segoe UI", Roboto, system-ui, sans-serif`;
+      const textWidth = logoCtx.measureText(BADGE_USERNAME).width;
+      const fullBarWidth = circleR + textWidth + 18;
+
+      const targetLeftX = -fullBarWidth * 0.5;
+      const circleCenterX = lerpL(0, targetLeftX, mEase);
+
+      if (bEase > 0.01) {
+        const grad = logoCtx.createLinearGradient(circleCenterX, 0, circleCenterX + fullBarWidth, 0);
+        if (iconType === 'facebook') {
+          grad.addColorStop(0, LOGO_COLORS.fbBlue);
+          grad.addColorStop(0.55, LOGO_COLORS.fbBlueMid);
+          grad.addColorStop(1, LOGO_COLORS.fbBlueDark);
+        } else {
+          grad.addColorStop(0, LOGO_COLORS.twBlue);
+          grad.addColorStop(0.55, LOGO_COLORS.twBlueMid);
+          grad.addColorStop(1, LOGO_COLORS.twBlueDark);
+        }
+
+        logoCtx.save();
+        logoCtx.translate(circleCenterX, 0);
+        logoCtx.scale(bEase, 1);
+
+        logoCtx.beginPath();
+        logoCtx.roundRect(0, -barHeight / 2, fullBarWidth, barHeight, [0, barHeight / 2, barHeight / 2, 0]);
+        logoCtx.fillStyle = grad;
+        logoCtx.fill();
+
+        logoCtx.fillStyle = LOGO_COLORS.ink;
+        logoCtx.textAlign = 'left';
+        logoCtx.textBaseline = 'middle';
+        logoCtx.fillText(BADGE_USERNAME, circleR + 8, 0.5);
+        logoCtx.restore();
+      }
+
+      logoCtx.save();
+      logoCtx.translate(circleCenterX, 0);
+      logoCtx.scale(logoZoomScale, logoZoomScale);
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+      logoCtx.fillStyle = iconType === 'facebook' ? LOGO_COLORS.fbBlue : LOGO_COLORS.twBlue;
+      logoCtx.fill();
+
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.lineWidth = 1.9;
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, circleR, 0, Math.PI * 2);
+      logoCtx.clip();
+      if (iconType === 'facebook') drawFacebookIcon(circleR);
+      else drawTwitterIcon(circleR);
+      logoCtx.restore();
+
+      logoCtx.restore();
+    }
+
+    function drawRoleLeftIcon(iconType, cx, cy, size, accentColor) {
+      logoCtx.save();
+      logoCtx.translate(cx, cy);
+      const s = size / 24;
+      logoCtx.scale(s, s);
+      logoCtx.strokeStyle = accentColor;
+      logoCtx.fillStyle = accentColor;
+      logoCtx.lineWidth = 2.0;
+      logoCtx.lineCap = 'round';
+      logoCtx.lineJoin = 'round';
+
+      if (iconType === 'graphics') {
+        logoCtx.beginPath();
+        logoCtx.moveTo(0, -10);
+        logoCtx.lineTo(8, 3);
+        logoCtx.lineTo(3, 9);
+        logoCtx.lineTo(-3, 9);
+        logoCtx.lineTo(-8, 3);
+        logoCtx.closePath();
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        logoCtx.fill();
+      } else if (iconType === 'web') {
+        logoCtx.beginPath();
+        logoCtx.moveTo(-4, -5);
+        logoCtx.lineTo(-9, 0);
+        logoCtx.lineTo(-4, 5);
+        logoCtx.moveTo(4, -5);
+        logoCtx.lineTo(9, 0);
+        logoCtx.lineTo(4, 5);
+        logoCtx.moveTo(1.5, -7);
+        logoCtx.lineTo(-1.5, 7);
+        logoCtx.stroke();
+      } else {
+        logoCtx.beginPath();
+        logoCtx.rect(-8, -7, 16, 14);
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.moveTo(-8, -1);
+        logoCtx.lineTo(8, -1);
+        logoCtx.moveTo(-2, -7);
+        logoCtx.lineTo(-2, 7);
+        logoCtx.stroke();
+        logoCtx.beginPath();
+        logoCtx.arc(3, 3, 2.6, 0, Math.PI * 2);
+        logoCtx.fill();
+      }
+      logoCtx.restore();
+    }
+
+    function drawIndexPhotoAndOuterCircles(cx, lockedCy, targetPhotoRadius, sceneElapsed) {
+      const photoZoomT = clampL((sceneElapsed - LOGO_PHOTO_START_SEC) / 0.14, 0, 1);
+      const p = easeOutFastL(photoZoomT);
+      const ringScale = targetPhotoRadius / 112;
+
+      logoCtx.save();
+      logoCtx.translate(cx, lockedCy);
+      logoCtx.scale(ringScale, ringScale);
+
+      const mintSpin = sceneElapsed * Math.PI * 3.2;
+      logoCtx.strokeStyle = LOGO_COLORS.mint;
+      logoCtx.lineWidth = 14;
+      logoCtx.lineCap = 'round';
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), -1.2 + mintSpin * 0.45, 0.55 + mintSpin * 0.45);
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(-95, 0, p), lerpL(-15, 0, p), lerpL(88, 128, p), Math.PI - 0.55 - mintSpin * 0.45, Math.PI + 1.2 - mintSpin * 0.45);
+      logoCtx.stroke();
+
+      const peachSpin = sceneElapsed * Math.PI * 2.6;
+      logoCtx.strokeStyle = LOGO_COLORS.peach;
+      logoCtx.lineWidth = 16;
+      logoCtx.beginPath();
+      logoCtx.arc(lerpL(135, 0, p), lerpL(18, 0, p), lerpL(74, 138, p), 0.2 + peachSpin * 0.5, 1.5 + peachSpin * 0.5);
+      logoCtx.stroke();
+
+      const coralWave = Math.sin(sceneElapsed * Math.PI * 3.8) * lerpL(24, 14, p);
+      const coralSwing = Math.cos(sceneElapsed * Math.PI * 3.2) * lerpL(14, 10, p);
+      logoCtx.strokeStyle = LOGO_COLORS.coral;
+      logoCtx.lineWidth = 10;
+      logoCtx.beginPath();
+      logoCtx.moveTo(lerpL(175, -135, p) + coralSwing, lerpL(-65, -95, p) + coralWave);
+      logoCtx.lineTo(lerpL(205, -108, p) + coralSwing, lerpL(-95, -122, p) + coralWave);
+      logoCtx.stroke();
+      logoCtx.restore();
+
+      if (photoZoomT > 0.005) {
+        const r = lerpL(22, 112, p);
+        logoCtx.save();
+        logoCtx.translate(cx, lockedCy);
+        logoCtx.scale(ringScale * lerpL(0.32, 1.0, p), ringScale * lerpL(0.32, 1.0, p));
+        logoCtx.globalAlpha = clampL(p * 1.8);
+
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.fillStyle = '#1e1b4b';
+        logoCtx.fill();
+
+        logoCtx.save();
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.clip();
+        logoCtx.drawImage(activeLogoPhoto, -r, -r, r * 2, r * 2);
+        logoCtx.restore();
+
+        logoCtx.strokeStyle = LOGO_COLORS.frameStroke;
+        logoCtx.lineWidth = 6.5;
+        logoCtx.beginPath();
+        logoCtx.arc(0, 0, r, 0, Math.PI * 2);
+        logoCtx.stroke();
+        logoCtx.restore();
+      }
+    }
+
+    function drawStaticCornerBlueCheckBadge(cornerX, cornerY) {
+      logoCtx.save();
+      logoCtx.translate(cornerX, cornerY);
+
+      logoCtx.beginPath();
+      logoCtx.arc(0, 0, 9.2, 0, Math.PI * 2);
+      logoCtx.fillStyle = '#1877F2';
+      logoCtx.fill();
+
+      logoCtx.lineWidth = 1.6;
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.stroke();
+
+      logoCtx.beginPath();
+      logoCtx.moveTo(-3.8, 0.2);
+      logoCtx.lineTo(-1.1, 3.0);
+      logoCtx.lineTo(4.2, -2.7);
+      logoCtx.strokeStyle = '#ffffff';
+      logoCtx.lineWidth = 2.0;
+      logoCtx.lineCap = 'round';
+      logoCtx.lineJoin = 'round';
+      logoCtx.stroke();
+
+      logoCtx.restore();
+    }
+
+    function drawAnimatedRoleCard(opts) {
+      const {
+        centerX, centerY, cardW, cardH,
+        title, iconType, accentColor,
+        sizeScale = 1.0,
+        centerText = false,
+        animT, itemAlpha
+      } = opts;
+
+      if (animT <= 0.01 || itemAlpha <= 0.01) return;
+
+      const popEase = easeOutBackL(clampL(animT / 0.36, 0, 1));
+      const slideY = lerpL(12, 0, easeOutFastL(animT / 0.34));
+      const alpha = clampL(animT / 0.18, 0, 1) * itemAlpha;
+      const finalScale = popEase * sizeScale;
+
+      logoCtx.save();
+      logoCtx.translate(centerX, centerY + slideY);
+      logoCtx.scale(finalScale, finalScale);
+      logoCtx.globalAlpha = alpha;
+
+      const radius = 10;
+      const left = -cardW / 2;
+      const top = -cardH / 2;
+
+      logoCtx.beginPath();
+      logoCtx.roundRect(left, top, cardW, cardH, radius);
+      logoCtx.fillStyle = 'rgba(11, 19, 36, 0.86)';
+      logoCtx.fill();
+
+      logoCtx.lineWidth = 1.4;
+      logoCtx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+      logoCtx.stroke();
+
+      const iconBoxSize = 22;
+      const iconBoxX = left + 8;
+      const iconBoxY = -iconBoxSize / 2;
+      logoCtx.beginPath();
+      logoCtx.roundRect(iconBoxX, iconBoxY, iconBoxSize, iconBoxSize, 6);
+      logoCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      logoCtx.fill();
+      logoCtx.lineWidth = 1.0;
+      logoCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      logoCtx.stroke();
+
+      drawRoleLeftIcon(iconType, iconBoxX + iconBoxSize / 2, 0, 14, accentColor);
+
+      const fontSize = 12.2;
+      logoCtx.font = `700 ${fontSize}px "Hind Siliguri", sans-serif`;
+      logoCtx.fillStyle = '#f8fafc';
+      logoCtx.textBaseline = 'middle';
+      if (centerText) {
+        logoCtx.textAlign = 'center';
+        logoCtx.fillText(title, 0, 0.5);
+      } else {
+        logoCtx.textAlign = 'left';
+        logoCtx.fillText(title, iconBoxX + iconBoxSize + 8, 0.5);
+      }
+
+      drawStaticCornerBlueCheckBadge(left + cardW - 3, top + 3);
+
+      logoCtx.restore();
+    }
+
+    function drawFirstScene(vpW, vpH, sceneElapsed) {
+      if (!logoCtx || !logoCanvas) return;
+      if (sceneElapsed < 0.04) {
+        resetLogoSceneAudioFlags();
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      logoCtx.save();
+      logoCtx.scale(dpr, dpr);
+      logoCtx.clearRect(0, 0, vpW, vpH);
+
+      drawLogoBg(vpW, vpH, sceneElapsed);
+
+      const cx = vpW * 0.5;
+      const photoRadius = Math.min(vpW, vpH) * 0.095 * 0.5;
+      const fbCenterY = vpH * 0.23 + (Math.min(vpW, vpH) * 0.095) + 38;
+      const fbCircleR = 18;
+      const fbTopEdgeY = fbCenterY - fbCircleR;
+      const lockedPhotoCy = fbTopEdgeY - 24 - photoRadius;
+
+      if (sceneElapsed >= LOGO_PHOTO_START_SEC && !photoPop3Played) {
+        photoPop3Played = true;
+        playTonePop(580, 0.12, 0.09);
+      }
+
+      drawIndexPhotoAndOuterCircles(cx, lockedPhotoCy, photoRadius, sceneElapsed);
+
+      const fbT = Math.max(0, sceneElapsed - LOGO_FB_START_SEC);
+      if (fbT > 0) {
+        if (!fbPop3Played) { fbPop3Played = true; playCheckmarkTickSound(1.0); }
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: fbCenterY,
+          scale: 1.0,
+          alpha: clampL(fbT / 0.22, 0, 1),
+          zoomProgress: clampL(fbT / 0.28, 0, 1),
+          moveProgress: clampL((fbT - 0.18) / 0.32, 0, 1),
+          barScaleProgress: clampL((fbT - 0.25) / 0.35, 0, 1),
+          iconType: 'facebook'
+        });
+      }
+
+      const twCenterY = fbCenterY + 42;
+      const twT = Math.max(0, sceneElapsed - LOGO_TW_START_SEC);
+      if (twT > 0) {
+        if (!twPop3Played) { twPop3Played = true; playCheckmarkTickSound(1.12); }
+        drawCenteredSocialBannerBadge({
+          centerX: cx,
+          centerY: twCenterY,
+          scale: 1.0,
+          alpha: clampL(twT / 0.22, 0, 1),
+          zoomProgress: clampL(twT / 0.28, 0, 1),
+          moveProgress: clampL((twT - 0.18) / 0.32, 0, 1),
+          barScaleProgress: clampL((twT - 0.25) / 0.35, 0, 1),
+          iconType: 'twitter'
+        });
+      }
+
+      const baseCardW = Math.min(280, vpW * 0.72);
+      const cardH = 34;
+      const cardsStartY = twCenterY + 70;
+      const cardGap = 44;
+
+      ROLE_CARDS_DATA.forEach((card, idx) => {
+        const cAnimT = Math.max(0, sceneElapsed - card.startSec);
+        if (cAnimT > 0 && !cardPopFlags[idx]) {
+          cardPopFlags[idx] = true;
+          playCheckmarkTickSound(1.0 + idx * 0.1);
+        }
+        const effectiveCardH = cardH * (card.heightScale || 1.0);
+        const extraY = (effectiveCardH - cardH) * 0.5;
+        drawAnimatedRoleCard({
+          centerX: cx,
+          centerY: cardsStartY + idx * cardGap + extraY,
+          cardW: baseCardW * card.widthFactor,
+          cardH: effectiveCardH,
+          title: card.title,
+          iconType: card.iconType,
+          accentColor: card.accent,
+          widthFactor: card.widthFactor,
+          sizeScale: card.sizeScale || 1.0,
+          centerText: Boolean(card.centerText),
+          animT: cAnimT,
+          itemAlpha: 1.0
+        });
+      });
+
+      logoCtx.restore();
+    }
+
+    // ==================== দৃশ্য ২: স্যাটেলাইট জিওম্যাপ ও কাদুটি বাজার ট্র্যাকিং ====================
     const satelliteTileCache = new Map();
     function getSatelliteTile(z, x, y) {
       const maxTile = Math.pow(2, z);
@@ -356,8 +958,18 @@
     const SECOND_SCENE_UNZOOM1_START_SEC = 13.0;
     const SECOND_SCENE_UNZOOM2_START_SEC = 16.0;
 
-    // ==================== SCENES (scene-v3 এর ২য় সিন হিসেবে স্যাটেলাইট জিওম্যাপ) ====================
+    // ==================== SCENES (দৃশ্য ১ ও দৃশ্য ২ একত্রে) ====================
     const SCENES = [
+      {
+        sceneNumber: 1,
+        id: 'profile_intro_scene',
+        shortName: 'দৃশ্য ১ • Saroar Alam Saboj',
+        duration: LOGO_SCENE_DURATION_SEC,
+        nextSceneIdx: 1,
+        type: 'profile_intro',
+        headlineText: 'ডিজিটাল প্রোফাইল: Saroar Alam Saboj',
+        voiceoverSentence: 'Saroar Alam Saboj'
+      },
       {
         sceneNumber: 2,
         id: 'map_geo_scene',
@@ -365,8 +977,6 @@
         duration: SECOND_SCENE_DURATION_SEC,
         nextSceneIdx: 0,
         type: 'map_geo',
-        partKey: null,
-        calloutLabel: '',
         headlineText: 'স্যাটেলাইট ম্যাপে চান্দিনা ও কাদুটি',
         voiceoverSentence: 'চান্দিনা থেকে কাদুটি বাজার'
       }
@@ -770,18 +1380,25 @@
       sceneTitleWrap.textContent = sc.headlineText;
       voCaptionWrap.textContent = sc.voiceoverSentence;
 
-      playCheckmarkTickSound(1.0);
+      if (sc.type === 'profile_intro') {
+        resetLogoSceneAudioFlags();
+        mapPngScene.style.display = 'none';
+        geoSingleCallout.classList.remove('visible');
+        lastGeoCalloutMode = '';
+      } else if (sc.type === 'map_geo') {
+        playCheckmarkTickSound(1.0);
+        trackingStartSpeedSoundPlayed = false;
+        smoothFocusLon = null;
+        smoothFocusLat = null;
+        smoothZoomLevel = null;
+        mapPngScene.style.display = 'flex';
+        setGeoSingleCalloutMode('chandina', true);
+      }
 
-      trackingStartSpeedSoundPlayed = false;
-      smoothFocusLon = null;
-      smoothFocusLat = null;
-      smoothZoomLevel = null;
-      mapPngScene.style.display = 'flex';
-      setGeoSingleCalloutMode('chandina', true);
       updateHudTimeText();
     }
 
-    // scene-v3 এর ২য় সিন হিসেবে সরাসরি চালু হবে
+    // প্রথম সিন থেকে শুরু হয়ে ১০ সেকেন্ড পর স্বয়ংক্রিয়ভাবে দ্বিতীয় সিনে যাবে
     activateScene(0);
 
     function mainAnimateLoop(nowMs) {
@@ -802,7 +1419,9 @@
 
       updateHudTimeText();
 
-      if (sc.type === 'map_geo' && geoMapCtx && geoMapCanvas) {
+      if (sc.type === 'profile_intro') {
+        drawFirstScene(window.innerWidth, window.innerHeight, sceneTimer);
+      } else if (sc.type === 'map_geo' && geoMapCtx && geoMapCanvas) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cw = geoMapCanvas.width / dpr;
         const ch = geoMapCanvas.height / dpr;
