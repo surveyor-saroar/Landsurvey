@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (Combined v1)</title>
+  <title>3D Digital Land Survey Reel - কাদুটি মৌজা (Combined v2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -28,7 +28,14 @@
       transition: opacity 0.45s ease; z-index: 2;
     }
     #map-png-z-stage {
-      width: 100%; height: 100%; will-change: transform;
+      position: absolute;
+      width: 150vmax;
+      height: 150vmax;
+      left: 50%;
+      top: 50%;
+      margin-left: -75vmax;
+      margin-top: -75vmax;
+      will-change: transform;
     }
     #geo-google-map-canvas {
       width: 100%; height: 100%; display: block;
@@ -1141,7 +1148,7 @@
 
       if (sceneElapsed < tGrowStart) {
         desiredZoom = baseZoom + Math.sin(tNow * 1.4) * 0.08;
-        stageScale = 0.99 + (sceneElapsed / tGrowStart) * 0.025;
+        stageScale = 1.00 + (sceneElapsed / tGrowStart) * 0.025;
         trimProgress = 0.0;
       } else if (sceneElapsed < tTrackStart) {
         const gp = easeInOutQuint(Math.min((sceneElapsed - tGrowStart) / (tTrackStart - tGrowStart), 1));
@@ -1180,7 +1187,7 @@
         desiredLon = blendedLon + (chandinaLon - blendedLon) * u2p;
         desiredLat = blendedLat + (chandinaLat - blendedLat) * u2p;
         desiredZoom = unzoom1Zoom + (unzoom2Zoom - unzoom1Zoom) * u2p;
-        stageScale = 1.03 - u2p * 0.04;
+        stageScale = 1.03 - u2p * 0.03;
       }
 
       desiredZoom += userGeoLayerZoomDelta;
@@ -1214,10 +1221,10 @@
         };
       };
 
-      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 2;
-      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 2;
-      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 2;
-      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 2;
+      const minTileX = Math.floor(centerTile.x - (width / 2) / scalePxPerTile) - 3;
+      const maxTileX = Math.floor(centerTile.x + (width / 2) / scalePxPerTile) + 3;
+      const minTileY = Math.floor(centerTile.y - (height / 2) / scalePxPerTile) - 3;
+      const maxTileY = Math.floor(centerTile.y + (height / 2) / scalePxPerTile) + 3;
 
       for (let ty = minTileY; ty <= maxTileY; ty++) {
         for (let tx = minTileX; tx <= maxTileX; tx++) {
@@ -1358,8 +1365,11 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (geoMapCanvas) {
-        geoMapCanvas.width = Math.floor(w * dpr);
-        geoMapCanvas.height = Math.floor(h * dpr);
+        const rect = geoMapCanvas.getBoundingClientRect();
+        const cw = rect.width || Math.max(w, h) * 1.5;
+        const ch = rect.height || Math.max(w, h) * 1.5;
+        geoMapCanvas.width = Math.floor(cw * dpr);
+        geoMapCanvas.height = Math.floor(ch * dpr);
       }
       if (logoCanvas) {
         logoCanvas.width = Math.floor(w * dpr);
